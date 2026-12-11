@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
             case KeyEvent.KEYCODE_MEDIA_REWIND: k = "RW"; break;
             case KeyEvent.KEYCODE_MEDIA_STOP: k = "Stop"; break;
             case KeyEvent.KEYCODE_PROG_RED: k = "Fav"; break;
+            case KeyEvent.KEYCODE_LAST_CHANNEL: k = "Recall"; break;
         }
         if (k == null) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_UP) {

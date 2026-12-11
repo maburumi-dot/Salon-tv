@@ -54,7 +54,7 @@ button{cursor:pointer}
 #vol b{font-size:15px;font-variant-numeric:tabular-nums;margin-top:6px}
 #toast{position:fixed;z-index:60;top:clamp(14px,4vh,40px);left:50%;transform:translateX(-50%);background:var(--panel);padding:10px 18px;border-radius:14px;border-inline-start:4px solid var(--acc);max-width:min(560px,90vw);text-align:center}
 </style>
-<div id="banner" aria-live="polite"><div class="num" id="bNum">–</div><div class="logo" id="bLogo"></div><div><h1 id="bName">אין ערוץ</h1><div id="bMeta"></div></div><div class="clock"><div id="clk"></div><small>▲▼ ערוצים · OK מדריך · תפריט בית</small></div></div>
+<div id="banner" aria-live="polite"><div class="num" id="bNum">–</div><div class="logo" id="bLogo"></div><div><h1 id="bName">אין ערוץ</h1><div id="bMeta"></div></div><div class="clock"><div id="clk"></div><small>▲▼ ערוצים · OK מדריך · חזרה למסך הבית · LC ערוץ קודם</small></div></div>
 <div id="dig" class="hide"></div>
 <div id="vol" class="hide"></div>
 <div id="toast" class="hide"></div>
@@ -205,7 +205,7 @@ input[type=url],input[name=u],input[name=p]{direction:ltr}
 <div class="sec"><h3>או: קישור לרשימת M3U (ערוצים בלבד)</h3><form class="fr" id="fUrl"><input type="url" name="url" placeholder="https://.../playlist.m3u" required><button class="b a">טעינה</button></form></div>
 <div class="sec"><h3>קובץ מהמכשיר או הדבקה</h3><div class="fr"><input type="file" id="fFile" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,text/plain"></div><textarea id="fTxt" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;חדשות&quot;,ערוץ&#10;https://..."></textarea><div class="fr" style="margin-top:10px"><button class="b" id="fPaste">טעינת הטקסט</button><button class="b" id="fDemo">מצב הדגמה (ערוצים, סרטים וסדרות)</button></div></div>
 <p id="mMsg" aria-live="polite"></p>
-<p class="note">מקשים: ▲▼ או PageUp/Down ערוצים · ◀ ▶ עוצמה · ספרות מספר ערוץ · Enter מדריך · M או תפריט מסך הבית · Backspace חזרה · F מועדף · I מידע · P כיבוי</p>
+<p class="note">מקשים: ▲▼ או PageUp/Down ערוצים · ◀ ▶ עוצמה · ספרות מספר ערוץ · Enter מדריך · M או תפריט מסך הבית · Backspace חזרה למסך הבית · L ערוץ קודם · F מועדף · I מידע · P כיבוי</p>
 </div></div>
 
 <style>
@@ -704,13 +704,14 @@ function key(k){
     case 'OK':buf?commit():openGuide();break;
     case 'Guide':openGuide();break;
     case 'Menu':showHome();break;
-    case 'Back':if(buf){buf='';commit()}else if(prev>=0)tune(prev);break;
+    case 'Back':if(buf){buf='';commit()}else showHome();break;
+    case 'Recall':if(prev>=0)tune(prev);break;
     case 'Info':showBanner(7000);break;
     case 'Fav':toggleFav();break;
   }
 }
-const KM={ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Enter:'OK',PageUp:'ChUp',PageDown:'ChDown',Escape:'Back',Backspace:'Back',GoBack:'Back',BrowserBack:'Back',ContextMenu:'Menu',Home:'Menu',AudioVolumeUp:'VolUp',AudioVolumeDown:'VolDown',AudioVolumeMute:'Mute',ChannelUp:'ChUp',ChannelDown:'ChDown',Power:'Power',MediaPlayPause:'PlayPause',MediaStop:'Stop',MediaFastForward:'FF',MediaRewind:'RW',' ':'PlayPause','+':'VolUp','=':'VolUp','-':'VolDown',g:'Guide',m:'Menu',h:'Menu',i:'Info',f:'Fav',x:'Mute',p:'Power'};
-const KC={427:'ChUp',428:'ChDown',10009:'Back',461:'Back',403:'Fav',404:'Guide',405:'Info',406:'Menu',457:'Info',458:'Guide',415:'PlayPause',19:'PlayPause',413:'Stop',417:'FF',412:'RW'};
+const KM={ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Enter:'OK',PageUp:'ChUp',PageDown:'ChDown',Escape:'Back',Backspace:'Back',GoBack:'Back',BrowserBack:'Back',ContextMenu:'Menu',Home:'Menu',AudioVolumeUp:'VolUp',AudioVolumeDown:'VolDown',AudioVolumeMute:'Mute',ChannelUp:'ChUp',ChannelDown:'ChDown',Power:'Power',MediaPlayPause:'PlayPause',MediaStop:'Stop',MediaFastForward:'FF',MediaRewind:'RW',' ':'PlayPause','+':'VolUp','=':'VolUp','-':'VolDown',g:'Guide',l:'Recall',m:'Menu',h:'Menu',i:'Info',f:'Fav',x:'Mute',p:'Power'};
+const KC={229:'Recall',427:'ChUp',428:'ChDown',10009:'Back',461:'Back',403:'Fav',404:'Guide',405:'Info',406:'Menu',457:'Info',458:'Guide',415:'PlayPause',19:'PlayPause',413:'Stop',417:'FF',412:'RW'};
 document.addEventListener('keydown',e=>{
   const typing=/INPUT|TEXTAREA/.test(e.target.tagName);
   if(M()){if(e.key==='Escape'||KC[e.keyCode]==='Back'){e.preventDefault();closeMenu()}return}
@@ -728,7 +729,7 @@ tv.addEventListener('touchend',e=>{if(ty==null)return;const d=ty-e.changedTouche
 tv.addEventListener('click',()=>{mode==='vodplay'?osd():showBanner()});
 
 /* on-screen remote */
-const R=[['⏻','Power','p'],['השתק','Mute'],['בית','Menu'],...'123456789'.split('').map(d=>[d,d]),['חזרה','Back'],['0','0'],['מדריך','Guide'],['gap'],['מועדף','Fav'],['▲','Up'],['מידע','Info'],['▶','Right'],['OK','OK','ok'],['◀','Left'],['','x'],['▼','Down'],['','x'],['gap'],['ווליום +','VolUp'],['','x'],['ערוץ +','ChUp'],['ווליום −','VolDown'],['','x'],['ערוץ −','ChDown']];
+const R=[['⏻','Power','p'],['השתק','Mute'],['בית','Menu'],...'123456789'.split('').map(d=>[d,d]),['חזרה','Back'],['0','0'],['מדריך','Guide'],['gap'],['מועדף','Fav'],['▲','Up'],['מידע','Info'],['▶','Right'],['OK','OK','ok'],['◀','Left'],['','x'],['▼','Down'],['','x'],['gap'],['ווליום +','VolUp'],['LC','Recall'],['ערוץ +','ChUp'],['ווליום −','VolDown'],['','x'],['ערוץ −','ChDown']];
 $('remote').innerHTML=R.map(([t,k,c])=>t==='gap'?'<div class="gap"></div>':k==='x'?'<span></span>':`<button tabindex="-1" data-k="${k}" class="${c||''}" aria-label="${t}">${t}</button>`).join('');
 ['mousedown','pointerdown'].forEach(ev=>{$('remote').addEventListener(ev,e=>e.preventDefault());$('rbtn').addEventListener(ev,e=>e.preventDefault())});
 $('remote').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)});
