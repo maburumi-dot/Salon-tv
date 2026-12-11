@@ -253,6 +253,8 @@ input[type=url],input[name=u],input[name=p]{direction:ltr}
 .b{border:0;border-radius:12px;padding:10px 20px;min-height:44px;background:#ffffff14;font-weight:700}
 .b.a{background:var(--acc);color:#fff}
 .mtop{display:flex;justify-content:space-between;gap:10px;align-items:start}
+label.chip{display:flex;align-items:center;gap:8px;background:#ffffff10;border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}
+label.chip input{width:22px;height:22px;min-height:0;padding:0;margin:0;accent-color:var(--acc)}
 #mMsg{color:var(--acc);min-height:1.5em;margin:8px 0 0}
 #xState{color:var(--dim);margin:0 0 10px}
 #xState b{color:var(--ink)}
@@ -262,6 +264,7 @@ input[type=url],input[name=u],input[name=p]{direction:ltr}
 <div class="mtop"><h2 id="mT">הגדרות וחשבון</h2><button class="b" id="mClose">סגירה</button></div>
 <p>מתחברים עם חשבון Xtream Codes, והנגן טוען משם את הערוצים, הסרטים והסדרות.</p>
 <div class="sec"><h3>חשבון Xtream Codes</h3><p id="xState"></p><form class="fr" id="fX"><input name="s" type="url" placeholder="http://server:port" required><input name="u" placeholder="שם משתמש" required autocomplete="username"><input name="p" type="password" placeholder="סיסמה" required autocomplete="current-password"><button class="b a">התחברות</button></form></div>
+<div class="sec"><h3>ערוצים פתוחים (iptv-org)</h3><p class="note" style="margin:0 0 10px">ערוצים שבעלי הזכויות פתחו לציבור. הרשימה מתעדכנת לבד פעם ביום, וערוצים שלא עובדים מוסתרים. הם מופיעים במדריך בקבוצות שמתחילות ב"פתוח".</p><div class="fr" id="oSel"></div><div class="fr" style="margin-top:10px"><button class="b a" id="oGo" type="button">עדכון עכשיו</button></div><p class="note" id="oState"></p></div>
 <div class="sec"><h3>או: קישור לרשימת M3U (ערוצים בלבד)</h3><form class="fr" id="fUrl"><input type="url" name="url" placeholder="https://.../playlist.m3u" required><button class="b a">טעינה</button></form></div>
 <div class="sec"><h3>קובץ מהמכשיר או הדבקה</h3><div class="fr"><input type="file" id="fFile" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,text/plain"></div><textarea id="fTxt" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;חדשות&quot;,ערוץ&#10;https://..."></textarea><div class="fr" style="margin-top:10px"><button class="b" id="fPaste">טעינת הטקסט</button><button class="b" id="fDemo">מצב הדגמה (ערוצים, סרטים וסדרות)</button></div></div>
 <p id="mMsg" aria-live="polite"></p>
@@ -792,11 +795,12 @@ $('vosd').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b
 
 /* ---------- settings / loading ---------- */
 const M=()=>!$('menu').classList.contains('hide');
-function openMenu(){closeGuide();$('mMsg').textContent='';$('xState').innerHTML=X.demo?'<b>מצב הדגמה פעיל.</b> התחברו לחשבון שלכם כדי לראות את התוכן האמיתי.':X.cred?`מחובר: <b>${esc(X.cred.u)}</b> · ${esc(X.cred.s)}`:'עדיין לא מחובר.';$('menu').classList.remove('hide');$('mClose').classList.toggle('hide',!chans.length);setTimeout(()=>$('fX').querySelector('input').focus(),50)}
+function openMenu(){closeGuide();$('mMsg').textContent='';openStatus();$('xState').innerHTML=X.demo?'<b>מצב הדגמה פעיל.</b> התחברו לחשבון שלכם כדי לראות את התוכן האמיתי.':X.cred?`מחובר: <b>${esc(X.cred.u)}</b> · ${esc(X.cred.s)}`:'עדיין לא מחובר.';$('menu').classList.remove('hide');$('mClose').classList.toggle('hide',!chans.length);setTimeout(()=>$('fX').querySelector('input').focus(),50)}
 function closeMenu(){if(!chans.length)return;$('menu').classList.add('hide');document.activeElement?.blur();if(mode==='home')$('home').querySelector('.f').focus();if(mode==='vod')focusAfter()}
 const msg=m=>$('mMsg').textContent=m;
 function setChans(l,quiet){
-  chans=l;cur=-1;prev=-1;buildIdx();$('menu').classList.add('hide');
+  baseChans=l;chans=l.concat(openList(l.reduce((m,c)=>Math.max(m,c.n),0)));cur=-1;prev=-1;buildIdx();
+  if(S.get('openSel',[]).length&&Date.now()-S.get('openAt',0)>20*3600e3)setTimeout(()=>refreshOpen(false),4000);$('menu').classList.add('hide');
   const last=S.get('last','');const i=chans.findIndex(c=>c.url===last);
   if(!quiet)toast('נטענו '+chans.length+' ערוצים'+(hasVod()?' · סרטים וסדרות ב-VOD':''));
   if(bootHome){bootHome=false;cur=i<0?0:i;return showHome()}
@@ -835,6 +839,38 @@ $('fFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)lo
 $('fPaste').addEventListener('click',()=>load($('fTxt').value,'paste'));
 $('fDemo').addEventListener('click',()=>load(DEMO,'demo'));
 $('mClose').addEventListener('click',closeMenu);
+
+
+/* ---------- open (legal, publicly available) channels from iptv-org ---------- */
+const OPEN={il:['ישראל','countries/il.m3u'],heb:['עברית','languages/heb.m3u'],ara:['ערבית','languages/ara.m3u'],news:['חדשות מהעולם','categories/news.m3u'],kids:['ילדים','categories/kids.m3u'],music:['מוזיקה','categories/music.m3u'],docs:['תעודה','categories/documentary.m3u']};
+let baseChans=[],checking=false;
+function openList(start){const dead=new Set(S.get('openDead',[])),seen=new Set(baseChans.map(c=>c.url));let n=start;return parse(S.get('openTxt','')).filter(c=>!dead.has(c.url)&&!seen.has(c.url)&&seen.add(c.url)).map(c=>({...c,group:'פתוח · '+c.group,n:++n,open:true}))}
+function rebuildChans(){const u=chans[cur]&&chans[cur].url,maxN=baseChans.reduce((m,c)=>Math.max(m,c.n),0);chans=baseChans.concat(openList(maxN));buildIdx();cur=chans.findIndex(c=>c.url===u)}
+function openStatus(){const sel=S.get('openSel',[]),n=chans.filter(c=>c.open).length,d=S.get('openDead',[]).length,at=S.get('openAt',0);$('oState').textContent=!sel.length?'לא נבחרו רשימות.':`${nf(n)} ערוצים פתוחים${d?` · ${nf(d)} שלא עובדים הוסתרו`:''}${at?` · עודכן ${new Date(at).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}${checking?' · בודק אילו ערוצים עובדים…':''}`}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+async function refreshOpen(manual){
+  const sel=S.get('openSel',[]);
+  if(!sel.length){S.set('openTxt','');S.set('openDead',[]);rebuildChans();openStatus();return}
+  if(manual)msg('מוריד את רשימות הערוצים הפתוחים…');
+  let txt='';
+  for(const k of sel){try{const r=await nfetch('https://iptv-org.github.io/iptv/'+OPEN[k][1]);if(r.ok)txt+='\n'+await r.text()}catch(e){}}
+  if(!txt){if(manual)msg('לא הצלחנו להוריד את הרשימות. בדקו את החיבור לאינטרנט.');return}
+  S.set('openTxt',txt.slice(0,4e6));S.set('openAt',Date.now());S.set('openDead',[]);
+  if(manual)msg('');
+  if(manual&&!baseChans.length){setChans([]);}else{rebuildChans();if(manual)toast(nf(chans.filter(c=>c.open).length)+' ערוצים פתוחים נוספו למדריך')}
+  openStatus();checkOpen();
+}
+async function checkOpen(){
+  if(checking)return;checking=true;openStatus();
+  const list=parse(S.get('openTxt','')),dead=[];let i=0;
+  const worker=async()=>{while(i<list.length){const c=list[i++];if(!/\.m3u8?(\?|$)/i.test(c.url))continue;try{const r=await withTimeout(nfetch(c.url),12000);const t=await r.text();if(!r.ok||!t.includes('#EXT'))dead.push(c.url)}catch(e){dead.push(c.url)}}};
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  S.set('openDead',dead);checking=false;
+  if(!G.open&&mode!=='vodplay')rebuildChans();openStatus();
+}
+{const sel=new Set(S.get('openSel',[]));$('oSel').innerHTML=Object.entries(OPEN).map(([k,[n]])=>`<label class="chip"><input type="checkbox" value="${k}"${sel.has(k)?' checked':''}>${n}</label>`).join('');
+ $('oSel').addEventListener('change',()=>S.set('openSel',[...$('oSel').querySelectorAll('input:checked')].map(x=>x.value)));
+ $('oGo').addEventListener('click',()=>refreshOpen(true));}
 
 /* ---------- power ---------- */
 let bootHome=false;
