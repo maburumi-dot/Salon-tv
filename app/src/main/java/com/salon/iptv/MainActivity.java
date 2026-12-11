@@ -2,6 +2,10 @@ package com.salon.iptv;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.ValueCallback;
+import android.widget.Toast;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +27,8 @@ import java.net.URL;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private ValueCallback<Uri[]> fileCb;
+    private static final int PICK = 41;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -45,7 +51,24 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 21) s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setUserAgentString(s.getUserAgentString() + " SalonTV/1.0");
 
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try {
+                    startActivityForResult(Intent.createChooser(i, "בחירת קובץ"), PICK);
+                } catch (Exception e) {
+                    fileCb = null;
+                    Toast.makeText(MainActivity.this, "לא נמצאה במכשיר אפליקציה לבחירת קבצים", Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new NativeNet(), "NativeNet");
         web.setFocusable(true);
@@ -94,6 +117,22 @@ public class MainActivity extends Activity {
             });
         }
         return true;
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req == PICK && fileCb != null) {
+            Uri[] r = null;
+            if (res == RESULT_OK && data != null) {
+                if (data.getData() != null) r = new Uri[]{data.getData()};
+                else if (data.getClipData() != null && data.getClipData().getItemCount() > 0)
+                    r = new Uri[]{data.getClipData().getItemAt(0).getUri()};
+            }
+            fileCb.onReceiveValue(r);
+            fileCb = null;
+            return;
+        }
+        super.onActivityResult(req, res, data);
     }
 
     @Override
