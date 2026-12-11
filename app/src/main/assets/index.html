@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>נגן IPTV</title>
+<meta name="claude:search" content="נגן IPTV שמרגיש כמו טלוויזיה: מסך כניסה עם כפתור הפעלה, מסך בית, טלוויזיה חיה עם רעש סטטי במעבר ערוצים, באנר ערוץ ומדריך ערוצים, ואזור VOD לסרטים וסדרות עם פוסטרים, עונות, פרקים והמשך צפייה. מתחברים עם חשבון Xtream Codes או רשימת M3U, ושולטים בחיצים, במקלדת או בשלט על המסך. עיצוב כהה בגוון פטרול עם אדום־כתום, בדומה לממשק של ממיר כבלים או אפליקציית סטרימינג.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#081417;--panel:rgba(8,24,28,.88);--line:#ffffff1a;--ink:#eaf3f0;--dim:#9db3ae;--acc:#ff5b3a;--sup:#1f6f6a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#tv{position:fixed;inset:0;background:#000;overflow:hidden}
+#tv video,#tv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#card{display:none}
+#noise{opacity:0;image-rendering:pixelated;transition:opacity .12s;object-fit:fill!important}
+#tv.static #noise{opacity:1}
+#tv.boot{animation:on .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes on{0%{transform:scale(1,.004);filter:brightness(5)}35%{transform:scale(1,.004)}70%{transform:none;filter:brightness(1.8)}100%{filter:none}}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.5))}
+</style>
+<div id="tv"><video id="v" playsinline></video><canvas id="card"></canvas><canvas id="noise" width="192" height="108"></canvas><div class="vig"></div></div>
+
+<style>
+#banner{position:fixed;z-index:10;inset-inline:clamp(10px,4vw,56px);bottom:clamp(10px,4vh,44px);display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:clamp(12px,2vw,28px);align-items:center;padding:clamp(12px,2vw,22px) clamp(14px,2.4vw,30px);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px;border-top:3px solid var(--acc);transform:translateY(160%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#banner.show{transform:none}
+.num{font-weight:800;font-size:clamp(40px,7vw,88px);line-height:1;font-variant-numeric:tabular-nums;color:var(--acc)}
+.logo{position:relative;flex:none;width:clamp(52px,7vw,92px);aspect-ratio:1;border-radius:16px;background:var(--sup);display:grid;place-items:center;font-weight:800;font-size:clamp(18px,2.6vw,32px);overflow:hidden}
+.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1c20;padding:6%}
+#bName{font-size:clamp(20px,3vw,38px);font-weight:700;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bMeta{color:var(--dim);font-size:clamp(13px,1.4vw,17px)}
+#bMeta b{color:var(--acc);font-weight:500}
+.clock{text-align:end;font-variant-numeric:tabular-nums}
+#clk{font-weight:500;font-size:clamp(18px,2.2vw,30px);line-height:1.1}
+.clock small{color:var(--dim);font-size:13px}
+@media(max-width:560px){#banner{grid-template-columns:auto minmax(0,1fr) auto}#banner .logo{display:none}}
+#dig{position:fixed;z-index:12;top:clamp(14px,4vh,40px);inset-inline-start:clamp(14px,4vw,56px);font-weight:800;font-size:clamp(56px,9vw,120px);line-height:1;color:var(--acc);font-variant-numeric:tabular-nums;text-shadow:0 4px 30px #000c;letter-spacing:.04em}
+#dig span{color:#ffffff40}
+#vol{position:fixed;z-index:40;top:50%;inset-inline-end:clamp(14px,3vw,40px);transform:translateY(-50%);display:flex;flex-direction:column-reverse;gap:5px;padding:14px 12px;background:var(--panel);border-radius:18px;align-items:center}
+#vol i{display:block;width:28px;height:8px;border-radius:3px;background:#ffffff22}
+#vol i.on{background:var(--acc)}
+#vol b{font-size:15px;font-variant-numeric:tabular-nums;margin-top:6px}
+#toast{position:fixed;z-index:60;top:clamp(14px,4vh,40px);left:50%;transform:translateX(-50%);background:var(--panel);padding:10px 18px;border-radius:14px;border-inline-start:4px solid var(--acc);max-width:min(560px,90vw);text-align:center}
+</style>
+<div id="banner" aria-live="polite"><div class="num" id="bNum">–</div><div class="logo" id="bLogo"></div><div><h1 id="bName">אין ערוץ</h1><div id="bMeta"></div></div><div class="clock"><div id="clk"></div><small>▲▼ ערוצים · OK מדריך · תפריט בית</small></div></div>
+<div id="dig" class="hide"></div>
+<div id="vol" class="hide"></div>
+<div id="toast" class="hide"></div>
+
+<style>
+#vosd{position:fixed;z-index:15;inset-inline:0;bottom:0;padding:70px clamp(16px,4vw,56px) clamp(16px,4vh,40px);background:linear-gradient(transparent,rgba(0,0,0,.88));transition:opacity .3s}
+#vosd.hid{opacity:0;pointer-events:none}
+#vT{font-size:clamp(20px,3vw,36px);font-weight:700;margin:0 0 14px;line-height:1.15}
+.pb{direction:ltr;height:8px;border-radius:4px;background:#ffffff30;overflow:hidden;cursor:pointer}
+.pb i{display:block;height:100%;width:0;background:var(--acc)}
+.tm{direction:ltr;display:flex;justify-content:space-between;color:var(--dim);margin-top:8px;font-variant-numeric:tabular-nums}
+.vbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.vbtns button{border:0;border-radius:14px;min-height:46px;padding:8px 18px;background:#ffffff1c;font-weight:700}
+.vbtns small{color:var(--dim);margin-inline-start:auto}
+</style>
+<div id="vosd" class="hide"><h2 id="vT"></h2><div class="pb" id="vPb"><i id="vPi"></i></div><div class="tm"><span id="vCur">0:00</span><span id="vDur">0:00</span></div><div class="vbtns"><button data-k="Back">חזרה</button><button data-k="Left">10− שנ׳</button><button data-k="OK" id="vPP">עצירה</button><button data-k="Right">10+ שנ׳</button><small>OK עצירה · ◀ ▶ קפיצה של 10 שניות · חזרה ליציאה</small></div></div>
+
+<style>
+#guide{position:fixed;z-index:20;inset-block:0;inset-inline-start:0;width:min(760px,100vw);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(to left,rgba(6,18,21,.97) 70%,rgba(6,18,21,.82));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#guide.open{transform:none}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;padding:22px 26px 10px;gap:12px}
+.ghead h2{margin:0;font-size:clamp(24px,3vw,34px);font-weight:800}
+.ghead span{color:var(--dim);font-variant-numeric:tabular-nums}
+.gbody{display:grid;grid-template-columns:minmax(110px,.42fr) minmax(0,1fr);gap:8px;padding:0 14px;min-height:0}
+#gGroups,#gList{overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:4px;scrollbar-width:none}
+.gi{border:0;background:none;text-align:start;padding:12px 14px;border-radius:12px;color:var(--dim);font-weight:500;min-height:44px}
+.gi.sel{color:var(--ink);background:#ffffff0d}
+.gi.foc,.row.foc,.gi.f:focus{background:var(--acc);color:#fff;outline:none}
+.row{display:flex;align-items:center;gap:14px;border:0;background:#ffffff08;text-align:start;padding:8px 12px;border-radius:14px;min-height:64px}
+.row .logo{width:48px;font-size:17px;border-radius:12px}
+.rn{width:3ch;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;color:var(--acc)}
+.row.foc .rn{color:#fff}
+.rt{flex:1;font-weight:500;font-size:18px;line-height:1.2;overflow:hidden}
+.rt small{display:block;color:var(--dim);font-size:13px;font-weight:400}
+.row.foc small{color:#ffe6df}
+.row.on .rt::after{content:"משודר עכשיו";display:inline-block;margin-inline-start:8px;font-size:12px;padding:1px 8px;border-radius:9px;background:var(--sup);vertical-align:middle}
+.star{color:var(--acc);font-size:20px}
+.row.foc .star{color:#fff}
+.empty{color:var(--dim);padding:20px}
+.gfoot{padding:12px 26px 20px;color:var(--dim);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.gfoot b{color:var(--ink);font-weight:500}
+</style>
+<aside id="guide" aria-label="מדריך ערוצים"><div class="ghead"><h2>מדריך ערוצים</h2><span id="gClk"></span></div><div class="gbody"><div id="gGroups"></div><div id="gList"></div></div><div class="gfoot"><span><b>▲▼</b> בחירה</span><span><b>◀ ▶</b> קבוצות / ערוצים</span><span><b>OK</b> צפייה</span><span><b>F</b> מועדף</span><span><b>חזרה</b> סגירה</span></div></aside>
+
+<style>
+#home{position:fixed;z-index:22;inset:0;display:grid;align-content:end;gap:clamp(14px,3vh,26px);padding:clamp(20px,5vw,64px);background:linear-gradient(to top,rgba(4,12,14,.97) 35%,rgba(4,12,14,.55))}
+.hh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.hh h2{font-size:clamp(34px,5vw,56px);margin:0;line-height:1.05;font-weight:800}
+.hh span{color:var(--dim);font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:1.25fr 1.25fr 1fr;gap:clamp(10px,2vw,24px)}
+.tile{border:0;border-radius:26px;padding:clamp(16px,2vw,26px);min-height:clamp(130px,26vh,240px);text-align:start;background:#12292e;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;transition:transform .15s,background .15s;position:relative;overflow:hidden}
+.tile svg{position:absolute;top:clamp(14px,2vw,24px);inset-inline-start:clamp(16px,2vw,26px);width:clamp(34px,4vw,52px);stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.tile b{font-size:clamp(22px,2.8vw,34px);line-height:1.1}
+.tile span{color:var(--dim)}
+.tile:focus{outline:none;background:var(--acc);transform:scale(1.04)}
+.tile:focus span{color:#fff}
+@media(max-width:640px){.tiles{grid-template-columns:1fr}.tile{min-height:96px}}
+</style>
+<div id="home" class="hide"><div class="hh"><h2>בית</h2><span id="hClk"></span></div><div class="tiles">
+<button class="tile f" data-go="live"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="13" rx="2.5"/><path d="M8 21h8M9 2l3 3 3-3"/></svg><b>טלוויזיה חיה</b><span id="hLive">ערוצים בשידור</span></button>
+<button class="tile f" data-go="vod"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/></svg><b>VOD</b><span>סרטים וסדרות</span></button>
+<button class="tile f" data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>הגדרות</b><span id="hAcc">חשבון ורשימות</span></button>
+</div></div>
+
+<style>
+#vod{position:fixed;z-index:21;inset:0;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr)}
+.vh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px clamp(16px,4vw,48px) 10px}
+.vh h2{margin:0;font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.1}
+.vh h2 small{color:var(--dim);font-weight:500;font-size:.6em;margin-inline-start:10px}
+.vh span{color:var(--dim);font-variant-numeric:tabular-nums}
+#vb{overflow-y:auto;padding:8px clamp(16px,4vw,48px) 60px;position:relative;scrollbar-width:none}
+.f:focus{outline:none}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,36px);min-height:100%;align-content:center}
+.big{border:0;min-height:clamp(180px,48vh,420px);border-radius:32px;padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;justify-content:flex-end;text-align:start;gap:4px;transition:transform .15s,box-shadow .15s;background:linear-gradient(150deg,#1f6f6a,#0c2a2e)}
+.big+.big{background:linear-gradient(150deg,#7a2a3c,#2a0f18)}
+.big b{font-size:clamp(34px,6vw,72px);line-height:1;font-weight:800}
+.big span{color:#ffffffb0;font-size:clamp(15px,1.6vw,19px)}
+.big:focus{transform:scale(1.03);box-shadow:0 0 0 5px var(--acc)}
+.vcat{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:clamp(14px,2vw,28px);align-items:start}
+.side{position:sticky;top:0;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:none;padding:4px}
+.side input{background:#0f262b;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px;font-size:16px;margin-bottom:8px;width:100%}
+.side input:focus{border-color:var(--acc);outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(112px,13vw,176px),1fr));gap:clamp(12px,1.6vw,22px) clamp(10px,1.4vw,18px);padding:6px}
+.po{border:0;padding:0;background:none;text-align:start;transition:transform .15s}
+.pi{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 45% 34%),hsl(calc(var(--h) + 50) 55% 11%));display:flex;align-items:flex-end;padding:12px;font-weight:700;font-size:15px;line-height:1.2;box-shadow:0 8px 24px #0006}
+.pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pi em{position:absolute;top:8px;inset-inline-end:8px;font-style:normal;font-size:12px;font-weight:700;background:#000a;padding:2px 8px;border-radius:8px}
+.pt{display:block;margin-top:8px;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po:focus{transform:scale(1.07)}
+.po:focus .pi{box-shadow:0 0 0 4px var(--acc),0 14px 34px #000a}
+.po:focus .pt{color:var(--ink)}
+.bar{position:absolute;inset-inline:0;bottom:0;height:5px;background:#ffffff2a}
+.bar i{display:block;height:100%;background:var(--acc)}
+.more{grid-column:1/-1;justify-self:center}
+.btn{border:0;border-radius:14px;padding:12px 22px;min-height:48px;background:#ffffff14;font-weight:700;font-size:17px;transition:transform .12s}
+.btn:focus{background:var(--acc);color:#fff;transform:scale(1.04)}
+.det{display:grid;grid-template-columns:minmax(150px,290px) minmax(0,1fr);gap:clamp(16px,3vw,44px);align-items:start;position:relative;padding-top:clamp(4px,3vh,30px)}
+.bd{position:absolute;inset-inline:calc(-1*clamp(16px,4vw,48px));top:-8px;height:70vh;z-index:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);opacity:.28}
+.bd img{width:100%;height:100%;object-fit:cover}
+.det>*{position:relative}
+.det .pi{font-size:20px}
+.det h3{font-size:clamp(30px,4.6vw,56px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.meta{color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 16px}
+.meta b{color:var(--acc)}
+.plot{max-width:68ch;margin:14px 0;font-size:17px}
+.cast{color:var(--dim);font-size:14px;max-width:68ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.seasons{display:flex;gap:8px;overflow-x:auto;margin:22px 0 12px;padding:4px;scrollbar-width:none}
+.seasons .btn{flex:none}
+.seasons .cur{box-shadow:inset 0 -3px 0 var(--acc)}
+.eps{display:flex;flex-direction:column;gap:6px;padding:4px}
+.ep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;border:0;background:#ffffff09;border-radius:14px;padding:12px 18px;text-align:start;min-height:62px;position:relative;overflow:hidden}
+.ep b{font-weight:500;font-size:17px}
+.ep small{display:block;color:var(--dim);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep span:last-of-type{color:var(--dim);font-variant-numeric:tabular-nums}
+.ep:focus{background:var(--acc);color:#fff}
+.ep:focus .rn,.ep:focus small,.ep:focus span{color:#fff}
+.load{color:var(--dim);padding:40px 0;font-size:18px}
+.demo{color:var(--dim);font-size:13px;margin:0 0 6px}
+@media(max-width:640px){.vcat{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow-x:auto;max-height:none}.side .gi{flex:none}.side input{margin:0;min-width:160px}.det{grid-template-columns:1fr}.det>.pi{width:170px}.pick{grid-template-columns:1fr}.big{min-height:160px}}
+</style>
+<section id="vod" class="hide" aria-label="VOD"><div class="vh"><h2 id="vH">VOD</h2><span id="vClk"></span></div><div id="vb"></div></section>
+
+<style>
+#menu{position:fixed;z-index:25;inset:0;display:grid;place-items:center;padding:16px;background:rgba(3,10,12,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mbox{width:min(720px,100%);max-height:100%;overflow-y:auto;background:var(--bg);border-radius:26px;padding:clamp(20px,4vw,36px);border-top:4px solid var(--acc)}
+.mbox h2{margin:0 0 4px;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:800}
+.mbox>p{margin:0 0 18px;color:var(--dim)}
+.sec{padding:16px 0;border-top:1px solid var(--line)}
+.sec h3{margin:0 0 10px;font-size:18px;font-weight:700}
+.fr{display:flex;flex-wrap:wrap;gap:10px}
+.fr input{flex:1 1 180px}
+input,textarea{background:#0f262b;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:16px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical;direction:ltr;font-size:14px}
+input[type=url],input[name=u],input[name=p]{direction:ltr}
+.b{border:0;border-radius:12px;padding:10px 20px;min-height:44px;background:#ffffff14;font-weight:700}
+.b.a{background:var(--acc);color:#fff}
+.mtop{display:flex;justify-content:space-between;gap:10px;align-items:start}
+#mMsg{color:var(--acc);min-height:1.5em;margin:8px 0 0}
+#xState{color:var(--dim);margin:0 0 10px}
+#xState b{color:var(--ink)}
+.note{color:var(--dim);font-size:13px;margin:8px 0 0}
+</style>
+<div id="menu" class="hide" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="mbox">
+<div class="mtop"><h2 id="mT">הגדרות וחשבון</h2><button class="b" id="mClose">סגירה</button></div>
+<p>מתחברים עם חשבון Xtream Codes, והנגן טוען משם את הערוצים, הסרטים והסדרות.</p>
+<div class="sec"><h3>חשבון Xtream Codes</h3><p id="xState"></p><form class="fr" id="fX"><input name="s" type="url" placeholder="http://server:port" required><input name="u" placeholder="שם משתמש" required autocomplete="username"><input name="p" type="password" placeholder="סיסמה" required autocomplete="current-password"><button class="b a">התחברות</button></form></div>
+<div class="sec"><h3>או: קישור לרשימת M3U (ערוצים בלבד)</h3><form class="fr" id="fUrl"><input type="url" name="url" placeholder="https://.../playlist.m3u" required><button class="b a">טעינה</button></form></div>
+<div class="sec"><h3>קובץ מהמכשיר או הדבקה</h3><div class="fr"><input type="file" id="fFile" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,text/plain"></div><textarea id="fTxt" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;חדשות&quot;,ערוץ&#10;https://..."></textarea><div class="fr" style="margin-top:10px"><button class="b" id="fPaste">טעינת הטקסט</button><button class="b" id="fDemo">מצב הדגמה (ערוצים, סרטים וסדרות)</button></div></div>
+<p id="mMsg" aria-live="polite"></p>
+<p class="note">מקשים: ▲▼ או PageUp/Down ערוצים · ◀ ▶ עוצמה · ספרות מספר ערוץ · Enter מדריך · M או תפריט מסך הבית · Backspace חזרה · F מועדף · I מידע · P כיבוי</p>
+</div></div>
+
+<style>
+#standby{position:fixed;z-index:50;inset:0;display:grid;place-items:center;align-content:center;gap:28px;background:radial-gradient(ellipse at 50% 40%,#12343a,#081417 55%,#030809);text-align:center;padding:20px}
+#standby h1{margin:0;font-size:clamp(34px,6vw,64px);line-height:1.05;font-weight:800}
+#standby p{margin:0;color:var(--dim)}
+#pwr{width:clamp(130px,22vw,200px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 35%,#ff7a5c,var(--acc) 55%,#b8321a);box-shadow:0 0 0 10px #ff5b3a1f,0 0 0 22px #ff5b3a0d,0 20px 60px #ff5b3a55;display:grid;place-items:center}
+#pwr svg{width:44%;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round}
+.led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff3b1f;box-shadow:0 0 12px #ff3b1f;margin-inline-end:8px;animation:bl 2.4s infinite}
+@keyframes bl{50%{opacity:.35}}
+</style>
+<div id="standby"><h1>הסלון מוכן</h1><button id="pwr" aria-label="הפעלה"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><p><span class="led"></span>מצב המתנה · לחצו OK או על כפתור ההפעלה</p></div>
+
+<style>
+#rbtn{position:fixed;z-index:55;inset-inline-end:14px;bottom:14px;border:0;border-radius:24px;padding:10px 18px;min-height:46px;background:var(--panel);backdrop-filter:blur(10px);font-weight:700;box-shadow:0 8px 30px #0008}
+#remote{position:fixed;z-index:55;inset-inline-end:14px;bottom:72px;width:min(236px,calc(100vw - 28px));max-height:calc(100vh - 90px);overflow-y:auto;background:linear-gradient(#1d2e32,#0c1618);border-radius:42px;padding:22px 18px 26px;box-shadow:0 24px 70px #000b,inset 0 1px 0 #ffffff17;display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#remote.open{display:grid}
+#remote button{height:46px;border-radius:23px;border:0;background:#263a3f;font-weight:700;font-size:15px;box-shadow:inset 0 -2px 0 #0005}
+#remote button:active{transform:translateY(1px);background:#33494f}
+#remote .p{background:var(--acc)}
+#remote .ok{border-radius:50%;height:auto;aspect-ratio:1;background:#36525a}
+#remote .gap{height:4px;grid-column:1/-1}
+</style>
+<button id="rbtn" aria-expanded="false" aria-controls="remote">שלט</button>
+<div id="remote" aria-label="שלט רחוק"></div>
+
+<script src="hls.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const v=$('v'),tv=$('tv'),card=$('card'),noise=$('noise');
+const S={get(k,d){try{const x=localStorage.getItem('tvx.'+k);return x==null?d:JSON.parse(x)}catch(e){return d}},set(k,x){try{localStorage.setItem('tvx.'+k,JSON.stringify(x))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const time=()=>new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const fmt=t=>{t=Math.max(0,t|0);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const initials=n=>(n||'?').replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'TV';
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const logo=(c,cls='')=>`<span class="logo ${cls}">${c.logo?`<img src="${esc(c.logo)}" alt="">`:''}<b>${esc(initials(c.name))}</b></span>`;
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+
+/* ---------- demo content (public test streams) ---------- */
+const DS={mux:'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',bip:'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8',ak:'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8',sin:'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8',tos:'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8',bbb:'https://bitdash-a.akamaihd.net/content/MI201109210084_1/m3u8s/f08e80da-bf1d-4e3d-8899-f0f6155f6efa.m3u8'};
+const DEMO=`#EXTM3U
+#EXTINF:-1 group-title="בדיקה",ערוץ בדיקה Mux
+${DS.mux}
+#EXTINF:-1 group-title="בדיקה",Apple BipBop
+${DS.bip}
+#EXTINF:-1 group-title="שידור חי",Akamai Live
+${DS.ak}
+#EXTINF:-1 group-title="סרטים",Sintel
+${DS.sin}
+#EXTINF:-1 group-title="סרטים",Tears of Steel
+${DS.tos}
+#EXTINF:-1 group-title="סרטים",Big Buck Bunny
+${DS.bbb}`;
+const DM=[
+ {stream_id:1,name:'Big Buck Bunny',category_id:'1',rating:'7.6',year:'2008',src:DS.bbb,plot:'ארנב ענק וטוב לב מחליט להחזיר לשלושה מכרסמים מציקים שהרסו לו את היום. סרט אנימציה קצר ופתוח של קרן בלנדר.',genre:'אנימציה, קומדיה',duration:'00:09:56'},
+ {stream_id:2,name:'Sintel',category_id:'1',rating:'7.5',year:'2010',src:DS.sin,plot:'נערה יוצאת למסע ארוך בחיפוש אחר הדרקון הקטן שגידלה ונלקח ממנה.',genre:'אנימציה, הרפתקאות',duration:'00:14:48'},
+ {stream_id:3,name:'Tears of Steel',category_id:'2',rating:'6.4',year:'2012',src:DS.tos,plot:'קבוצת לוחמים ומדענים באמסטרדם של העתיד מנסה להציל את העולם מרובוטים הרסניים.',genre:'מדע בדיוני',duration:'00:12:14'},
+ {stream_id:4,name:'Elephants Dream',category_id:'1',rating:'6.6',year:'2006',src:DS.mux,plot:'שני אנשים נודדים בתוך מכונה ענקית ומוזרה, וכל אחד מהם רואה אותה אחרת.',genre:'אנימציה, מדע בדיוני',duration:'00:10:54'},
+ {stream_id:5,name:'Cosmos Laundromat',category_id:'2',rating:'7.2',year:'2015',src:DS.sin,plot:'כבשה מיואשת פוגשת מוכר מסתורי שמציע לה חיים חדשים בכל פעם מחדש.',genre:'אנימציה, פנטזיה',duration:'00:12:10'}
+];
+const DSER=[
+ {series_id:1,name:'שידורי בדיקה',category_id:'1',rating:'8.0',releaseDate:'2024',plot:'סדרת הדגמה: כל פרק הוא שידור בדיקה ציבורי, כדי לראות איך עובדים מעבר בין עונות, פרקים והמשך צפייה.',genre:'הדגמה',seasons:{1:[DS.mux,DS.bip,DS.ak],2:[DS.sin,DS.tos]}},
+ {series_id:2,name:'סרטי בלנדר הפתוחים',category_id:'2',rating:'7.4',releaseDate:'2006',plot:'סדרת הדגמה שמאגדת את הסרטים הפתוחים של קרן בלנדר כפרקים.',genre:'אנימציה',seasons:{1:[DS.bbb,DS.sin,DS.tos,DS.mux]}}
+];
+function demoApi(a,p){
+  const cat=x=>!p.category_id||x.category_id==p.category_id;
+  switch(a){
+    case 'get_vod_categories':return[{category_id:'1',category_name:'אנימציה'},{category_id:'2',category_name:'מדע בדיוני'}];
+    case 'get_series_categories':return[{category_id:'1',category_name:'הדגמה'},{category_id:'2',category_name:'אנימציה'}];
+    case 'get_vod_streams':return DM.filter(cat).map(m=>({...m,container_extension:'m3u8',direct_source:m.src}));
+    case 'get_series':return DSER.filter(cat).map(s=>({...s,cover:''}));
+    case 'get_vod_info':{const m=DM.find(x=>x.stream_id==p.vod_id);return{info:{plot:m.plot,genre:m.genre,releasedate:m.year,duration:m.duration,rating:m.rating},movie_data:{container_extension:'m3u8'}}}
+    case 'get_series_info':{const s=DSER.find(x=>x.series_id==p.series_id);const eps={};for(const[n,l]of Object.entries(s.seasons))eps[n]=l.map((u,i)=>({id:s.series_id*1000+(+n)*100+i+1,episode_num:i+1,title:'פרק '+(i+1),container_extension:'m3u8',direct_source:u,info:{duration:'00:10:00',plot:'פרק הדגמה עם שידור בדיקה ציבורי.'}}));return{info:{name:s.name,plot:s.plot,genre:s.genre,releaseDate:s.releaseDate,rating:s.rating},episodes:eps}}
+  }
+  return{};
+}
+
+/* ---------- Xtream API ---------- */
+const X={cred:S.get('xt',null),demo:S.get('demo',false),cache:{}};
+const nfetch=u=>window.NativeNet?new Promise((res,rej)=>{const id='r'+Date.now()+Math.random();(window.__nq=window.__nq||{})[id]={res,rej};NativeNet.get(id,u)}).then(t=>({ok:true,text:async()=>t,json:async()=>JSON.parse(t)})):fetch(u);
+window.__nr=(id,ok,t)=>{const q=window.__nq&&window.__nq[id];if(!q)return;delete window.__nq[id];ok?q.res(t):q.rej(new Error(t))};
+async function api(action,params={}){
+  if(X.demo)return demoApi(action,params);
+  if(!X.cred)throw new Error('nocred');
+  const k=action+JSON.stringify(params);if(X.cache[k])return X.cache[k];
+  const q=new URLSearchParams({username:X.cred.u,password:X.cred.p,...(action?{action}:{}),...params});
+  const r=await nfetch(`${X.cred.s}/player_api.php?${q}`);if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json();X.cache[k]=j;return j;
+}
+const xUrl=(kind,id,ext)=>`${X.cred.s}/${kind}/${encodeURIComponent(X.cred.u)}/${encodeURIComponent(X.cred.p)}/${id}.${ext||'mp4'}`;
+const hasVod=()=>X.demo||!!X.cred;
+
+/* ---------- live channels ---------- */
+let chans=[],cur=-1,prev=-1,on=false,hls=null,favs=new Set(S.get('favs',[])),vol=S.get('vol',.8),muted=false,mode='live',liveOn=false;
+
+function parse(t){
+  const out=[];let m=null;
+  for(const raw of t.split(/\r?\n/)){
+    const l=raw.trim();if(!l)continue;
+    if(/^#EXTINF/i.test(l)){
+      const a={};l.replace(/([\w-]+)="([^"]*)"/g,(_,k,x)=>{a[k.toLowerCase()]=x});
+      const name=l.slice(l.indexOf(',',l.lastIndexOf('"')+1)+1).trim();
+      m={name:name||a['tvg-name']||'ערוץ',logo:a['tvg-logo']||'',group:a['group-title']||'כללי'};
+    }else if(l[0]!=='#'){
+      if(/\/(movie|series)\//.test(l)){m=null;continue}
+      out.push({...(m||{name:l.split('/').pop(),logo:'',group:'כללי'}),url:l,n:out.length+1});m=null}
+  }
+  return out;
+}
+
+function tick(){const t=time();$('clk').textContent=t;$('hClk').textContent=t;$('vClk').textContent=t;$('gClk').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'})+' · '+t;if(card.style.display==='block')drawCard()}
+setInterval(tick,1000);tick();
+
+const nx=noise.getContext('2d'),img=nx.createImageData(192,108);
+function staticBurst(ms=420){
+  tv.classList.add('static');const end=performance.now()+ms;
+  (function f(){const d=img.data;for(let i=0;i<d.length;i+=4){const g=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=g;d[i+3]=255}nx.putImageData(img,0,0);performance.now()<end?requestAnimationFrame(f):tv.classList.remove('static')})();
+}
+
+let cardMsg='',CT={n:'',name:''};
+function drawCard(){
+  const r0=devicePixelRatio||1,w=card.width=card.clientWidth*r0,h=card.height=card.clientHeight*r0,x=card.getContext('2d');
+  const top=['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'],mid=['#0000c0','#131313','#c000c0','#131313','#00c0c0','#131313','#c0c0c0'];
+  const bh=h*.6;top.forEach((c,i)=>{x.fillStyle=c;x.fillRect(i*w/7,0,w/7+1,bh)});mid.forEach((c,i)=>{x.fillStyle=c;x.fillRect(i*w/7,bh,w/7+1,h*.07)});
+  x.fillStyle='#081417';x.fillRect(0,bh+h*.07,w,h);
+  const r=Math.min(w,h)*.19;x.beginPath();x.arc(w/2,bh*.52,r,0,7);x.fillStyle='rgba(8,20,23,.9)';x.fill();x.lineWidth=r*.06;x.strokeStyle='#ff5b3a';x.stroke();
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#eaf3f0';x.font=`800 ${r*.85}px Rubik,sans-serif`;x.fillText(CT.n,w/2,bh*.52+r*.05);
+  x.direction='rtl';x.font=`700 ${Math.min(h*.065,w*.05)}px Rubik,sans-serif`;x.fillText(CT.name,w/2,bh+h*.17);
+  x.fillStyle='#ff5b3a';x.font=`500 ${Math.min(h*.04,w*.032)}px Rubik,sans-serif`;x.fillText(cardMsg+'  ·  '+time(),w/2,bh+h*.27);
+}
+function noSignal(m){cardMsg=m;card.style.display='block';drawCard()}
+function clearCard(){card.style.display='none'}
+
+let sigT;
+function play(u){
+  clearCard();clearTimeout(sigT);
+  if(hls){hls.destroy();hls=null}
+  v.removeAttribute('src');v.load();
+  if(location.protocol==='https:'&&u.startsWith('http:')){noSignal('השרת ב-http · באפליקציה המותקנת זה ינוגן');return}
+  if(/\.mkv(\?|$)/i.test(u)&&!v.canPlayType('video/x-matroska')){noSignal('קובץ mkv · ינוגן באפליקציה לטלוויזיה')}
+  const isH=/\.m3u8?(\?|$)|output=m3u8/i.test(u);
+  if(isH&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true});hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)noSignal('אין אות')});hls.loadSource(u);hls.attachMedia(v)}
+  else v.src=u;
+  v.volume=vol;v.muted=muted;v.play().catch(()=>{});
+  sigT=setTimeout(()=>{if(v.readyState<2)noSignal('אין אות')},10000);
+}
+v.addEventListener('playing',()=>{clearCard();clearTimeout(sigT)});
+v.addEventListener('error',()=>{if(v.getAttribute('src'))noSignal('אין אות')});
+function stopVideo(){clearTimeout(sigT);if(hls){hls.destroy();hls=null}v.pause();v.removeAttribute('src');v.load();clearCard();liveOn=false}
+
+function tune(i){
+  if(!chans.length){openMenu();return}
+  i=((i%chans.length)+chans.length)%chans.length;
+  if(i!==cur){prev=cur;cur=i}
+  S.set('last',chans[i].url);CT={n:chans[i].n,name:chans[i].name};liveOn=true;
+  staticBurst();play(chans[i].url);showBanner();
+}
+
+let bT;
+function showBanner(ms=4500){
+  const c=chans[cur];if(!c||mode!=='live')return;
+  $('bNum').textContent=c.n;$('bLogo').innerHTML=logo(c).replace(/^<span class="logo ">|<\/span>$/g,'');
+  $('bName').textContent=c.name;
+  $('bMeta').innerHTML=`${esc(c.group)} · ${chans.length} ערוצים${favs.has(c.url)?' · <b>★ מועדף</b>':''}${muted?' · <b>מושתק</b>':''}`;
+  $('banner').classList.add('show');clearTimeout(bT);bT=setTimeout(()=>$('banner').classList.remove('show'),ms);
+}
+
+let buf='',dT;
+function digit(d){
+  if(buf.length>=4)buf='';buf+=d;
+  $('dig').innerHTML=esc(buf)+'<span>'+'–'.repeat(Math.max(0,String(chans.length).length-buf.length))+'</span>';
+  $('dig').classList.remove('hide');clearTimeout(dT);
+  dT=setTimeout(commit,buf.length>=String(chans.length).length?500:1500);
+}
+function commit(){
+  clearTimeout(dT);$('dig').classList.add('hide');if(!buf)return;
+  const n=+buf;buf='';const i=chans.findIndex(c=>c.n===n);
+  i<0?toast('אין ערוץ '+n):tune(i);
+}
+
+let vT;
+function setVol(d){
+  if(d===0){muted=!muted}else{muted=false;vol=Math.min(1,Math.max(0,Math.round((vol+d)*20)/20))}
+  v.volume=vol;v.muted=muted;S.set('vol',vol);
+  const lv=muted?0:Math.round(vol*20);
+  $('vol').innerHTML='<b>'+(muted?'השתקה':Math.round(vol*100))+'</b>'+Array.from({length:20},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('');
+  $('vol').classList.remove('hide');clearTimeout(vT);vT=setTimeout(()=>$('vol').classList.add('hide'),1600);
+}
+
+let tT;
+function toast(m){$('toast').textContent=m;$('toast').classList.remove('hide');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.add('hide'),2800)}
+
+function toggleFav(c=chans[cur]){
+  if(!c)return;favs.has(c.url)?favs.delete(c.url):favs.add(c.url);S.set('favs',[...favs]);
+  toast(favs.has(c.url)?'נוסף למועדפים: '+c.name:'הוסר מהמועדפים: '+c.name);
+  if(c===chans[cur]&&!G.open)showBanner();
+}
+
+/* ---------- guide ---------- */
+const G={open:false,col:1,gi:0,ci:0};
+const groups=()=>{const g=['הכל','מועדפים'];chans.forEach(c=>{if(!g.includes(c.group))g.push(c.group)});return g};
+function list(){const g=groups()[G.gi],all=chans.map((c,i)=>i);return g==='הכל'?all:g==='מועדפים'?all.filter(i=>favs.has(chans[i].url)):all.filter(i=>chans[i].group===g)}
+function renderGuide(){
+  const gs=groups(),L=list();G.ci=Math.max(0,Math.min(G.ci,L.length-1));
+  $('gGroups').innerHTML=gs.map((g,i)=>`<button class="gi${i===G.gi?' sel':''}${!G.col&&i===G.gi?' foc':''}" data-gi="${i}">${esc(g)}</button>`).join('');
+  const s=Math.max(0,G.ci-60),L2=L.slice(s,s+150);
+  $('gList').innerHTML=L.length?L2.map((ix,j)=>{const c=chans[ix];return `<button class="row${G.col&&j+s===G.ci?' foc':''}${ix===cur?' on':''}" data-ix="${ix}"><span class="rn">${c.n}</span>${logo(c)}<span class="rt">${esc(c.name)}<small>${esc(c.group)}</small></span>${favs.has(c.url)?'<span class="star">★</span>':''}</button>`}).join(''):'<p class="empty">אין כאן ערוצים עדיין. סמנו ערוץ ב-F כדי להוסיף למועדפים.</p>';
+  $('gList').querySelector('.foc')?.scrollIntoView({block:'nearest'});
+  $('gGroups').querySelector('.sel')?.scrollIntoView({block:'nearest'});
+}
+function openGuide(){if(!chans.length){openMenu();return}G.open=true;G.gi=0;G.col=1;G.ci=Math.max(0,cur);renderGuide();$('guide').classList.add('open');$('banner').classList.remove('show')}
+function closeGuide(){G.open=false;$('guide').classList.remove('open')}
+function guideKey(k){
+  const L=list(),gs=groups();
+  if(k==='Back'||k==='Guide')return closeGuide();
+  if(k==='Up'){G.col?G.ci=Math.max(0,G.ci-1):(G.gi=Math.max(0,G.gi-1),G.ci=0)}
+  else if(k==='Down'){G.col?G.ci=Math.min(L.length-1,G.ci+1):(G.gi=Math.min(gs.length-1,G.gi+1),G.ci=0)}
+  else if(k==='Right')G.col=0;
+  else if(k==='Left')G.col=1;
+  else if(k==='ChUp')G.ci=Math.max(0,G.ci-8);
+  else if(k==='ChDown')G.ci=Math.min(L.length-1,G.ci+8);
+  else if(k==='OK'){if(!G.col)G.col=1;else if(L[G.ci]!=null){tune(L[G.ci]);return closeGuide()}}
+  else if(k==='Fav'&&G.col&&L[G.ci]!=null)toggleFav(chans[L[G.ci]]);
+  else if(k==='Menu'){closeGuide();return showHome()}
+  else if(/^\d$/.test(k)){closeGuide();return digit(k)}
+  renderGuide();
+}
+$('gGroups').addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(!b)return;G.gi=+b.dataset.gi;G.col=0;G.ci=0;renderGuide()});
+$('gList').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;tune(+b.dataset.ix);closeGuide()});
+
+/* ---------- spatial navigation (TV remote focus) ---------- */
+function root(){return mode==='home'?$('home'):$('vod')}
+function focusables(){return[...root().querySelectorAll('.f')].filter(e=>e.offsetParent!==null)}
+function spatial(dir){
+  const els=focusables(),a=document.activeElement;
+  if(!els.includes(a)){els[0]?.focus();return}
+  const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+  for(const e of els){
+    if(e===a)continue;const q=e.getBoundingClientRect();
+    const ok=dir==='Left'?q.right<=r.left+2:dir==='Right'?q.left>=r.right-2:dir==='Up'?q.bottom<=r.top+2:q.top>=r.bottom-2;
+    if(!ok)continue;
+    const x=q.left+q.width/2,y=q.top+q.height/2,h=dir==='Left'||dir==='Right';
+    const d=(h?Math.abs(x-cx):Math.abs(y-cy))+(h?Math.abs(y-cy):Math.abs(x-cx))*2.2;
+    if(d<bd){bd=d;best=e}
+  }
+  if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'})}
+}
+
+/* ---------- home ---------- */
+function showHome(){
+  closeGuide();mode='home';$('banner').classList.remove('show');$('vosd').classList.add('hide');$('vod').classList.add('hide');
+  $('hLive').textContent=chans[cur]?`עכשיו: ${chans[cur].n} · ${chans[cur].name}`:(chans.length?chans.length+' ערוצים':'עדיין אין ערוצים');
+  $('hAcc').textContent=X.demo?'מצב הדגמה פעיל':X.cred?'מחובר ל-Xtream':'חיבור חשבון';
+  $('home').classList.remove('hide');$('home').querySelector('.f').focus();
+}
+function showLive(){mode='live';$('home').classList.add('hide');$('vod').classList.add('hide');$('vosd').classList.add('hide');if(!liveOn)tune(Math.max(cur,0));else showBanner()}
+$('home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;g==='live'?showLive():g==='vod'?openVod():openMenu()});
+
+/* ---------- VOD ---------- */
+let stack=[];
+const resume=()=>S.get('resume',[]);
+const vfav=()=>S.get('vfav',[]);
+const posOf=k=>resume().find(r=>r.k===k);
+function norm(t,x){return t==='movie'?{t,id:x.stream_id,name:x.name,img:x.stream_icon||'',ext:x.container_extension,rating:x.rating,year:x.year||(x.added?'':''),src:x.direct_source||''}:{t,id:x.series_id,name:x.name,img:x.cover||'',rating:x.rating,year:(x.releaseDate||x.release_date||'').slice(0,4)}}
+function poster(it,i,pct){return `<button class="po f" data-key="i:${i}"><span class="pi" style="--h:${hue(it.name)}">${esc(it.name)}${it.img?`<img src="${esc(it.img)}" alt="" loading="lazy">`:''}${it.rating&&+it.rating?`<em>★ ${esc((+it.rating).toFixed(1))}</em>`:''}${pct?`<span class="bar"><i style="width:${pct}%"></i></span>`:''}</span><span class="pt">${esc(it.name)}${it.year?' · '+esc(it.year):''}</span></button>`}
+
+function openVod(){
+  if(!hasVod()){toast('כדי לראות סרטים וסדרות צריך להתחבר עם חשבון Xtream');openMenu();return}
+  mode='vod';closeGuide();stopVideo();$('banner').classList.remove('show');$('home').classList.add('hide');$('vod').classList.remove('hide');
+  stack=[];go({v:'pick'});
+}
+function go(V){const top=stack[stack.length-1];if(top)top.fk=document.activeElement?.dataset?.key;stack.push(V);render()}
+function back(){stack.pop();stack.length?render():showHome()}
+function focusAfter(fk){const el=(fk&&$('vb').querySelector(`[data-key="${CSS.escape(fk)}"]`))||$('vb').querySelector('.f');if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}}
+const tName=t=>t==='movie'?'סרטים':'סדרות';
+
+async function render(){
+  const V=stack[stack.length-1],vb=$('vb');
+  const demo=X.demo?'<p class="demo">מצב הדגמה: סרטים פתוחים ושידורי בדיקה ציבוריים</p>':'';
+  if(V.v==='pick'){
+    $('vH').innerHTML='VOD';
+    vb.innerHTML=demo+`<div class="pick"><button class="big f" data-key="movie"><b>סרטים</b><span>פוסטרים לפי קטגוריות, המשך צפייה ומועדפים</span></button><button class="big f" data-key="series"><b>סדרות</b><span>עונות, פרקים, והפרק הבא מתחיל לבד</span></button></div>`;
+    vb.querySelectorAll('.big').forEach(b=>b.onclick=()=>go({v:'cat',t:b.dataset.key,limit:60,q:''}));
+    return focusAfter(V.fk);
+  }
+  if(V.v==='cat')return rCat(V,demo);
+  if(V.v==='movie')return rMovie(V);
+  if(V.v==='series')return rSeries(V);
+}
+
+async function rCat(V,demo){
+  const vb=$('vb');$('vH').innerHTML=`VOD<small>${tName(V.t)}</small>`;
+  if(!V.cats){vb.innerHTML='<p class="load">טוען קטגוריות…</p>';
+    try{V.cats=await api(V.t==='movie'?'get_vod_categories':'get_series_categories')}catch(e){return vErr()}
+    V.cats=[{category_id:'_cont',category_name:'המשך צפייה'},{category_id:'_fav',category_name:'מועדפים'},...(V.cats||[])];
+    V.cid=V.cats.length>2?V.cats[2].category_id:'_cont';
+  }
+  vb.innerHTML=demo+`<div class="vcat"><nav class="side"><input class="f" data-key="q" type="search" placeholder="חיפוש ב${tName(V.t)}" value="${esc(V.q)}">${V.cats.map(c=>`<button class="gi f${c.category_id==V.cid?' sel':''}" data-key="c:${esc(c.category_id)}">${esc(c.category_name)}</button>`).join('')}</nav><div class="grid" id="vg"><p class="load">טוען…</p></div></div>`;
+  vb.querySelectorAll('[data-key^="c:"]').forEach(b=>b.onclick=()=>{V.cid=b.dataset.key.slice(2);V.limit=60;V.items=null;V.fk=b.dataset.key;rCat(V,demo)});
+  const q=vb.querySelector('input');q.oninput=()=>{V.q=q.value;V.limit=60;grid(V)};
+  focusAfter(V.fk||'c:'+V.cid);
+  if(!V.items){
+    try{
+      if(V.cid==='_cont'){const seen=new Set();V.items=resume().filter(r=>r.type===V.t&&!seen.has(r.item.id)&&seen.add(r.item.id)).map(r=>r.item)}
+      else if(V.cid==='_fav')V.items=vfav().filter(f=>f.t===V.t);
+      else V.items=(await api(V.t==='movie'?'get_vod_streams':'get_series',{category_id:V.cid})||[]).map(x=>norm(V.t,x));
+    }catch(e){return vErr()}
+  }
+  grid(V);
+}
+function grid(V){
+  const g=$('vg');if(!g)return;
+  const q=V.q.trim().toLowerCase(),L=(V.items||[]).map((it,i)=>[it,i]).filter(([it])=>!q||it.name.toLowerCase().includes(q));
+  const R=resume();
+  g.innerHTML=L.length?L.slice(0,V.limit).map(([it,i])=>{const r=V.t==='movie'?R.find(x=>x.k==='movie:'+it.id):null;return poster(it,i,r&&r.d?Math.round(r.t/r.d*100):0)}).join('')+(L.length>V.limit?`<button class="btn f more" data-key="more">עוד ${L.length-V.limit}</button>`:''):`<p class="empty">${V.cid==='_cont'?'עוד לא התחלתם לצפות בכלום כאן.':V.cid==='_fav'?'אין מועדפים עדיין. בעמוד של סרט או סדרה לחצו "הוספה למועדפים".':'לא נמצא כלום.'}</p>`;
+  g.querySelectorAll('.po').forEach(b=>b.onclick=()=>{const it=V.items[+b.dataset.key.slice(2)];go({v:it.t,item:it})});
+  const m=g.querySelector('[data-key=more]');if(m)m.onclick=()=>{V.limit+=60;grid(V);focusAfter('i:'+L[V.limit-60][1])};
+}
+function vErr(){$('vb').innerHTML=`<p class="load">לא הצלחנו לטעון מהשרת. בתצוגה המקדימה כאן אסור לפנות לשרתים חיצוניים, אבל באפליקציה בטלוויזיה זה יעבוד. אפשר לנסות את מצב ההדגמה בהגדרות.</p><button class="btn f" data-key="b">חזרה</button>`;$('vb').querySelector('.btn').onclick=back;focusAfter()}
+function favBtn(it){const f=vfav().some(x=>x.t===it.t&&x.id==it.id);return `<button class="btn f" data-key="fav">${f?'הסרה מהמועדפים':'הוספה למועדפים'}</button>`}
+function bindFav(V){const b=$('vb').querySelector('[data-key=fav]');b.onclick=()=>{let F=vfav();const i=F.findIndex(x=>x.t===V.item.t&&x.id==V.item.id);i<0?F.unshift(V.item):F.splice(i,1);S.set('vfav',F.slice(0,200));b.textContent=i<0?'הסרה מהמועדפים':'הוספה למועדפים';toast(i<0?'נוסף למועדפים':'הוסר מהמועדפים')}}
+function head(it,info,meta){
+  const bd=(info.backdrop_path&&info.backdrop_path[0])||info.movie_image||it.img;
+  return `${bd?`<div class="bd"><img src="${esc(bd)}" alt=""></div>`:''}<span class="pi" style="--h:${hue(it.name)}">${esc(it.name)}${it.img?`<img src="${esc(it.img)}" alt="">`:''}</span>`;
+}
+async function rMovie(V){
+  const vb=$('vb'),it=V.item;$('vH').innerHTML=`VOD<small>סרטים</small>`;
+  if(!V.info){vb.innerHTML='<p class="load">טוען פרטים…</p>';try{V.info=await api('get_vod_info',{vod_id:it.id})}catch(e){V.info={}}}
+  const info=V.info.info||{},ext=(V.info.movie_data&&V.info.movie_data.container_extension)||it.ext;
+  const r=posOf('movie:'+it.id);
+  const meta=[info.releasedate&&String(info.releasedate).slice(0,4),info.duration,info.genre,(info.rating||it.rating)&&`<b>★ ${esc(info.rating||it.rating)}</b>`].filter(Boolean);
+  vb.innerHTML=`<div class="det">${head(it,info)}<div><h3>${esc(info.name||it.name)}</h3><div class="meta">${meta.map(m=>m.startsWith('<b>')?m:`<span>${esc(m)}</span>`).join('')}</div>${info.plot?`<p class="plot">${esc(info.plot)}</p>`:''}${info.cast?`<p class="cast">שחקנים: ${esc(info.cast)}</p>`:''}${info.director?`<p class="cast">במאי: ${esc(info.director)}</p>`:''}
+  <div class="acts">${r?`<button class="btn f" data-key="res">המשך מ-${fmt(r.t)}</button><button class="btn f" data-key="play">מההתחלה</button>`:`<button class="btn f" data-key="play">צפייה</button>`}${favBtn(it)}</div></div></div>`;
+  const o={type:'movie',k:'movie:'+it.id,title:info.name||it.name,item:it,url:it.src||xUrl('movie',it.id,ext)};
+  vb.querySelector('[data-key=play]').onclick=()=>playVod(o,0);
+  const rb=vb.querySelector('[data-key=res]');if(rb)rb.onclick=()=>playVod(o,r.t);
+  bindFav(V);focusAfter(V.fk);
+}
+async function rSeries(V){
+  const vb=$('vb'),it=V.item;$('vH').innerHTML=`VOD<small>סדרות</small>`;
+  if(!V.data){vb.innerHTML='<p class="load">טוען עונות ופרקים…</p>';try{V.data=await api('get_series_info',{series_id:it.id})}catch(e){return vErr()}}
+  const info=V.data.info||{},eps=V.data.episodes||{},seasons=Object.keys(eps).sort((a,b)=>a-b);
+  if(V.season==null){const last=resume().find(r=>r.type==='series'&&r.item.id==it.id);V.season=last&&eps[last.season]?last.season:seasons[0]}
+  const list=eps[V.season]||[],R=resume();
+  const meta=[(info.releaseDate||info.release_date||it.year||'').slice(0,4),seasons.length&&seasons.length+' עונות',info.genre,(info.rating||it.rating)&&`<b>★ ${esc(info.rating||it.rating)}</b>`].filter(Boolean);
+  const last=R.find(r=>r.type==='series'&&r.item.id==it.id);
+  vb.innerHTML=`<div class="det">${head(it,info)}<div><h3>${esc(info.name||it.name)}</h3><div class="meta">${meta.map(m=>String(m).startsWith('<b>')?m:`<span>${esc(m)}</span>`).join('')}</div>${info.plot?`<p class="plot">${esc(info.plot)}</p>`:''}${info.cast?`<p class="cast">שחקנים: ${esc(info.cast)}</p>`:''}
+  <div class="acts">${last?`<button class="btn f" data-key="res">המשך: עונה ${esc(last.season)} פרק ${esc(last.epn)}</button>`:''}${favBtn(it)}</div></div></div>
+  <div class="seasons">${seasons.map(s=>`<button class="btn f${s==V.season?' cur':''}" data-key="s:${esc(s)}">עונה ${esc(s)}</button>`).join('')}</div>
+  <div class="eps">${list.length?list.map((e,i)=>{const r=R.find(x=>x.k==='ep:'+e.id);const pct=r&&r.d?Math.round(r.t/r.d*100):0;return `<button class="ep f" data-key="e:${i}"><span class="rn">${esc(e.episode_num||i+1)}</span><span><b>${esc(e.title||'פרק '+(i+1))}</b>${e.info&&e.info.plot?`<small>${esc(e.info.plot)}</small>`:''}</span><span>${esc((e.info&&e.info.duration)||'')}</span>${pct?`<span class="bar"><i style="width:${pct}%"></i></span>`:''}</button>`}).join(''):'<p class="empty">אין פרקים בעונה הזו.</p>'}</div>`;
+  vb.querySelectorAll('[data-key^="s:"]').forEach(b=>b.onclick=()=>{V.season=b.dataset.key.slice(2);V.fk=b.dataset.key;rSeries(V)});
+  vb.querySelectorAll('.ep').forEach(b=>b.onclick=()=>{const i=+b.dataset.key.slice(2);const r=posOf('ep:'+list[i].id);playEp(V,V.season,i,r?r.t:0)});
+  const rb=vb.querySelector('[data-key=res]');if(rb)rb.onclick=()=>{V.season=last.season;const i=(eps[last.season]||[]).findIndex(e=>'ep:'+e.id===last.k);playEp(V,last.season,Math.max(0,i),last.t)};
+  bindFav(V);focusAfter(V.fk);
+}
+function playEp(V,season,i,from){
+  const eps=V.data.episodes,list=eps[season],e=list[i],it=V.item;
+  const seasons=Object.keys(eps).sort((a,b)=>a-b);
+  let next=null;if(list[i+1])next=[season,i+1];else{const ns=seasons[seasons.indexOf(String(season))+1];if(ns&&eps[ns]&&eps[ns].length)next=[ns,0]}
+  playVod({type:'series',k:'ep:'+e.id,title:`${it.name} · עונה ${season} פרק ${e.episode_num||i+1}`,item:it,season,epn:e.episode_num||i+1,url:e.direct_source||xUrl('series',e.id,e.container_extension),next:next&&(()=>playEp(V,next[0],next[1],0))},from);
+}
+
+/* ---------- VOD player ---------- */
+let VP=null,oT,saveT=0;
+function playVod(o,from){
+  VP=o;mode='vodplay';$('vod').classList.add('hide');$('vosd').classList.remove('hide');
+  CT={n:'',name:o.title};$('vT').textContent=o.title;
+  play(o.url);
+  if(from>5)v.addEventListener('loadedmetadata',()=>{try{v.currentTime=from}catch(e){}},{once:true});
+  osd();
+}
+function osd(){$('vosd').classList.remove('hid');clearTimeout(oT);oT=setTimeout(()=>{if(!v.paused)$('vosd').classList.add('hid')},4000)}
+function savePos(){
+  if(!VP||!v.duration||!isFinite(v.duration))return;
+  let R=resume().filter(r=>r.k!==VP.k);
+  if(v.currentTime>15&&v.currentTime/v.duration<.95)R.unshift({k:VP.k,t:v.currentTime,d:v.duration,type:VP.type,item:VP.item,season:VP.season,epn:VP.epn,at:Date.now()});
+  S.set('resume',R.slice(0,40));
+}
+v.addEventListener('timeupdate',()=>{
+  if(mode!=='vodplay')return;
+  const d=v.duration||0;$('vPi').style.width=(d?v.currentTime/d*100:0)+'%';$('vCur').textContent=fmt(v.currentTime);$('vDur').textContent=isFinite(d)?fmt(d):'שידור';
+  if(Date.now()-saveT>8000){saveT=Date.now();savePos()}
+});
+v.addEventListener('play',()=>{$('vPP').textContent='עצירה'});
+v.addEventListener('pause',()=>{$('vPP').textContent='המשך';if(mode==='vodplay')osd()});
+v.addEventListener('ended',()=>{
+  if(mode!=='vodplay')return;
+  let R=resume().filter(r=>r.k!==VP.k);S.set('resume',R);
+  if(VP.next){toast('הפרק הבא מתחיל…');const n=VP.next;setTimeout(()=>{if(mode==='vodplay')n()},2500)}else exitVod(true);
+});
+function exitVod(done){if(!done)savePos();stopVideo();VP=null;mode='vod';$('vosd').classList.add('hide');$('vod').classList.remove('hide');render()}
+function vodKey(k){
+  osd();
+  if(k==='Back'||k==='Stop')return exitVod();
+  if(k==='OK'||k==='PlayPause')v.paused?v.play().catch(()=>{}):v.pause();
+  else if(k==='Right'||k==='FF')v.currentTime=Math.min((v.duration||1e9)-1,v.currentTime+(k==='FF'?60:10));
+  else if(k==='Left'||k==='RW')v.currentTime=Math.max(0,v.currentTime-(k==='RW'?60:10));
+  else if(k==='VolUp')setVol(.05);else if(k==='VolDown')setVol(-.05);else if(k==='Mute')setVol(0);
+  else if(k==='Menu'){exitVod();showHome()}
+}
+$('vPb').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(v.duration)v.currentTime=(e.clientX-r.left)/r.width*v.duration;osd()});
+$('vosd').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)});
+
+/* ---------- settings / loading ---------- */
+const M=()=>!$('menu').classList.contains('hide');
+function openMenu(){closeGuide();$('mMsg').textContent='';$('xState').innerHTML=X.demo?'<b>מצב הדגמה פעיל.</b> התחברו לחשבון שלכם כדי לראות את התוכן האמיתי.':X.cred?`מחובר: <b>${esc(X.cred.u)}</b> · ${esc(X.cred.s)}`:'עדיין לא מחובר.';$('menu').classList.remove('hide');$('mClose').classList.toggle('hide',!chans.length);setTimeout(()=>$('fX').querySelector('input').focus(),50)}
+function closeMenu(){if(!chans.length)return;$('menu').classList.add('hide');document.activeElement?.blur();if(mode==='home')$('home').querySelector('.f').focus();if(mode==='vod')focusAfter()}
+const msg=m=>$('mMsg').textContent=m;
+function setChans(l,quiet){
+  chans=l;cur=-1;prev=-1;$('menu').classList.add('hide');
+  const last=S.get('last','');const i=chans.findIndex(c=>c.url===last);
+  if(!quiet)toast('נטענו '+chans.length+' ערוצים'+(hasVod()?' · סרטים וסדרות ב-VOD':''));
+  mode='live';$('home').classList.add('hide');$('vod').classList.add('hide');tune(i<0?0:i);
+}
+function load(text,src){
+  const l=parse(text);if(!l.length){msg('לא נמצאו ערוצים ברשימה. בדקו שזה קובץ M3U.');return}
+  X.demo=src==='demo';S.set('demo',X.demo);if(src!=='demo'){S.set('m3u',text.length<3e6?text:'');S.set('src',src||'')}
+  setChans(l);
+}
+async function fromUrl(u){
+  msg('טוען רשימה…');
+  try{const r=await nfetch(u);if(!r.ok)throw 0;load(await r.text(),u)}
+  catch(e){msg('לא הצלחנו להוריד את הרשימה. בתצוגה המקדימה כאן אסור לפנות לאתרים חיצוניים, אבל בטלוויזיה זה יעבוד.')}
+}
+async function xLogin(cred,quiet){
+  X.cred=cred;X.demo=false;X.cache={};
+  if(!quiet)msg('מתחבר לשרת…');
+  try{
+    const a=await api('');
+    if(!a.user_info||a.user_info.auth==0)throw new Error('auth');
+    S.set('xt',cred);S.set('demo',false);
+    const[cats,streams]=await Promise.all([api('get_live_categories'),api('get_live_streams')]);
+    const cn={};(cats||[]).forEach(c=>cn[c.category_id]=c.category_name);
+    const l=(streams||[]).map((s,i)=>({name:s.name,logo:s.stream_icon||'',group:cn[s.category_id]||'כללי',url:s.direct_source||xUrl('live',s.stream_id,'m3u8'),n:+s.num||i+1}));
+    if(!l.length)throw new Error('empty');
+    setChans(l,quiet);
+  }catch(e){
+    if(quiet){openMenu()}
+    msg(e.message==='auth'?'שם משתמש או סיסמה שגויים.':e.message==='empty'?'החשבון מחובר אבל לא נמצאו ערוצים חיים. אפשר להיכנס ל-VOD ממסך הבית.':'לא הצלחנו להתחבר לשרת. בתצוגה המקדימה כאן אסור לפנות לשרתים חיצוניים; באפליקציה בטלוויזיה זה יעבוד. בינתיים אפשר לנסות את מצב ההדגמה.');
+  }
+}
+$('fUrl').addEventListener('submit',e=>{e.preventDefault();fromUrl(e.target.url.value.trim())});
+$('fX').addEventListener('submit',e=>{e.preventDefault();const f=e.target;let s=f.s.value.trim().replace(/\/+$/,'');xLogin({s,u:f.u.value.trim(),p:f.p.value})});
+$('fFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)load(await f.text(),f.name)});
+$('fPaste').addEventListener('click',()=>load($('fTxt').value,'paste'));
+$('fDemo').addEventListener('click',()=>load(DEMO,'demo'));
+$('mClose').addEventListener('click',closeMenu);
+
+/* ---------- power ---------- */
+function powerOn(){
+  on=true;$('standby').classList.add('hide');tv.classList.remove('boot');void tv.offsetWidth;tv.classList.add('boot');
+  if(chans.length){mode='live';tune(Math.max(cur,0));return}
+  if(X.demo)return load(DEMO,'demo');
+  if(X.cred)return xLogin(X.cred,true);
+  const saved=S.get('m3u','');
+  if(saved)load(saved,S.get('src',''));else openMenu();
+}
+function powerOff(){on=false;closeGuide();savePos();VP=null;mode='live';['menu','home','vod','vosd'].forEach(i=>$(i).classList.add('hide'));stopVideo();$('banner').classList.remove('show');$('standby').classList.remove('hide');$('pwr').focus()}
+$('pwr').addEventListener('click',powerOn);
+
+/* ---------- one handler for keyboard, TV remote and on-screen remote ---------- */
+function key(k){
+  if(!on){if(k==='OK'||k==='Power')powerOn();return}
+  if(k==='Power')return powerOff();
+  if(M()){if(k==='Back')closeMenu();return}
+  if(mode==='vodplay')return vodKey(k);
+  if(mode==='home'||mode==='vod'){
+    if(['Up','Down','Left','Right'].includes(k))return spatial(k);
+    if(k==='OK'){const a=document.activeElement;if(a&&a.classList.contains('f')&&a.tagName!=='INPUT')a.click();else if(!focusables().includes(a))spatial('Down');return}
+    if(k==='Back')return mode==='vod'?back():showLive();
+    if(k==='Menu')return mode==='home'?showLive():showHome();
+    if(k==='VolUp')return setVol(.05);if(k==='VolDown')return setVol(-.05);if(k==='Mute')return setVol(0);
+    return;
+  }
+  if(G.open)return guideKey(k);
+  if(/^\d$/.test(k))return digit(k);
+  switch(k){
+    case 'Up':case 'ChUp':tune(cur+1);break;
+    case 'Down':case 'ChDown':tune(cur-1);break;
+    case 'Right':case 'VolUp':setVol(.05);break;
+    case 'Left':case 'VolDown':setVol(-.05);break;
+    case 'Mute':setVol(0);break;
+    case 'OK':buf?commit():openGuide();break;
+    case 'Guide':openGuide();break;
+    case 'Menu':showHome();break;
+    case 'Back':if(buf){buf='';commit()}else if(prev>=0)tune(prev);break;
+    case 'Info':showBanner(7000);break;
+    case 'Fav':toggleFav();break;
+  }
+}
+const KM={ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Enter:'OK',PageUp:'ChUp',PageDown:'ChDown',Escape:'Back',Backspace:'Back',GoBack:'Back',BrowserBack:'Back',ContextMenu:'Menu',Home:'Menu',AudioVolumeUp:'VolUp',AudioVolumeDown:'VolDown',AudioVolumeMute:'Mute',ChannelUp:'ChUp',ChannelDown:'ChDown',Power:'Power',MediaPlayPause:'PlayPause',MediaStop:'Stop',MediaFastForward:'FF',MediaRewind:'RW',' ':'PlayPause','+':'VolUp','=':'VolUp','-':'VolDown',g:'Guide',m:'Menu',h:'Menu',i:'Info',f:'Fav',x:'Mute',p:'Power'};
+const KC={427:'ChUp',428:'ChDown',10009:'Back',461:'Back',403:'Fav',404:'Guide',405:'Info',406:'Menu',457:'Info',458:'Guide',415:'PlayPause',19:'PlayPause',413:'Stop',417:'FF',412:'RW'};
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA/.test(e.target.tagName);
+  if(M()){if(e.key==='Escape'||KC[e.keyCode]==='Back'){e.preventDefault();closeMenu()}return}
+  if(typing&&!['ArrowUp','ArrowDown','Escape','Enter'].includes(e.key))return;
+  if(typing&&e.key==='Enter'){e.target.blur();spatial('Down');e.preventDefault();return}
+  if(!on&&e.target.id==='pwr'&&e.key==='Enter')return;
+  const k=/^\d$/.test(e.key)?e.key:KM[e.key]||KM[e.key.toLowerCase()]||KC[e.keyCode];
+  if(!k)return;e.preventDefault();key(k);
+});
+
+/* touch */
+let ty=null;
+tv.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+tv.addEventListener('touchend',e=>{if(ty==null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(mode==='vodplay'){osd();return}if(mode!=='live')return;Math.abs(d)>50?tune(cur+(d>0?1:-1)):showBanner()});
+tv.addEventListener('click',()=>{mode==='vodplay'?osd():showBanner()});
+
+/* on-screen remote */
+const R=[['⏻','Power','p'],['השתק','Mute'],['בית','Menu'],...'123456789'.split('').map(d=>[d,d]),['חזרה','Back'],['0','0'],['מדריך','Guide'],['gap'],['מועדף','Fav'],['▲','Up'],['מידע','Info'],['▶','Right'],['OK','OK','ok'],['◀','Left'],['','x'],['▼','Down'],['','x'],['gap'],['ווליום +','VolUp'],['','x'],['ערוץ +','ChUp'],['ווליום −','VolDown'],['','x'],['ערוץ −','ChDown']];
+$('remote').innerHTML=R.map(([t,k,c])=>t==='gap'?'<div class="gap"></div>':k==='x'?'<span></span>':`<button tabindex="-1" data-k="${k}" class="${c||''}" aria-label="${t}">${t}</button>`).join('');
+['mousedown','pointerdown'].forEach(ev=>{$('remote').addEventListener(ev,e=>e.preventDefault());$('rbtn').addEventListener(ev,e=>e.preventDefault())});
+$('remote').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)});
+$('rbtn').addEventListener('click',()=>{const o=$('remote').classList.toggle('open');$('rbtn').setAttribute('aria-expanded',o)});
+window.addEventListener('pagehide',savePos);
+window.tvKey=k=>{if(!on&&k==='Back')return'exit';key(k);return'ok'};
+window.tvPause=()=>{savePos();if(mode==='vodplay')v.pause()};
+
+$('pwr').focus();
+}
+</script>
+</body>
+</html>

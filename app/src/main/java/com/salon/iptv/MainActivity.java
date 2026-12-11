@@ -1,0 +1,135 @@
+package com.salon.iptv;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class MainActivity extends Activity {
+    private WebView web;
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.BLACK);
+        setContentView(web);
+        hideBars();
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(true);
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
+        if (Build.VERSION.SDK_INT >= 21) s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        s.setUserAgentString(s.getUserAgentString() + " SalonTV/1.0");
+
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient());
+        web.addJavascriptInterface(new NativeNet(), "NativeNet");
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
+        web.requestFocus();
+        web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void hideBars() {
+        web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideBars();
+    }
+
+    /** Remote keys the WebView does not receive as normal keyboard events. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        String k = null;
+        switch (e.getKeyCode()) {
+            case KeyEvent.KEYCODE_BACK: k = "Back"; break;
+            case KeyEvent.KEYCODE_MENU: k = "Menu"; break;
+            case KeyEvent.KEYCODE_GUIDE: k = "Guide"; break;
+            case KeyEvent.KEYCODE_INFO: k = "Info"; break;
+            case KeyEvent.KEYCODE_CHANNEL_UP: k = "ChUp"; break;
+            case KeyEvent.KEYCODE_CHANNEL_DOWN: k = "ChDown"; break;
+            case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+            case KeyEvent.KEYCODE_MEDIA_PLAY:
+            case KeyEvent.KEYCODE_MEDIA_PAUSE: k = "PlayPause"; break;
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: k = "FF"; break;
+            case KeyEvent.KEYCODE_MEDIA_REWIND: k = "RW"; break;
+            case KeyEvent.KEYCODE_MEDIA_STOP: k = "Stop"; break;
+            case KeyEvent.KEYCODE_PROG_RED: k = "Fav"; break;
+        }
+        if (k == null) return super.dispatchKeyEvent(e);
+        if (e.getAction() == KeyEvent.ACTION_UP) {
+            final String key = k;
+            web.evaluateJavascript("window.tvKey?tvKey(" + JSONObject.quote(key) + "):'exit'", v -> {
+                if ("Back".equals(key) && v != null && v.contains("exit")) finish();
+            });
+        }
+        return true;
+    }
+
+    @Override
+    protected void onPause() {
+        web.evaluateJavascript("window.tvPause&&tvPause()", null);
+        super.onPause();
+    }
+
+    /** HTTP requests for the Xtream API without browser CORS limits. */
+    class NativeNet {
+        @JavascriptInterface
+        public void get(final String id, final String url) {
+            new Thread(() -> {
+                boolean ok;
+                String body;
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(90000);
+                    c.setInstanceFollowRedirects(true);
+                    c.setRequestProperty("User-Agent", "SalonTV/1.0");
+                    int code = c.getResponseCode();
+                    InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[16384];
+                    int n;
+                    if (in != null) while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    body = out.toString("UTF-8");
+                    ok = code < 400;
+                    if (!ok) body = "HTTP " + code;
+                } catch (Exception ex) {
+                    ok = false;
+                    body = String.valueOf(ex.getMessage());
+                }
+                final String js = "window.__nr&&__nr(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(body) + ")";
+                runOnUiThread(() -> web.evaluateJavascript(js, null));
+            }).start();
+        }
+    }
+}
