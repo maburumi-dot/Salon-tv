@@ -34,7 +34,7 @@ button{cursor:pointer}
 <div id="tv"><video id="v" playsinline></video><canvas id="card"></canvas><canvas id="noise" width="192" height="108"></canvas><div class="vig"></div></div>
 
 <style>
-#banner{position:fixed;z-index:10;inset-inline:clamp(10px,4vw,56px);bottom:clamp(10px,4vh,44px);display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:clamp(12px,2vw,28px);align-items:center;padding:clamp(12px,2vw,22px) clamp(14px,2.4vw,30px);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px;border-top:3px solid var(--acc);transform:translateY(160%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#banner{position:fixed;z-index:10;will-change:transform;inset-inline:clamp(10px,4vw,56px);bottom:clamp(10px,4vh,44px);display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:clamp(12px,2vw,28px);align-items:center;padding:clamp(12px,2vw,22px) clamp(14px,2.4vw,30px);background:rgba(8,24,28,.94);border-radius:22px;border-top:3px solid var(--acc);transform:translateY(160%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 #banner.show{transform:none}
 .num{font-weight:800;font-size:clamp(40px,7vw,88px);line-height:1;font-variant-numeric:tabular-nums;color:var(--acc)}
 .logo{position:relative;flex:none;width:clamp(52px,7vw,92px);aspect-ratio:1;border-radius:16px;background:var(--sup);display:grid;place-items:center;font-weight:800;font-size:clamp(18px,2.6vw,32px);overflow:hidden}
@@ -73,7 +73,7 @@ button{cursor:pointer}
 <div id="vosd" class="hide"><h2 id="vT"></h2><div class="pb" id="vPb"><i id="vPi"></i></div><div class="tm"><span id="vCur">0:00</span><span id="vDur">0:00</span></div><div class="vbtns"><button data-k="Back">חזרה</button><button data-k="Left">10− שנ׳</button><button data-k="OK" id="vPP">עצירה</button><button data-k="Right">10+ שנ׳</button><small>OK עצירה · ◀ ▶ קפיצה של 10 שניות · חזרה ליציאה</small></div></div>
 
 <style>
-#guide{position:fixed;z-index:20;inset-block:0;inset-inline-start:0;width:min(760px,100vw);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(to left,rgba(6,18,21,.97) 70%,rgba(6,18,21,.82));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#guide{position:fixed;z-index:20;inset-block:0;inset-inline-start:0;width:min(760px,100vw);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(to left,#061215 72%,rgba(6,18,21,.9));transform:translateX(105%);transition:transform .25s ease-out;will-change:transform;contain:layout paint}
 #guide.open{transform:none}
 .ghead{display:flex;justify-content:space-between;align-items:baseline;padding:22px 26px 10px;gap:12px}
 .ghead h2{margin:0;font-size:clamp(24px,3vw,34px);font-weight:800}
@@ -83,7 +83,7 @@ button{cursor:pointer}
 .gi{border:0;background:none;text-align:start;padding:12px 14px;border-radius:12px;color:var(--dim);font-weight:500;min-height:44px}
 .gi.sel{color:var(--ink);background:#ffffff0d}
 .gi.foc,.row.foc,.gi.f:focus{background:var(--acc);color:#fff;outline:none}
-.row{display:flex;align-items:center;gap:14px;border:0;background:#ffffff08;text-align:start;padding:8px 12px;border-radius:14px;min-height:64px}
+.row{contain:layout paint;display:flex;align-items:center;gap:14px;border:0;background:#ffffff08;text-align:start;padding:8px 12px;border-radius:14px;min-height:64px}
 .row .logo{width:48px;font-size:17px;border-radius:12px}
 .rn{width:3ch;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;color:var(--acc)}
 .row.foc .rn{color:#fff}
@@ -243,7 +243,7 @@ const time=()=>new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-d
 const fmt=t=>{t=Math.max(0,t|0);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 const initials=n=>(n||'?').replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'TV';
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
-const logo=(c,cls='')=>`<span class="logo ${cls}">${c.logo?`<img src="${esc(c.logo)}" alt="">`:''}<b>${esc(initials(c.name))}</b></span>`;
+const logo=(c,cls='')=>`<span class="logo ${cls}">${c.logo?`<img src="${esc(c.logo)}" alt="" decoding="async" loading="lazy">`:''}<b>${esc(initials(c.name))}</b></span>`;
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 
 /* ---------- demo content (public test streams) ---------- */
@@ -406,36 +406,47 @@ function toggleFav(c=chans[cur]){
   if(c===chans[cur]&&!G.open)showBanner();
 }
 
-/* ---------- guide ---------- */
+/* ---------- guide (fast: indexed groups, windowed rows, class-only moves) ---------- */
 const G={open:false,col:1,gi:0,ci:0};
-const groups=()=>{const g=['הכל','מועדפים'];chans.forEach(c=>{if(!g.includes(c.group))g.push(c.group)});return g};
-function list(){const g=groups()[G.gi],all=chans.map((c,i)=>i);return g==='הכל'?all:g==='מועדפים'?all.filter(i=>favs.has(chans[i].url)):all.filter(i=>chans[i].group===g)}
-function renderGuide(){
-  const gs=groups(),L=list();G.ci=Math.max(0,Math.min(G.ci,L.length-1));
-  $('gGroups').innerHTML=gs.map((g,i)=>`<button class="gi${i===G.gi?' sel':''}${!G.col&&i===G.gi?' foc':''}" data-gi="${i}">${esc(g)}</button>`).join('');
-  const s=Math.max(0,G.ci-60),L2=L.slice(s,s+150);
-  $('gList').innerHTML=L.length?L2.map((ix,j)=>{const c=chans[ix];return `<button class="row${G.col&&j+s===G.ci?' foc':''}${ix===cur?' on':''}" data-ix="${ix}"><span class="rn">${c.n}</span>${logo(c)}<span class="rt">${esc(c.name)}<small>${esc(c.group)}</small></span>${favs.has(c.url)?'<span class="star">★</span>':''}</button>`}).join(''):'<p class="empty">אין כאן ערוצים עדיין. סמנו ערוץ ב-F כדי להוסיף למועדפים.</p>';
-  $('gList').querySelector('.foc')?.scrollIntoView({block:'nearest'});
-  $('gGroups').querySelector('.sel')?.scrollIntoView({block:'nearest'});
+let IDX={gs:['הכל','מועדפים'],m:{},all:[]},W={s:0,e:0,key:''},lT;
+function buildIdx(){const m={},gs=[];chans.forEach((c,i)=>{(m[c.group]||(gs.push(c.group),m[c.group]=[])).push(i)});IDX={gs:['הכל','מועדפים',...gs],m,all:chans.map((c,i)=>i)}}
+const groups=()=>IDX.gs;
+function list(gi=G.gi){const g=IDX.gs[gi];return gi===0?IDX.all:gi===1?IDX.all.filter(i=>favs.has(chans[i].url)):(IDX.m[g]||[])}
+const rowHtml=(ix,j)=>{const c=chans[ix];return `<button class="row${ix===cur?' on':''}" data-ix="${ix}" data-j="${j}"><span class="rn">${c.n}</span>${logo(c)}<span class="rt">${esc(c.name)}<small>${esc(c.group)}</small></span>${favs.has(c.url)?'<span class="star">★</span>':''}</button>`};
+function renderGroups(){$('gGroups').innerHTML=IDX.gs.map((g,i)=>`<button class="gi" data-gi="${i}">${esc(g)}</button>`).join('');markGroups()}
+function markGroups(){const bs=$('gGroups').children;for(let i=0;i<bs.length;i++){bs[i].classList.toggle('sel',i===G.gi);bs[i].classList.toggle('foc',!G.col&&i===G.gi)}bs[G.gi]?.scrollIntoView({block:'nearest'})}
+function renderList(force){
+  const L=list();G.ci=Math.max(0,Math.min(G.ci,L.length-1));
+  const key=G.gi+':'+L.length;
+  if(force||key!==W.key||G.ci<W.s+4&&W.s>0||G.ci>W.e-5&&W.e<L.length){
+    const s=Math.max(0,G.ci-20),e=Math.min(L.length,s+50);W={s,e,key};
+    $('gList').innerHTML=L.length?L.slice(s,e).map((ix,k)=>rowHtml(ix,s+k)).join(''):'<p class="empty">אין כאן ערוצים עדיין. סמנו ערוץ ב-F כדי להוסיף למועדפים.</p>';
+  }
+  markList();
 }
-function openGuide(){if(!chans.length){openMenu();return}G.open=true;G.gi=0;G.col=1;G.ci=Math.max(0,cur);renderGuide();$('guide').classList.add('open');$('banner').classList.remove('show')}
-function closeGuide(){G.open=false;$('guide').classList.remove('open')}
+function markList(){const o=$('gList').querySelector('.foc');if(o)o.classList.remove('foc');if(!G.col)return;const r=$('gList').querySelector(`[data-j="${G.ci}"]`);if(r){r.classList.add('foc');r.scrollIntoView({block:'nearest'})}}
+function openGuide(){if(!chans.length){openMenu();return}G.open=true;G.gi=0;G.col=1;G.ci=Math.max(0,cur);renderGroups();renderList(true);$('guide').classList.add('open');$('banner').classList.remove('show')}
+function closeGuide(){G.open=false;clearTimeout(lT);$('guide').classList.remove('open')}
 function guideKey(k){
-  const L=list(),gs=groups();
+  const L=list(),n=IDX.gs.length;
   if(k==='Back'||k==='Guide')return closeGuide();
-  if(k==='Up'){G.col?G.ci=Math.max(0,G.ci-1):(G.gi=Math.max(0,G.gi-1),G.ci=0)}
-  else if(k==='Down'){G.col?G.ci=Math.min(L.length-1,G.ci+1):(G.gi=Math.min(gs.length-1,G.gi+1),G.ci=0)}
-  else if(k==='Right')G.col=0;
-  else if(k==='Left')G.col=1;
+  if(!G.col&&(k==='Up'||k==='Down')){
+    G.gi=Math.max(0,Math.min(n-1,G.gi+(k==='Up'?-1:1)));G.ci=0;markGroups();
+    clearTimeout(lT);lT=setTimeout(()=>renderList(true),160);return;
+  }
+  if(k==='Up')G.ci=Math.max(0,G.ci-1);
+  else if(k==='Down')G.ci=Math.min(L.length-1,G.ci+1);
   else if(k==='ChUp')G.ci=Math.max(0,G.ci-8);
   else if(k==='ChDown')G.ci=Math.min(L.length-1,G.ci+8);
-  else if(k==='OK'){if(!G.col)G.col=1;else if(L[G.ci]!=null){tune(L[G.ci]);return closeGuide()}}
-  else if(k==='Fav'&&G.col&&L[G.ci]!=null)toggleFav(chans[L[G.ci]]);
+  else if(k==='Right'){G.col=0;markGroups();return markList()}
+  else if(k==='Left'||(k==='OK'&&!G.col)){G.col=1;clearTimeout(lT);markGroups();return renderList()}
+  else if(k==='OK'){if(L[G.ci]!=null){tune(L[G.ci]);return closeGuide()}}
+  else if(k==='Fav'&&L[G.ci]!=null){toggleFav(chans[L[G.ci]]);return renderList(true)}
   else if(k==='Menu'){closeGuide();return showHome()}
   else if(/^\d$/.test(k)){closeGuide();return digit(k)}
-  renderGuide();
+  renderList();
 }
-$('gGroups').addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(!b)return;G.gi=+b.dataset.gi;G.col=0;G.ci=0;renderGuide()});
+$('gGroups').addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(!b)return;G.gi=+b.dataset.gi;G.col=0;G.ci=0;markGroups();renderList(true)});
 $('gList').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;tune(+b.dataset.ix);closeGuide()});
 
 /* ---------- spatial navigation (TV remote focus) ---------- */
@@ -617,7 +628,7 @@ function openMenu(){closeGuide();$('mMsg').textContent='';$('xState').innerHTML=
 function closeMenu(){if(!chans.length)return;$('menu').classList.add('hide');document.activeElement?.blur();if(mode==='home')$('home').querySelector('.f').focus();if(mode==='vod')focusAfter()}
 const msg=m=>$('mMsg').textContent=m;
 function setChans(l,quiet){
-  chans=l;cur=-1;prev=-1;$('menu').classList.add('hide');
+  chans=l;cur=-1;prev=-1;buildIdx();$('menu').classList.add('hide');
   const last=S.get('last','');const i=chans.findIndex(c=>c.url===last);
   if(!quiet)toast('נטענו '+chans.length+' ערוצים'+(hasVod()?' · סרטים וסדרות ב-VOD':''));
   mode='live';$('home').classList.add('hide');$('vod').classList.add('hide');tune(i<0?0:i);
