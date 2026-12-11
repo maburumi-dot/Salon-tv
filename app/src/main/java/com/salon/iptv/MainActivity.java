@@ -128,7 +128,21 @@ public class MainActivity extends Activity {
                     ok = false;
                     body = String.valueOf(ex.getMessage());
                 }
-                final String js = "window.__nr&&__nr(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(body) + ")";
+                final String qid = JSONObject.quote(id);
+                final int CH = 262144;
+                String last = body;
+                if (ok && body.length() > CH) {
+                    int i = 0;
+                    while (i + CH < body.length()) {
+                        int end = i + CH;
+                        if (Character.isHighSurrogate(body.charAt(end - 1))) end--;
+                        final String js = "window.__nc&&__nc(" + qid + "," + JSONObject.quote(body.substring(i, end)) + ")";
+                        runOnUiThread(() -> web.evaluateJavascript(js, null));
+                        i = end;
+                    }
+                    last = body.substring(i);
+                }
+                final String js = "window.__nr&&__nr(" + qid + "," + ok + "," + JSONObject.quote(last) + ")";
                 runOnUiThread(() -> web.evaluateJavascript(js, null));
             }).start();
         }

@@ -120,63 +120,94 @@ button{cursor:pointer}
 </div></div>
 
 <style>
-#vod{position:fixed;z-index:21;inset:0;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr)}
-.vh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px clamp(16px,4vw,48px) 10px}
-.vh h2{margin:0;font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.1}
-.vh h2 small{color:var(--dim);font-weight:500;font-size:.6em;margin-inline-start:10px}
-.vh span{color:var(--dim);font-variant-numeric:tabular-nums}
-#vb{overflow-y:auto;padding:8px clamp(16px,4vw,48px) 60px;position:relative;scrollbar-width:none}
+#vod{position:fixed;z-index:21;inset:0;background:radial-gradient(ellipse at 85% -10%,#15434a,var(--bg) 55%);display:grid;grid-template-rows:auto minmax(0,1fr)}
+.vh{display:flex;align-items:center;gap:clamp(10px,2vw,22px);padding:16px clamp(16px,3vw,44px) 12px}
+.vh h2{margin:0;font-size:clamp(24px,3vw,40px);font-weight:800;line-height:1.1;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh h2 small{color:var(--dim);font-weight:500;font-size:.55em;margin-inline-start:12px}
+.vh>span{color:var(--dim);font-variant-numeric:tabular-nums;font-size:18px}
+#vTools{display:flex;gap:10px}
+.vs{width:min(360px,36vw);background:#ffffff10;border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-height:48px;font-size:17px}
+.vs:focus{outline:none;border-color:var(--acc);background:#ffffff18}
+#vb{min-height:0;height:100%;overflow:hidden;padding:0 clamp(16px,3vw,44px);position:relative}
 .f:focus{outline:none}
-.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,36px);min-height:100%;align-content:center}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,36px);height:100%;align-content:center;padding-bottom:40px}
 .big{border:0;min-height:clamp(180px,48vh,420px);border-radius:32px;padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;justify-content:flex-end;text-align:start;gap:4px;transition:transform .15s,box-shadow .15s;background:linear-gradient(150deg,#1f6f6a,#0c2a2e)}
 .big+.big{background:linear-gradient(150deg,#7a2a3c,#2a0f18)}
 .big b{font-size:clamp(34px,6vw,72px);line-height:1;font-weight:800}
 .big span{color:#ffffffb0;font-size:clamp(15px,1.6vw,19px)}
 .big:focus{transform:scale(1.03);box-shadow:0 0 0 5px var(--acc)}
-.vcat{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:clamp(14px,2vw,28px);align-items:start}
-.side{position:sticky;top:0;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:none;padding:4px}
-.side input{background:#0f262b;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px;font-size:16px;margin-bottom:8px;width:100%}
-.side input:focus{border-color:var(--acc);outline:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(112px,13vw,176px),1fr));gap:clamp(12px,1.6vw,22px) clamp(10px,1.4vw,18px);padding:6px}
-.po{border:0;padding:0;background:none;text-align:start;transition:transform .15s}
-.pi{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 45% 34%),hsl(calc(var(--h) + 50) 55% 11%));display:flex;align-items:flex-end;padding:12px;font-weight:700;font-size:15px;line-height:1.2;box-shadow:0 8px 24px #0006}
+.vcat{display:grid;grid-template-columns:minmax(210px,310px) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);height:100%}
+.side,.gridw,.dw,.scol,.elist{overflow-y:auto;height:100%;scrollbar-width:none;padding:4px 6px 60px}
+.ci{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#ffffff08;border-radius:14px;padding:12px 16px;min-height:56px;text-align:start;margin-bottom:5px;font-size:17px;font-weight:500;border-inline-start:4px solid transparent}
+.ci svg{width:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ci span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci small{color:var(--dim);font-variant-numeric:tabular-nums;font-size:15px}
+.ci.sel{background:#ffffff1c;border-inline-start-color:var(--acc)}
+.ci:focus{background:var(--acc);color:#fff;border-inline-start-color:#fff}
+.ci:focus small{color:#fff}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(18px,2.2vw,30px) clamp(12px,1.6vw,22px)}
+.po{border:0;padding:0;background:none;text-align:start;transition:transform .15s;display:block;width:100%}
+.pi{position:relative;display:flex;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 45% 34%),hsl(calc(var(--h) + 50) 55% 11%));align-items:flex-end;padding:12px;font-weight:700;font-size:15px;line-height:1.2;box-shadow:0 8px 24px #0006}
 .pi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pi em{position:absolute;top:8px;inset-inline-end:8px;font-style:normal;font-size:12px;font-weight:700;background:#000a;padding:2px 8px;border-radius:8px}
-.pt{display:block;margin-top:8px;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi em{position:absolute;top:8px;inset-inline-end:8px;font-style:normal;font-size:12px;font-weight:700;background:#000b;padding:2px 8px;border-radius:8px}
+.pt{display:block;margin-top:8px;font-size:15px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .po:focus{transform:scale(1.07)}
 .po:focus .pi{box-shadow:0 0 0 4px var(--acc),0 14px 34px #000a}
-.po:focus .pt{color:var(--ink)}
+.po:focus .pt{color:var(--acc)}
 .bar{position:absolute;inset-inline:0;bottom:0;height:5px;background:#ffffff2a}
 .bar i{display:block;height:100%;background:var(--acc)}
-.more{grid-column:1/-1;justify-self:center}
-.btn{border:0;border-radius:14px;padding:12px 22px;min-height:48px;background:#ffffff14;font-weight:700;font-size:17px;transition:transform .12s}
+.btn{border:0;border-radius:14px;padding:12px 26px;min-height:52px;background:#ffffff16;font-weight:700;font-size:18px;transition:transform .12s;display:inline-flex;align-items:center;gap:10px}
+.btn svg{width:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn.on svg{fill:var(--acc);stroke:var(--acc)}
 .btn:focus{background:var(--acc);color:#fff;transform:scale(1.04)}
-.det{display:grid;grid-template-columns:minmax(150px,290px) minmax(0,1fr);gap:clamp(16px,3vw,44px);align-items:start;position:relative;padding-top:clamp(4px,3vh,30px)}
-.bd{position:absolute;inset-inline:calc(-1*clamp(16px,4vw,48px));top:-8px;height:70vh;z-index:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);opacity:.28}
+.btn:focus svg{stroke:#fff}
+.btn.on:focus svg{fill:#fff}
+.dw{position:relative;padding-top:0}
+.bd{position:absolute;inset-inline:0;top:0;height:75vh;z-index:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent);opacity:.25;pointer-events:none}
 .bd img{width:100%;height:100%;object-fit:cover}
-.det>*{position:relative}
-.det .pi{font-size:20px}
-.det h3{font-size:clamp(30px,4.6vw,56px);line-height:1.05;margin:0 0 10px;font-weight:800}
-.meta{color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 16px}
-.meta b{color:var(--acc)}
-.plot{max-width:68ch;margin:14px 0;font-size:17px}
-.cast{color:var(--dim);font-size:14px;max-width:68ch}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-.seasons{display:flex;gap:8px;overflow-x:auto;margin:22px 0 12px;padding:4px;scrollbar-width:none}
-.seasons .btn{flex:none}
-.seasons .cur{box-shadow:inset 0 -3px 0 var(--acc)}
-.eps{display:flex;flex-direction:column;gap:6px;padding:4px}
-.ep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;border:0;background:#ffffff09;border-radius:14px;padding:12px 18px;text-align:start;min-height:62px;position:relative;overflow:hidden}
-.ep b{font-weight:500;font-size:17px}
-.ep small{display:block;color:var(--dim);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ep span:last-of-type{color:var(--dim);font-variant-numeric:tabular-nums}
-.ep:focus{background:var(--acc);color:#fff}
-.ep:focus .rn,.ep:focus small,.ep:focus span{color:#fff}
-.load{color:var(--dim);padding:40px 0;font-size:18px}
+.dw>*{position:relative}
+.dt{font-size:clamp(30px,4.2vw,56px);font-weight:800;line-height:1.08;margin:4px 0 2px}
+.dg{color:var(--dim);font-size:18px;margin-bottom:clamp(14px,2.4vh,26px)}
+.dbody{display:grid;grid-template-columns:minmax(150px,300px) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start}
+.dbody>.pi{font-size:20px}
+.drate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:clamp(20px,2.4vw,32px);font-weight:700;font-variant-numeric:tabular-nums}
+.imdb{background:#f5c518;color:#111;font-weight:800;border-radius:7px;padding:1px 10px;font-size:.75em}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.plot{max-width:72ch;margin:14px 0 6px;font-size:18px;line-height:1.55}
+.cast{color:var(--dim);font-size:15px;max-width:72ch;margin:6px 0}
+.cast b{color:var(--ink);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 8px}
+.rowt{font-size:20px;font-weight:700;margin:clamp(20px,4vh,36px) 0 6px}
+.hrow{display:flex;gap:clamp(12px,1.6vw,20px);overflow-x:auto;padding:10px 8px 18px;scrollbar-width:none}
+.hrow .po{flex:none;width:clamp(110px,10vw,160px)}
+.eview{display:grid;grid-template-columns:minmax(220px,380px) minmax(0,1fr);gap:clamp(18px,3vw,44px);height:100%}
+.scol h3{font-size:clamp(26px,3vw,40px);line-height:1.1;margin:6px 0 4px;font-weight:800}
+.scol .drate{font-size:20px;margin-bottom:20px}
+.sb{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;border-radius:14px;padding:14px 20px;min-height:58px;font-size:18px;font-weight:500;margin-bottom:6px}
+.sb small{color:var(--dim);font-size:16px}
+.sb.sel{box-shadow:inset 0 0 0 2px #ffffff55;background:#ffffff0c}
+.sb:focus{background:var(--acc);color:#fff;box-shadow:none}
+.sb:focus small{color:#fff}
+.shead{display:flex;gap:20px;align-items:flex-start;padding:4px 4px 18px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.shead .pi{width:clamp(90px,9vw,130px);flex:none;font-size:13px}
+.shead h4{margin:0 0 6px;font-size:clamp(22px,2.4vw,30px);font-weight:800}
+.shead p{margin:4px 0 0;color:var(--dim)}
+.ep2{display:grid;grid-template-columns:clamp(130px,14vw,220px) minmax(0,1fr) auto;gap:clamp(12px,1.6vw,22px);align-items:center;width:100%;border:0;background:none;border-bottom:1px solid var(--line);padding:14px 12px;text-align:start;border-radius:14px}
+.th{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 40% 30%),hsl(calc(var(--h) + 50) 50% 12%))}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep2 b{display:block;font-size:19px;font-weight:700;margin-bottom:4px}
+.ep2 small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--dim);font-size:15px}
+.dur{color:var(--dim);font-variant-numeric:tabular-nums;font-size:17px;align-self:start;padding-top:4px}
+.ep2:focus{background:var(--acc);color:#fff}
+.ep2:focus small,.ep2:focus .dur{color:#fff}
+.load{color:var(--dim);padding:40px 0;font-size:19px}
+.empty{color:var(--dim);padding:30px 6px;font-size:17px;grid-column:1/-1}
 .demo{color:var(--dim);font-size:13px;margin:0 0 6px}
-@media(max-width:640px){.vcat{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow-x:auto;max-height:none}.side .gi{flex:none}.side input{margin:0;min-width:160px}.det{grid-template-columns:1fr}.det>.pi{width:170px}.pick{grid-template-columns:1fr}.big{min-height:160px}}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#vb{overflow-y:auto}.vcat,.eview{grid-template-columns:1fr;height:auto}.side,.gridw,.dw,.scol,.elist{height:auto;overflow:visible;padding-bottom:16px}.side,.scol>div{display:flex;gap:6px;overflow-x:auto}.ci,.sb{flex:none;width:auto;margin:0}.dbody{grid-template-columns:1fr}.dbody>.pi{width:170px}.pick{grid-template-columns:1fr;height:auto;padding-top:20px}.big{min-height:160px}.vs{width:42vw}.ep2{grid-template-columns:110px minmax(0,1fr)}.dur{display:none}}
 </style>
-<section id="vod" class="hide" aria-label="VOD"><div class="vh"><h2 id="vH">VOD</h2><span id="vClk"></span></div><div id="vb"></div></section>
+<section id="vod" class="hide" aria-label="VOD"><div class="vh"><h2 id="vH">VOD</h2><div id="vTools"></div><span id="vClk"></span></div><div id="vb"></div></section>
 
 <style>
 #menu{position:fixed;z-index:25;inset:0;display:grid;place-items:center;padding:16px;background:rgba(3,10,12,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -288,14 +319,15 @@ function demoApi(a,p){
 /* ---------- Xtream API ---------- */
 const X={cred:S.get('xt',null),demo:S.get('demo',false),cache:{}};
 const nfetch=u=>window.NativeNet?new Promise((res,rej)=>{const id='r'+Date.now()+Math.random();(window.__nq=window.__nq||{})[id]={res,rej};NativeNet.get(id,u)}).then(t=>({ok:true,text:async()=>t,json:async()=>JSON.parse(t)})):fetch(u);
-window.__nr=(id,ok,t)=>{const q=window.__nq&&window.__nq[id];if(!q)return;delete window.__nq[id];ok?q.res(t):q.rej(new Error(t))};
-async function api(action,params={}){
+window.__nc=(id,c)=>{const q=window.__nq&&window.__nq[id];if(q)(q.b||(q.b=[])).push(c)};
+window.__nr=(id,ok,t)=>{const q=window.__nq&&window.__nq[id];if(!q)return;delete window.__nq[id];if(q.b){t=q.b.join('')+(t||'')}ok?q.res(t):q.rej(new Error(t))};
+async function api(action,params={},nocache){
   if(X.demo)return demoApi(action,params);
   if(!X.cred)throw new Error('nocred');
-  const k=action+JSON.stringify(params);if(X.cache[k])return X.cache[k];
+  const k=action+JSON.stringify(params);if(!nocache&&X.cache[k])return X.cache[k];
   const q=new URLSearchParams({username:X.cred.u,password:X.cred.p,...(action?{action}:{}),...params});
   const r=await nfetch(`${X.cred.s}/player_api.php?${q}`);if(!r.ok)throw new Error('http '+r.status);
-  const j=await r.json();X.cache[k]=j;return j;
+  const j=await r.json();if(!nocache)X.cache[k]=j;return j;
 }
 const xUrl=(kind,id,ext)=>`${X.cred.s}/${kind}/${encodeURIComponent(X.cred.u)}/${encodeURIComponent(X.cred.p)}/${id}.${ext||'mp4'}`;
 const hasVod=()=>X.demo||!!X.cred;
@@ -477,13 +509,41 @@ function showHome(){
 function showLive(){mode='live';$('home').classList.add('hide');$('vod').classList.add('hide');$('vosd').classList.add('hide');if(!liveOn)tune(Math.max(cur,0));else showBanner()}
 $('home').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;g==='live'?showLive():g==='vod'?openVod():openMenu()});
 
-/* ---------- VOD ---------- */
+/* ---------- VOD (catalog → details → seasons & episodes) ---------- */
 let stack=[];
+const CAT={};
 const resume=()=>S.get('resume',[]);
 const vfav=()=>S.get('vfav',[]);
 const posOf=k=>resume().find(r=>r.k===k);
-function norm(t,x){return t==='movie'?{t,id:x.stream_id,name:x.name,img:x.stream_icon||'',ext:x.container_extension,rating:x.rating,year:x.year||(x.added?'':''),src:x.direct_source||''}:{t,id:x.series_id,name:x.name,img:x.cover||'',rating:x.rating,year:(x.releaseDate||x.release_date||'').slice(0,4)}}
-function poster(it,i,pct){return `<button class="po f" data-key="i:${i}"><span class="pi" style="--h:${hue(it.name)}">${esc(it.name)}${it.img?`<img src="${esc(it.img)}" alt="" loading="lazy">`:''}${it.rating&&+it.rating?`<em>★ ${esc((+it.rating).toFixed(1))}</em>`:''}${pct?`<span class="bar"><i style="width:${pct}%"></i></span>`:''}</span><span class="pt">${esc(it.name)}${it.year?' · '+esc(it.year):''}</span></button>`}
+const IC={clock:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',heart:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',all:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',fresh:'<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>',list:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>'};
+const tName=t=>t==='movie'?'סרטים':'סדרות';
+const nf=n=>Number(n).toLocaleString('he-IL');
+function norm(t,x){
+  const r=+x.rating||+x.rating_5based*2||0;
+  return t==='movie'
+    ?{t,id:x.stream_id,name:x.name||'',img:x.stream_icon||'',ext:x.container_extension,rating:r,added:+x.added||0,cid:String(x.category_id),src:x.direct_source||'',year:x.year||''}
+    :{t,id:x.series_id,name:x.name||'',img:x.cover||'',rating:r,year:String(x.releaseDate||x.release_date||'').slice(0,4),added:+x.last_modified||0,cid:String(x.category_id),plot:x.plot||'',genre:x.genre||'',cast:x.cast||'',bd:Array.isArray(x.backdrop_path)?x.backdrop_path[0]||'':''};
+}
+function poster(it,key,pct){return `<button class="po f" data-key="${key}"><span class="pi" style="--h:${hue(it.name)}">${esc(it.name)}${it.img?`<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">`:''}${it.rating>0?`<em>★ ${esc(it.rating.toFixed(1))}</em>`:''}${pct?`<span class="bar"><i style="width:${pct}%"></i></span>`:''}</span><span class="pt">${esc(it.name)}</span></button>`}
+const pctOf=(it,R)=>{const r=it.t==='movie'?R.find(x=>x.k==='movie:'+it.id):null;return r&&r.d?Math.round(r.t/r.d*100):0};
+
+async function catalog(t){
+  if(CAT[t])return CAT[t];
+  const C={t,cats:[],all:null,by:{}};
+  const cats=(await api(t==='movie'?'get_vod_categories':'get_series_categories',{},true))||[];
+  try{const raw=await api(t==='movie'?'get_vod_streams':'get_series',{},true);if(Array.isArray(raw)&&raw.length){C.all=raw.map(x=>norm(t,x));for(const it of C.all)(C.by[it.cid]||(C.by[it.cid]=[])).push(it)}}catch(e){}
+  C.cats=cats.map(c=>({id:String(c.category_id),name:c.category_name,count:C.all?(C.by[String(c.category_id)]||[]).length:null})).filter(c=>c.count!==0);
+  return CAT[t]=C;
+}
+function contList(t){const seen=new Set();return resume().filter(r=>r.type===t&&!seen.has(r.item.id)&&seen.add(r.item.id)).map(r=>r.item)}
+async function itemsFor(C,cid){
+  if(cid==='_cont')return contList(C.t);
+  if(cid==='_fav')return vfav().filter(f=>f.t===C.t);
+  if(cid==='_all')return C.all||[];
+  if(cid==='_new')return C.all?[...C.all].sort((a,b)=>b.added-a.added).slice(0,300):[];
+  if(!C.by[cid])C.by[cid]=((await api(C.t==='movie'?'get_vod_streams':'get_series',{category_id:cid}))||[]).map(x=>norm(C.t,x));
+  return C.by[cid];
+}
 
 function openVod(){
   if(!hasVod()){toast('כדי לראות סרטים וסדרות צריך להתחבר עם חשבון Xtream');openMenu();return}
@@ -492,87 +552,112 @@ function openVod(){
 }
 function go(V){const top=stack[stack.length-1];if(top)top.fk=document.activeElement?.dataset?.key;stack.push(V);render()}
 function back(){stack.pop();stack.length?render():showHome()}
-function focusAfter(fk){const el=(fk&&$('vb').querySelector(`[data-key="${CSS.escape(fk)}"]`))||$('vb').querySelector('.f');if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}}
-const tName=t=>t==='movie'?'סרטים':'סדרות';
+function focusAfter(fk){const el=(fk&&$('vod').querySelector(`[data-key="${CSS.escape(fk)}"]`))||$('vb').querySelector('.f');if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function vErr(){$('vb').innerHTML=`<p class="load">לא הצלחנו לטעון מהשרת. בדקו את החיבור או את פרטי החשבון בהגדרות.</p><button class="btn f" data-key="b">חזרה</button>`;$('vb').querySelector('.btn').onclick=back;focusAfter()}
 
 async function render(){
-  const V=stack[stack.length-1],vb=$('vb');
-  const demo=X.demo?'<p class="demo">מצב הדגמה: סרטים פתוחים ושידורי בדיקה ציבוריים</p>':'';
-  if(V.v==='pick'){
-    $('vH').innerHTML='VOD';
-    vb.innerHTML=demo+`<div class="pick"><button class="big f" data-key="movie"><b>סרטים</b><span>פוסטרים לפי קטגוריות, המשך צפייה ומועדפים</span></button><button class="big f" data-key="series"><b>סדרות</b><span>עונות, פרקים, והפרק הבא מתחיל לבד</span></button></div>`;
-    vb.querySelectorAll('.big').forEach(b=>b.onclick=()=>go({v:'cat',t:b.dataset.key,limit:60,q:''}));
-    return focusAfter(V.fk);
-  }
-  if(V.v==='cat')return rCat(V,demo);
-  if(V.v==='movie')return rMovie(V);
-  if(V.v==='series')return rSeries(V);
+  const V=stack[stack.length-1];$('vTools').innerHTML='';
+  if(V.v==='pick')return rPick(V);
+  if(V.v==='cat')return rCat(V);
+  if(V.v==='det')return rDet(V);
+  if(V.v==='eps')return rEps(V);
+}
+function rPick(V){
+  $('vH').innerHTML='VOD';
+  $('vb').innerHTML=(X.demo?'<p class="demo">מצב הדגמה: סרטים פתוחים ושידורי בדיקה ציבוריים</p>':'')+`<div class="pick"><button class="big f" data-key="movie"><b>סרטים</b><span>פוסטרים לפי קטגוריות, המשך צפייה ומועדפים</span></button><button class="big f" data-key="series"><b>סדרות</b><span>עונות, פרקים, והפרק הבא מתחיל לבד</span></button></div>`;
+  $('vb').querySelectorAll('.big').forEach(b=>b.onclick=()=>go({v:'cat',t:b.dataset.key,q:''}));
+  focusAfter(V.fk);
 }
 
-async function rCat(V,demo){
-  const vb=$('vb');$('vH').innerHTML=`VOD<small>${tName(V.t)}</small>`;
-  if(!V.cats){vb.innerHTML='<p class="load">טוען קטגוריות…</p>';
-    try{V.cats=await api(V.t==='movie'?'get_vod_categories':'get_series_categories')}catch(e){return vErr()}
-    V.cats=[{category_id:'_cont',category_name:'המשך צפייה'},{category_id:'_fav',category_name:'מועדפים'},...(V.cats||[])];
-    V.cid=V.cats.length>2?V.cats[2].category_id:'_cont';
-  }
-  vb.innerHTML=demo+`<div class="vcat"><nav class="side"><input class="f" data-key="q" type="search" placeholder="חיפוש ב${tName(V.t)}" value="${esc(V.q)}">${V.cats.map(c=>`<button class="gi f${c.category_id==V.cid?' sel':''}" data-key="c:${esc(c.category_id)}">${esc(c.category_name)}</button>`).join('')}</nav><div class="grid" id="vg"><p class="load">טוען…</p></div></div>`;
-  vb.querySelectorAll('[data-key^="c:"]').forEach(b=>b.onclick=()=>{V.cid=b.dataset.key.slice(2);V.limit=60;V.items=null;V.fk=b.dataset.key;rCat(V,demo)});
-  const q=vb.querySelector('input');q.oninput=()=>{V.q=q.value;V.limit=60;grid(V)};
+async function rCat(V){
+  const vb=$('vb');$('vH').innerHTML=tName(V.t);
+  if(!V.C){vb.innerHTML=`<p class="load">טוען ${tName(V.t)}…</p>`;try{V.C=await catalog(V.t)}catch(e){return vErr()}}
+  const C=V.C,cont=contList(V.t).length,favn=vfav().filter(f=>f.t===V.t).length;
+  const side=[{id:'_cont',name:'נצפו לאחרונה',ic:IC.clock,count:cont},{id:'_fav',name:'מועדפים',ic:IC.heart,count:favn},...(C.all?[{id:'_all',name:'הכל',ic:IC.all,count:C.all.length},{id:'_new',name:'נוספו לאחרונה',ic:IC.fresh,count:null}]:[]),...C.cats];
+  if(V.cid==null)V.cid=cont?'_cont':C.all?'_all':(C.cats[0]?.id||'_fav');
+  $('vTools').innerHTML=`<input class="vs f" data-key="q" type="search" placeholder="חיפוש ב${tName(V.t)}" value="${esc(V.q)}">`;
+  vb.innerHTML=`<div class="vcat"><nav class="side">${side.map(c=>`<button class="ci f${c.id===V.cid?' sel':''}" data-key="c:${esc(c.id)}">${c.ic||''}<span>${esc(c.name)}</span>${c.count!=null?`<small>${nf(c.count)}</small>`:''}</button>`).join('')}</nav><div class="gridw"><div class="grid" id="vg"><p class="load">טוען…</p></div></div></div>`;
+  vb.querySelectorAll('.ci').forEach(b=>b.onclick=()=>{V.cid=b.dataset.key.slice(2);V.items=null;V.fk=b.dataset.key;V.need=0;rCat(V)});
+  const q=$('vTools').querySelector('input');let qT;q.oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>{V.q=q.value;V.need=0;grid(V)},250)};
+  const g=$('vg');
+  g.onclick=e=>{const b=e.target.closest('.po');if(b)go({v:'det',item:V.list[+b.dataset.key.slice(2)]})};
+  g.addEventListener('focusin',e=>{const b=e.target.closest('.po');if(b&&+b.dataset.key.slice(2)>=V.shown-12)more(V,60)});
+  if(V.fk&&V.fk.startsWith('i:'))V.need=+V.fk.slice(2)+20;
   focusAfter(V.fk||'c:'+V.cid);
-  if(!V.items){
-    try{
-      if(V.cid==='_cont'){const seen=new Set();V.items=resume().filter(r=>r.type===V.t&&!seen.has(r.item.id)&&seen.add(r.item.id)).map(r=>r.item)}
-      else if(V.cid==='_fav')V.items=vfav().filter(f=>f.t===V.t);
-      else V.items=(await api(V.t==='movie'?'get_vod_streams':'get_series',{category_id:V.cid})||[]).map(x=>norm(V.t,x));
-    }catch(e){return vErr()}
-  }
+  if(!V.items){try{V.items=await itemsFor(C,V.cid)}catch(e){return vErr()}}
   grid(V);
+  if(V.fk&&V.fk.startsWith('i:'))focusAfter(V.fk);
 }
 function grid(V){
   const g=$('vg');if(!g)return;
-  const q=V.q.trim().toLowerCase(),L=(V.items||[]).map((it,i)=>[it,i]).filter(([it])=>!q||it.name.toLowerCase().includes(q));
-  const R=resume();
-  g.innerHTML=L.length?L.slice(0,V.limit).map(([it,i])=>{const r=V.t==='movie'?R.find(x=>x.k==='movie:'+it.id):null;return poster(it,i,r&&r.d?Math.round(r.t/r.d*100):0)}).join('')+(L.length>V.limit?`<button class="btn f more" data-key="more">עוד ${L.length-V.limit}</button>`:''):`<p class="empty">${V.cid==='_cont'?'עוד לא התחלתם לצפות בכלום כאן.':V.cid==='_fav'?'אין מועדפים עדיין. בעמוד של סרט או סדרה לחצו "הוספה למועדפים".':'לא נמצא כלום.'}</p>`;
-  g.querySelectorAll('.po').forEach(b=>b.onclick=()=>{const it=V.items[+b.dataset.key.slice(2)];go({v:it.t,item:it})});
-  const m=g.querySelector('[data-key=more]');if(m)m.onclick=()=>{V.limit+=60;grid(V);focusAfter('i:'+L[V.limit-60][1])};
+  const q=(V.q||'').trim().toLowerCase(),src=q&&V.C.all&&V.cid!=='_cont'&&V.cid!=='_fav'?V.C.all:V.items||[];
+  V.list=q?src.filter(it=>it.name.toLowerCase().includes(q)):src;V.shown=0;
+  g.innerHTML=V.list.length?'':`<p class="empty">${V.cid==='_cont'&&!q?'עוד לא התחלתם לצפות בכלום כאן.':V.cid==='_fav'&&!q?'אין מועדפים עדיין. בעמוד של סרט או סדרה לחצו על הלב.':'לא נמצא כלום.'}</p>`;
+  more(V,Math.max(60,V.need||0));
 }
-function vErr(){$('vb').innerHTML=`<p class="load">לא הצלחנו לטעון מהשרת. בתצוגה המקדימה כאן אסור לפנות לשרתים חיצוניים, אבל באפליקציה בטלוויזיה זה יעבוד. אפשר לנסות את מצב ההדגמה בהגדרות.</p><button class="btn f" data-key="b">חזרה</button>`;$('vb').querySelector('.btn').onclick=back;focusAfter()}
-function favBtn(it){const f=vfav().some(x=>x.t===it.t&&x.id==it.id);return `<button class="btn f" data-key="fav">${f?'הסרה מהמועדפים':'הוספה למועדפים'}</button>`}
-function bindFav(V){const b=$('vb').querySelector('[data-key=fav]');b.onclick=()=>{let F=vfav();const i=F.findIndex(x=>x.t===V.item.t&&x.id==V.item.id);i<0?F.unshift(V.item):F.splice(i,1);S.set('vfav',F.slice(0,200));b.textContent=i<0?'הסרה מהמועדפים':'הוספה למועדפים';toast(i<0?'נוסף למועדפים':'הוסר מהמועדפים')}}
-function head(it,info,meta){
-  const bd=(info.backdrop_path&&info.backdrop_path[0])||info.movie_image||it.img;
-  return `${bd?`<div class="bd"><img src="${esc(bd)}" alt=""></div>`:''}<span class="pi" style="--h:${hue(it.name)}">${esc(it.name)}${it.img?`<img src="${esc(it.img)}" alt="">`:''}</span>`;
+function more(V,n){
+  const g=$('vg');if(!g||V.shown>=V.list.length)return;
+  const R=resume(),from=V.shown,to=Math.min(V.list.length,from+n);
+  g.insertAdjacentHTML('beforeend',V.list.slice(from,to).map((it,k)=>poster(it,'i:'+(from+k),pctOf(it,R))).join(''));V.shown=to;
 }
-async function rMovie(V){
-  const vb=$('vb'),it=V.item;$('vH').innerHTML=`VOD<small>סרטים</small>`;
-  if(!V.info){vb.innerHTML='<p class="load">טוען פרטים…</p>';try{V.info=await api('get_vod_info',{vod_id:it.id})}catch(e){V.info={}}}
-  const info=V.info.info||{},ext=(V.info.movie_data&&V.info.movie_data.container_extension)||it.ext;
-  const r=posOf('movie:'+it.id);
-  const meta=[info.releasedate&&String(info.releasedate).slice(0,4),info.duration,info.genre,(info.rating||it.rating)&&`<b>★ ${esc(info.rating||it.rating)}</b>`].filter(Boolean);
-  vb.innerHTML=`<div class="det">${head(it,info)}<div><h3>${esc(info.name||it.name)}</h3><div class="meta">${meta.map(m=>m.startsWith('<b>')?m:`<span>${esc(m)}</span>`).join('')}</div>${info.plot?`<p class="plot">${esc(info.plot)}</p>`:''}${info.cast?`<p class="cast">שחקנים: ${esc(info.cast)}</p>`:''}${info.director?`<p class="cast">במאי: ${esc(info.director)}</p>`:''}
-  <div class="acts">${r?`<button class="btn f" data-key="res">המשך מ-${fmt(r.t)}</button><button class="btn f" data-key="play">מההתחלה</button>`:`<button class="btn f" data-key="play">צפייה</button>`}${favBtn(it)}</div></div></div>`;
-  const o={type:'movie',k:'movie:'+it.id,title:info.name||it.name,item:it,url:it.src||xUrl('movie',it.id,ext)};
-  vb.querySelector('[data-key=play]').onclick=()=>playVod(o,0);
-  const rb=vb.querySelector('[data-key=res]');if(rb)rb.onclick=()=>playVod(o,r.t);
-  bindFav(V);focusAfter(V.fk);
+
+async function rDet(V){
+  const vb=$('vb'),it=V.item;$('vH').innerHTML=tName(it.t);
+  if(!V.info){vb.innerHTML='<p class="load">טוען פרטים…</p>';try{V.info=it.t==='movie'?await api('get_vod_info',{vod_id:it.id}):await api('get_series_info',{series_id:it.id})}catch(e){V.info={}}}
+  const info=V.info.info||{},title=info.name||it.name,rating=+info.rating||it.rating||0;
+  const date=String(info.releasedate||info.releaseDate||info.release_date||it.year||'');
+  const plot=info.plot||info.description||it.plot,cast=info.cast||info.actors||it.cast,genre=info.genre||it.genre||'';
+  const bd=(Array.isArray(info.backdrop_path)&&info.backdrop_path[0])||it.bd||'';
+  const img=it.img||info.movie_image||info.cover||'';
+  const fav=vfav().some(x=>x.t===it.t&&x.id==it.id);
+  let acts='';
+  if(it.t==='movie'){const r=posOf('movie:'+it.id);acts=r?`<button class="btn f" data-key="res">המשך מ-${fmt(r.t)}</button><button class="btn f" data-key="play">מההתחלה</button>`:`<button class="btn f" data-key="play">צפייה</button>`}
+  else{const last=resume().find(r=>r.type==='series'&&r.item.id==it.id);acts=`<button class="btn f" data-key="eps">עונות ופרקים</button>`+(last?`<button class="btn f" data-key="res">המשך: עונה ${esc(last.season)} פרק ${esc(last.epn)}</button>`:'')}
+  acts+=`<button class="btn f${fav?' on':''}" data-key="fav" aria-label="מועדפים">${IC.heart}</button>`;
+  const C=CAT[it.t],same=(C&&C.by[it.cid]||[]).filter(x=>x.id!=it.id).slice(0,24),R=resume();
+  vb.innerHTML=`<div class="dw">${bd?`<div class="bd"><img src="${esc(bd)}" alt=""></div>`:''}<h3 class="dt">${esc(title)}</h3><div class="dg">${esc(genre)}</div>
+  <div class="dbody"><span class="pi" style="--h:${hue(it.name)}">${esc(it.name)}${img?`<img src="${esc(img)}" alt="">`:''}</span><div>
+  <div class="drate">${rating>0?`<span class="imdb">IMDb</span><span>${esc(rating.toFixed(1))}</span>`:''}${rating>0&&date?'<span class="dot"></span>':''}${date?`<span>${esc(date)}</span>`:''}${info.duration?`<span class="dot"></span><span>${esc(info.duration)}</span>`:''}</div>
+  ${plot?`<p class="plot">${esc(plot)}</p>`:''}${cast?`<p class="cast"><b>שחקנים:</b> ${esc(cast)}</p>`:''}${info.director?`<p class="cast"><b>במאי:</b> ${esc(info.director)}</p>`:''}
+  <div class="acts">${acts}</div></div></div>
+  ${same.length?`<div class="rowt">מאותה קטגוריה</div><div class="hrow">${same.map((x,k)=>poster(x,'s:'+k,pctOf(x,R))).join('')}</div>`:''}</div>`;
+  const b=k=>vb.querySelector(`[data-key="${k}"]`);
+  if(it.t==='movie'){
+    const ext=(V.info.movie_data&&V.info.movie_data.container_extension)||it.ext;
+    const o={type:'movie',k:'movie:'+it.id,title,item:it,url:it.src||xUrl('movie',it.id,ext)};
+    b('play').onclick=()=>playVod(o,0);if(b('res'))b('res').onclick=()=>playVod(o,posOf(o.k).t);
+  }else{
+    b('eps').onclick=()=>{if(!V.info.episodes){toast('לא נמצאו פרקים לסדרה הזו');return}go({v:'eps',item:it,data:V.info})};
+    if(b('res'))b('res').onclick=()=>{const last=resume().find(r=>r.type==='series'&&r.item.id==it.id),E=V.info.episodes||{};const i=(E[last.season]||[]).findIndex(e=>'ep:'+e.id===last.k);playEp({item:it,data:V.info},last.season,Math.max(0,i),last.t)};
+  }
+  b('fav').onclick=()=>{let F=vfav();const i=F.findIndex(x=>x.t===it.t&&x.id==it.id);i<0?F.unshift(it):F.splice(i,1);S.set('vfav',F.slice(0,300));b('fav').classList.toggle('on',i<0);toast(i<0?'נוסף למועדפים':'הוסר מהמועדפים')};
+  vb.querySelectorAll('.hrow .po').forEach(p=>p.onclick=()=>go({v:'det',item:same[+p.dataset.key.slice(2)]}));
+  focusAfter(V.fk);
 }
-async function rSeries(V){
-  const vb=$('vb'),it=V.item;$('vH').innerHTML=`VOD<small>סדרות</small>`;
-  if(!V.data){vb.innerHTML='<p class="load">טוען עונות ופרקים…</p>';try{V.data=await api('get_series_info',{series_id:it.id})}catch(e){return vErr()}}
-  const info=V.data.info||{},eps=V.data.episodes||{},seasons=Object.keys(eps).sort((a,b)=>a-b);
-  if(V.season==null){const last=resume().find(r=>r.type==='series'&&r.item.id==it.id);V.season=last&&eps[last.season]?last.season:seasons[0]}
-  const list=eps[V.season]||[],R=resume();
-  const meta=[(info.releaseDate||info.release_date||it.year||'').slice(0,4),seasons.length&&seasons.length+' עונות',info.genre,(info.rating||it.rating)&&`<b>★ ${esc(info.rating||it.rating)}</b>`].filter(Boolean);
-  const last=R.find(r=>r.type==='series'&&r.item.id==it.id);
-  vb.innerHTML=`<div class="det">${head(it,info)}<div><h3>${esc(info.name||it.name)}</h3><div class="meta">${meta.map(m=>String(m).startsWith('<b>')?m:`<span>${esc(m)}</span>`).join('')}</div>${info.plot?`<p class="plot">${esc(info.plot)}</p>`:''}${info.cast?`<p class="cast">שחקנים: ${esc(info.cast)}</p>`:''}
-  <div class="acts">${last?`<button class="btn f" data-key="res">המשך: עונה ${esc(last.season)} פרק ${esc(last.epn)}</button>`:''}${favBtn(it)}</div></div></div>
-  <div class="seasons">${seasons.map(s=>`<button class="btn f${s==V.season?' cur':''}" data-key="s:${esc(s)}">עונה ${esc(s)}</button>`).join('')}</div>
-  <div class="eps">${list.length?list.map((e,i)=>{const r=R.find(x=>x.k==='ep:'+e.id);const pct=r&&r.d?Math.round(r.t/r.d*100):0;return `<button class="ep f" data-key="e:${i}"><span class="rn">${esc(e.episode_num||i+1)}</span><span><b>${esc(e.title||'פרק '+(i+1))}</b>${e.info&&e.info.plot?`<small>${esc(e.info.plot)}</small>`:''}</span><span>${esc((e.info&&e.info.duration)||'')}</span>${pct?`<span class="bar"><i style="width:${pct}%"></i></span>`:''}</button>`}).join(''):'<p class="empty">אין פרקים בעונה הזו.</p>'}</div>`;
-  vb.querySelectorAll('[data-key^="s:"]').forEach(b=>b.onclick=()=>{V.season=b.dataset.key.slice(2);V.fk=b.dataset.key;rSeries(V)});
-  vb.querySelectorAll('.ep').forEach(b=>b.onclick=()=>{const i=+b.dataset.key.slice(2);const r=posOf('ep:'+list[i].id);playEp(V,V.season,i,r?r.t:0)});
-  const rb=vb.querySelector('[data-key=res]');if(rb)rb.onclick=()=>{V.season=last.season;const i=(eps[last.season]||[]).findIndex(e=>'ep:'+e.id===last.k);playEp(V,last.season,Math.max(0,i),last.t)};
-  bindFav(V);focusAfter(V.fk);
+
+function rEps(V){
+  const vb=$('vb'),it=V.item,data=V.data,info=data.info||{},E=data.episodes||{},seasons=Object.keys(E).sort((a,b)=>a-b);
+  $('vH').innerHTML='סדרות<small>עונות ופרקים</small>';
+  if(V.season==null){const last=resume().find(r=>r.type==='series'&&r.item.id==it.id);V.season=last&&E[last.season]?String(last.season):seasons[0]}
+  const rating=+info.rating||it.rating||0;
+  vb.innerHTML=`<div class="eview"><div class="scol"><h3>${esc(info.name||it.name)}</h3><div class="drate">${rating>0?`<span class="imdb">IMDb</span><span>${esc(rating.toFixed(1))}</span>`:''}</div><div>${seasons.map(s=>`<button class="sb f${s==V.season?' sel':''}" data-key="s:${esc(s)}"><span>עונה ${esc(s)}</span><small>${E[s].length} פרקים</small></button>`).join('')}</div></div><div class="elist" id="vEl"></div></div>`;
+  let sT;
+  vb.querySelectorAll('.sb').forEach(b=>{
+    const pickS=()=>{const s=b.dataset.key.slice(2);if(s==V.season)return;V.season=s;vb.querySelectorAll('.sb').forEach(x=>x.classList.toggle('sel',x===b));renderEps(V)};
+    b.addEventListener('focus',()=>{clearTimeout(sT);sT=setTimeout(pickS,220)});
+    b.onclick=()=>{clearTimeout(sT);pickS();const f=$('vEl').querySelector('.ep2');if(f)f.focus()};
+  });
+  renderEps(V);
+  focusAfter(V.fk||'s:'+V.season);
+}
+function renderEps(V){
+  const it=V.item,data=V.data,E=data.episodes||{},list=E[V.season]||[],R=resume();
+  const si=(data.seasons||[]).find(s=>String(s.season_number)===String(V.season))||{};
+  const cover=si.cover_big||si.cover||it.img||'';
+  $('vEl').innerHTML=`<div class="shead"><span class="pi" style="--h:${hue(it.name)}">${cover?`<img src="${esc(cover)}" alt="">`:''}</span><div><h4>${esc(si.name||'עונה '+V.season)}</h4><p>${list.length} פרקים${si.air_date?' · '+esc(si.air_date):''}</p><p>${esc(si.overview||'')}</p></div></div>`+
+  (list.length?list.map((e,i)=>{const r=R.find(x=>x.k==='ep:'+e.id),pct=r&&r.d?Math.round(r.t/r.d*100):0,inf=e.info||{},th=inf.movie_image||inf.cover_big||'';
+    return `<button class="ep2 f" data-key="e:${i}"><span class="th" style="--h:${hue(it.name+i)}">${th?`<img src="${esc(th)}" alt="" loading="lazy" decoding="async">`:''}${pct?`<span class="bar"><i style="width:${pct}%"></i></span>`:''}</span><span><b>${esc(e.title&&!/^\s*$/.test(e.title)?e.title:'פרק '+(e.episode_num||i+1))}</b><small>${esc(inf.plot||'אין תקציר לפרק')}</small></span><span class="dur">${esc(inf.duration||'')}</span></button>`}).join(''):'<p class="empty">אין פרקים בעונה הזו.</p>');
+  $('vEl').querySelectorAll('.ep2').forEach(b=>b.onclick=()=>{const i=+b.dataset.key.slice(2);const r=posOf('ep:'+list[i].id);playEp(V,V.season,i,r?r.t:0)});
 }
 function playEp(V,season,i,from){
   const eps=V.data.episodes,list=eps[season],e=list[i],it=V.item;
@@ -635,7 +720,7 @@ function setChans(l,quiet){
 }
 function load(text,src){
   const l=parse(text);if(!l.length){msg('לא נמצאו ערוצים ברשימה. בדקו שזה קובץ M3U.');return}
-  X.demo=src==='demo';S.set('demo',X.demo);if(src!=='demo'){S.set('m3u',text.length<3e6?text:'');S.set('src',src||'')}
+  X.demo=src==='demo';S.set('demo',X.demo);for(const k in CAT)delete CAT[k];if(src!=='demo'){S.set('m3u',text.length<3e6?text:'');S.set('src',src||'')}
   setChans(l);
 }
 async function fromUrl(u){
@@ -644,7 +729,7 @@ async function fromUrl(u){
   catch(e){msg('לא הצלחנו להוריד את הרשימה. בתצוגה המקדימה כאן אסור לפנות לאתרים חיצוניים, אבל בטלוויזיה זה יעבוד.')}
 }
 async function xLogin(cred,quiet){
-  X.cred=cred;X.demo=false;X.cache={};
+  X.cred=cred;X.demo=false;X.cache={};for(const k in CAT)delete CAT[k];
   if(!quiet)msg('מתחבר לשרת…');
   try{
     const a=await api('');
