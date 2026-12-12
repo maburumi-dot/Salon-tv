@@ -1967,6 +1967,43 @@ label.chip input {
   padding: 0;
 }
 
+.devid {
+  background: rgba(255, 255, 255, .05);
+  border-radius: 14px;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  font-size: 17px;
+}
+
+.devid b {
+  color: var(--acc);
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+}
+
+.devid b:not(:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
+  margin-left: 6px;
+}
+
+.devid b:not(:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
+  margin-left: 6px;
+}
+
+.devid b:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
+  margin-right: 6px;
+}
+
+.devid b:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
+  margin-right: 6px;
+}
+
+.devid small {
+  color: var(--dim);
+  font-size: 13px;
+  display: block;
+}
+
 #mMsg {
   color: var(--acc);
   min-height: 1.5em;
@@ -1990,6 +2027,7 @@ label.chip input {
 </style>
 <div id="menu" class="hide" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="mbox">
 <div class="mtop"><h2 id="mT">הגדרות וחשבון</h2><button class="b" id="mClose">סגירה</button></div>
+<div class="devid">מזהה המכשיר: <b id="mDev"></b><small>אפשר להפעיל את המכשיר מרחוק דרך לוח הבקרה לפי המספר הזה.</small></div>
 <p>מתחברים עם חשבון Xtream Codes, והנגן טוען משם את הערוצים, הסרטים והסדרות.</p>
 <div class="sec"><h3>חשבון Xtream Codes</h3><p id="xState"></p><form class="fr" id="fX"><input name="s" type="url" placeholder="http://server:port" required><input name="u" placeholder="שם משתמש" required autocomplete="username"><input name="p" type="password" placeholder="סיסמה" required autocomplete="current-password"><button class="b a">התחברות</button></form></div>
 <div class="sec"><h3>ערוצים פתוחים (iptv-org)</h3><p class="note" style="margin:0 0 10px">ערוצים שבעלי הזכויות פתחו לציבור. הרשימה מתעדכנת לבד פעם ביום, וערוצים שלא עובדים מוסתרים. הם מופיעים במדריך בקבוצות שמתחילות ב"פתוח".</p><div class="fr" id="oSel"></div><div class="fr" style="margin-top:10px"><button class="b a" id="oGo" type="button">עדכון עכשיו</button></div><p class="note" id="oState"></p></div>
@@ -2530,7 +2568,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     renderCounts2();
     const u = S.get("uinfo", null);
     const exp = u && +u.exp_date ? new Date(u.exp_date * 1e3).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "";
-    $("hFoot").innerHTML = !X.cred && !X.demo ? '<span>\u05D0\u05D9\u05DF \u05D7\u05E9\u05D1\u05D5\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \xB7 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD" \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DB\u05E0\u05D9\u05E1 \u05D7\u05E9\u05D1\u05D5\u05DF IPTV</span>' : X.demo ? "<span>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF Xtream \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05DB\u05DD</span>" : u ? ["<span>\u05D7\u05E9\u05D1\u05D5\u05DF: <b>".concat(esc(u.username || ((_a = X.cred) == null ? void 0 : _a.u) || ""), "</b></span>"), exp && "<span>\u05D4\u05DE\u05E0\u05D5\u05D9 \u05D1\u05EA\u05D5\u05E7\u05E3 \u05E2\u05D3: <b>".concat(esc(exp), "</b></span>"), u.max_connections && "<span>\u05D7\u05D9\u05D1\u05D5\u05E8\u05D9\u05DD: <b>".concat(esc(u.active_cons || 0), "/").concat(esc(u.max_connections), "</b></span>"), u.status && "<span>\u05E1\u05D8\u05D8\u05D5\u05E1: <b>".concat(esc(u.status === "Active" ? "\u05E4\u05E2\u05D9\u05DC" : u.status), "</b></span>")].filter(Boolean).join("") : "";
+    const did = "<span>\u05DE\u05D6\u05D4\u05D4 \u05DE\u05DB\u05E9\u05D9\u05E8: <b>".concat(esc(devId2().id), "</b></span>");
+    $("hFoot").innerHTML = did + (!X.cred && !X.demo ? '<span>\u05D0\u05D9\u05DF \u05D7\u05E9\u05D1\u05D5\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \xB7 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD" \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DB\u05E0\u05D9\u05E1 \u05D7\u05E9\u05D1\u05D5\u05DF IPTV</span>' : X.demo ? "<span>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF Xtream \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05DB\u05DD</span>" : u ? ["<span>\u05D7\u05E9\u05D1\u05D5\u05DF: <b>".concat(esc(u.username || ((_a = X.cred) == null ? void 0 : _a.u) || ""), "</b></span>"), exp && "<span>\u05D4\u05DE\u05E0\u05D5\u05D9 \u05D1\u05EA\u05D5\u05E7\u05E3 \u05E2\u05D3: <b>".concat(esc(exp), "</b></span>"), u.max_connections && "<span>\u05D7\u05D9\u05D1\u05D5\u05E8\u05D9\u05DD: <b>".concat(esc(u.active_cons || 0), "/").concat(esc(u.max_connections), "</b></span>"), u.status && "<span>\u05E1\u05D8\u05D8\u05D5\u05E1: <b>".concat(esc(u.status === "Active" ? "\u05E4\u05E2\u05D9\u05DC" : u.status), "</b></span>")].filter(Boolean).join("") : "");
   }, renderCounts2 = function() {
     $("hcFree").textContent = freeChans.length ? nf(freeChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : scanning ? "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD\u2026" : "\u05DC\u05D7\u05E6\u05D5 \u05DC\u05E1\u05E8\u05D9\u05E7\u05D4";
     $("hcPrem").textContent = baseChans.length ? nf(baseChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : logging ? "\u05DE\u05EA\u05D7\u05D1\u05E8\u2026" : X.cred || X.demo ? "\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05D9\u05DD" : "\u05D4\u05DB\u05E0\u05E1\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF IPTV";
@@ -2724,6 +2763,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, openMenu2 = function() {
     closeGuide2();
     $("mMsg").textContent = "";
+    $("mDev").textContent = devId2().id;
     openStatus2();
     $("xState").innerHTML = X.demo ? "<b>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \u05E4\u05E2\u05D9\u05DC.</b> \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05D4\u05D0\u05DE\u05D9\u05EA\u05D9." : X.cred ? "\u05DE\u05D7\u05D5\u05D1\u05E8: <b>".concat(esc(X.cred.u), "</b> \xB7 ").concat(esc(X.cred.s)) : "\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05DE\u05D7\u05D5\u05D1\u05E8.";
     $("menu").classList.remove("hide");
@@ -2821,6 +2861,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, openStatus2 = function() {
     const sel = openSel(), n = freeChans.length, d = S.get("openDead", []).length, at = S.get("openAt", 0);
     $("oState").textContent = !sel.length ? "\u05DC\u05D0 \u05E0\u05D1\u05D7\u05E8\u05D5 \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA." : "".concat(nf(n), " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD").concat(d ? " \xB7 ".concat(nf(d), " \u05E9\u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D4\u05D5\u05E1\u05EA\u05E8\u05D5") : "").concat(at ? " \xB7 \u05E2\u05D5\u05D3\u05DB\u05DF ".concat(new Date(at).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : "").concat(checking ? " \xB7 \u05D1\u05D5\u05D3\u05E7 \u05D0\u05D9\u05DC\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD\u2026" : "");
+  }, devId2 = function() {
+    let d = S.get("dev", null);
+    if (!d || !d.id || !d.sec) {
+      const h = () => Math.random().toString(16).slice(2, 10);
+      d = { id: String(1e6 + Math.floor(Math.random() * 9e6)), sec: h() + h() + h() + h() };
+      S.set("dev", d);
+    }
+    return d;
   }, powerOn2 = function() {
     on = true;
     $("standby").classList.add("hide");
@@ -2835,6 +2883,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       openBooted = true;
       refreshOpen(false);
     }
+    hello();
   }, powerOff2 = function() {
     on = false;
     closeGuide2();
@@ -2949,7 +2998,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       toast2("\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4");
     }
   };
-  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
+  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, devId = devId2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
   const $ = (id) => document.getElementById(id);
   const v = $("v"), tv = $("tv"), card = $("card"), noise = $("noise");
   const S = { get(k, d) {
@@ -3494,6 +3543,50 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("oSel").addEventListener("change", () => S.set("openSel", [...$("oSel").querySelectorAll("input:checked")].map((x) => x.value)));
     $("oGo").addEventListener("click", () => refreshOpen(true));
   }
+  const SB = "https://puqanecvfwixxjafajgg.supabase.co", SBK = "sb_publishable_tD5eNdzT6r17_H_4S4kTag_-kBE4Ay7", APPV = "1.13";
+  const platform = () => /Android TV|AFT|BRAVIA|MiBOX|SHIELD|STB|TV\b/i.test(navigator.userAgent) ? "ANDROID_TV" : /Android/i.test(navigator.userAgent) ? "ANDROID" : "WEB";
+  async function hello(tries) {
+    const d = devId2();
+    try {
+      const r = await fetch(SB + "/rest/v1/rpc/device_hello", { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: d.id, p_secret: d.sec, p_platform: platform(), p_model: navigator.userAgent.slice(0, 160), p_ver: APPV }) });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j && j.error === "id_taken") {
+        if ((tries || 0) < 3) {
+          S.set("dev", null);
+          return hello((tries || 0) + 1);
+        }
+        return;
+      }
+      if (j && j.server) {
+        const c = { s: String(j.server).trim().replace(/\/+$/, ""), u: j.username || "", p: j.password || "" }, o = X.cred;
+        S.set("remote", true);
+        S.set("remoteExp", j.expires_at || null);
+        if (!o || o.s !== c.s || o.u !== c.u || o.p !== c.p) {
+          toast2("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05D2\u05D3\u05E8 \u05DE\u05E8\u05D7\u05D5\u05E7 \xB7 \u05DE\u05EA\u05D7\u05D1\u05E8\u2026");
+          xLogin(c, true);
+        }
+      } else if (S.get("remote", false)) {
+        S.set("remote", false);
+        S.set("xt", null);
+        S.set("uinfo", null);
+        X.cred = null;
+        X.cache = {};
+        for (const k in CAT) delete CAT[k];
+        baseChans = [];
+        if (liveSet === "premium") {
+          chans = [];
+          if (mode !== "home") showHome2();
+        }
+        toast2(j && j.active === false ? "\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D5\u05E9\u05D1\u05EA \u05D1\u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4" : "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05E1\u05E8 \u05D0\u05D5 \u05E9\u05E4\u05D2 \u05EA\u05D5\u05E7\u05E4\u05D5");
+        if (mode === "home") renderHome2();
+      }
+    } catch (e) {
+    }
+  }
+  setInterval(() => {
+    if (on) hello();
+  }, 30 * 60 * 1e3);
   $("pwr").addEventListener("click", powerOn2);
   const KM = { ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right", Enter: "OK", PageUp: "ChUp", PageDown: "ChDown", Escape: "Back", Backspace: "Back", GoBack: "Back", BrowserBack: "Back", ContextMenu: "Menu", Home: "Menu", AudioVolumeUp: "VolUp", AudioVolumeDown: "VolDown", AudioVolumeMute: "Mute", ChannelUp: "ChUp", ChannelDown: "ChDown", Power: "Power", MediaPlayPause: "PlayPause", MediaStop: "Stop", MediaFastForward: "FF", MediaRewind: "RW", " ": "PlayPause", "+": "VolUp", "=": "VolUp", "-": "VolDown", g: "Guide", l: "Recall", m: "Menu", h: "Menu", i: "Info", f: "Fav", x: "Mute", p: "Power" };
   const KC = { 229: "Recall", 427: "ChUp", 428: "ChDown", 10009: "Back", 461: "Back", 403: "Fav", 404: "Guide", 405: "Info", 406: "Menu", 457: "Info", 458: "Guide", 415: "PlayPause", 19: "PlayPause", 413: "Stop", 417: "FF", 412: "RW" };
