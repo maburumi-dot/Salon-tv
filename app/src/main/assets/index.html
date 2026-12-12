@@ -410,7 +410,7 @@ button {
   border-right: 4px solid var(--acc);
 }
 </style>
-<div id="banner" aria-live="polite"><div class="num" id="bNum">–</div><div class="logo" id="bLogo"></div><div><h1 id="bName">אין ערוץ</h1><div id="bMeta"></div></div><div class="clock"><div id="clk"></div><small>▲▼ ערוצים · OK מדריך · חזרה למסך הבית</small></div></div>
+<div id="banner" aria-live="polite"><div class="num" id="bNum">–</div><div class="logo" id="bLogo"></div><div><h1 id="bName">אין ערוץ</h1><div id="bMeta"></div></div><div class="clock"><div id="clk"></div><small>▲▼ ערוצים · OK או חזרה מדריך</small></div></div>
 <div id="dig" class="hide"></div>
 <div id="vol" class="hide"></div>
 <div id="toast" class="hide"></div>
@@ -699,7 +699,7 @@ button {
   font-weight: 500;
 }
 </style>
-<aside id="guide" aria-label="מדריך ערוצים"><div class="ghead"><h2>מדריך ערוצים</h2><span id="gClk"></span></div><div class="gbody"><div id="gGroups"></div><div id="gList"></div></div><div class="gfoot"><span><b>▲▼</b> בחירה</span><span><b>◀ ▶</b> קבוצות / ערוצים</span><span><b>OK</b> צפייה</span><span><b>F</b> מועדף</span><span><b>חזרה</b> סגירה</span></div></aside>
+<aside id="guide" aria-label="מדריך ערוצים"><div class="ghead"><h2>מדריך ערוצים</h2><span id="gClk"></span></div><div class="gbody"><div id="gGroups"></div><div id="gList"></div></div><div class="gfoot"><span><b>▲▼</b> בחירה</span><span><b>◀ ▶</b> קבוצות / ערוצים</span><span><b>OK</b> צפייה</span><span><b>F</b> מועדף</span><span><b>חזרה</b> מסך הבית</span></div></aside>
 
 <style>#home {
   z-index: 22;
@@ -2434,7 +2434,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
   }, guideKey2 = function(k) {
     const L = list2(), n = IDX.gs.length;
-    if (k === "Back" || k === "Guide") return closeGuide2();
+    if (k === "Guide") return closeGuide2();
+    if (k === "Back") {
+      closeGuide2();
+      return showHome2();
+    }
     if (!G.col && (k === "Up" || k === "Down")) {
       G.gi = Math.max(0, Math.min(n - 1, G.gi + (k === "Up" ? -1 : 1)));
       G.ci = 0;
@@ -2919,7 +2923,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         if (buf) {
           buf = "";
           commit2();
-        } else showHome2();
+        } else openGuide2();
         break;
       case "Recall":
         if (prev >= 0) tune2(prev);
