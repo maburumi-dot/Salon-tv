@@ -2925,6 +2925,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     setPremium2(l);
     afterOk2(quiet);
+  }, xtreamFromUrl2 = function(u) {
+    try {
+      const x = new URL(u), q = x.searchParams;
+      if (/\/(get|player_api)\.php$/i.test(x.pathname) && q.get("username") && q.get("password")) return { s: x.origin, u: q.get("username"), p: q.get("password") };
+    } catch (e) {
+    }
+    return null;
   }, openList2 = function() {
     const dead = new Set(S.get("openDead", [])), seen = /* @__PURE__ */ new Set();
     let n = 0;
@@ -3139,7 +3146,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       toast2("\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4");
     }
   };
-  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, devId = devId2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
+  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, xtreamFromUrl = xtreamFromUrl2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, devId = devId2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
   const $ = (id) => document.getElementById(id);
   const v = $("v"), tv = $("tv"), card = $("card"), noise = $("noise");
   const S = { get(k, d) {
@@ -3541,13 +3548,24 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   const msg = (m) => $("mMsg").textContent = m;
   let liveSet = "free", afterLogin = null, logging = false;
   async function fromUrl(u) {
+    const xc = xtreamFromUrl2(u);
+    if (xc) {
+      msg("\u05D6\u05D4 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05E9\u05DC \u05D7\u05E9\u05D1\u05D5\u05DF Xtream \xB7 \u05DE\u05EA\u05D7\u05D1\u05E8 \u05D9\u05E9\u05D9\u05E8\u05D5\u05EA \u05DC\u05E9\u05E8\u05EA\u2026");
+      const f = $("fX");
+      f.s.value = xc.s;
+      f.u.value = xc.u;
+      f.p.value = xc.p;
+      return xLogin(xc);
+    }
     msg("\u05D8\u05D5\u05E2\u05DF \u05E8\u05E9\u05D9\u05DE\u05D4\u2026");
     try {
       const r = await nfetch(u);
-      if (!r.ok) throw 0;
-      load2(await r.text(), u);
+      if (!r.ok) throw new Error("HTTP");
+      const t = await r.text();
+      if (!/#EXT/i.test(t)) throw new Error("\u05D4\u05E9\u05E8\u05EA \u05DC\u05D0 \u05D4\u05D7\u05D6\u05D9\u05E8 \u05E8\u05E9\u05D9\u05DE\u05EA M3U");
+      load2(t, u);
     } catch (e) {
-      msg("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
+      msg("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 (" + String(e.message || e).slice(0, 80) + "). \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
     }
   }
   async function xLogin(cred, quiet) {
@@ -3579,7 +3597,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       logging = false;
       if (mode === "home") renderCounts2();
       if (quiet) return;
-      msg(e.message === "auth" ? "\u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D0\u05D5 \u05E1\u05D9\u05E1\u05DE\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D9\u05DD." : "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05DB\u05EA\u05D5\u05D1\u05EA \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
+      msg(e.message === "auth" ? "\u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D0\u05D5 \u05E1\u05D9\u05E1\u05DE\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D9\u05DD." : "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA (" + String(e.message || e).slice(0, 80) + "). \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05DB\u05EA\u05D5\u05D1\u05EA \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
     }
   }
   $("fUrl").addEventListener("submit", (e) => {

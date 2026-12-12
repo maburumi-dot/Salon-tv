@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(90000);
                     c.setInstanceFollowRedirects(true);
-                    c.setRequestProperty("User-Agent", "SalonTV/1.0");
+                    c.setRequestProperty("User-Agent", "VLC/3.0.20 LibVLC/3.0.20");
                     int code = c.getResponseCode();
                     InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
                     ByteArrayOutputStream out = new ByteArrayOutputStream();
