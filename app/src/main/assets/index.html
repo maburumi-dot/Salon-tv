@@ -194,7 +194,7 @@ button {
   right: 0;
 }
 </style>
-<div id="tv"><video id="v" playsinline poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><canvas id="card"></canvas><canvas id="noise" width="192" height="108"></canvas><div class="vig"></div></div>
+<div id="tv"><video id="v" playsinline poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><canvas id="card"></canvas><canvas id="noise" width="192" height="108" style="display:none"></canvas><div class="vig"></div></div>
 
 <style>#banner {
   z-index: 10;
@@ -2318,7 +2318,6 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     S.set("last." + liveSet, chans[i].url);
     CT = { n: chans[i].n, name: chans[i].name };
     liveOn = true;
-    staticBurst2();
     play2(chans[i].url);
     showBanner2();
   }, showBanner2 = function(ms = 4500) {
