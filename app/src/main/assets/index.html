@@ -2377,6 +2377,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     G.open = false;
     clearTimeout(lT);
     $("guide").classList.remove("open");
+    if (pendingRebuild) {
+      pendingRebuild = false;
+      rebuildChans2();
+    }
   }, guideKey2 = function(k) {
     const L = list2(), n = IDX.gs.length;
     if (k === "Back" || k === "Guide") return closeGuide2();
@@ -2683,7 +2687,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     cur = -1;
     prev = -1;
     buildIdx2();
-    if (S.get("openSel", []).length && Date.now() - S.get("openAt", 0) > 20 * 36e5) setTimeout(() => refreshOpen(false), 4e3);
+    if (!openBooted && S.get("openSel", []).length) {
+      openBooted = true;
+      setTimeout(() => refreshOpen(false), 1200);
+    }
     $("menu").classList.add("hide");
     const last = S.get("last", "");
     const i = chans.findIndex((c) => c.url === last);
@@ -2714,7 +2721,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, openList2 = function(start) {
     const dead = new Set(S.get("openDead", [])), seen = new Set(baseChans.map((c) => c.url));
     let n = start;
-    return parse2(S.get("openTxt", "")).filter((c) => !dead.has(c.url) && !seen.has(c.url) && seen.add(c.url)).map((c) => __spreadProps(__spreadValues({}, c), { group: "\u05E4\u05EA\u05D5\u05D7 \xB7 " + c.group, n: ++n, open: true }));
+    return parse2(openTxt).filter((c) => !dead.has(c.url) && !seen.has(c.url) && seen.add(c.url)).map((c) => __spreadProps(__spreadValues({}, c), { group: "\u05E4\u05EA\u05D5\u05D7 \xB7 " + c.group, n: ++n, open: true }));
   }, rebuildChans2 = function() {
     const u = chans[cur] && chans[cur].url, maxN = baseChans.reduce((m, c) => Math.max(m, c.n), 0);
     chans = baseChans.concat(openList2(maxN));
@@ -2725,24 +2732,24 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("oState").textContent = !sel.length ? "\u05DC\u05D0 \u05E0\u05D1\u05D7\u05E8\u05D5 \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA." : "".concat(nf(n), " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD").concat(d ? " \xB7 ".concat(nf(d), " \u05E9\u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D4\u05D5\u05E1\u05EA\u05E8\u05D5") : "").concat(at ? " \xB7 \u05E2\u05D5\u05D3\u05DB\u05DF ".concat(new Date(at).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : "").concat(checking ? " \xB7 \u05D1\u05D5\u05D3\u05E7 \u05D0\u05D9\u05DC\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD\u2026" : "");
   }, powerOn2 = function() {
     on = true;
-    bootHome = true;
     $("standby").classList.add("hide");
     tv.classList.remove("boot");
     void tv.offsetWidth;
     tv.classList.add("boot");
     if (chans.length) {
-      bootHome = false;
-      showHome2();
+      mode = "live";
+      tune2(Math.max(cur, 0));
       return;
     }
     if (X.demo) return load2(DEMO, "demo");
     if (X.cred) return xLogin(X.cred, true);
     const saved = S.get("m3u", "");
-    if (saved) load2(saved, S.get("src", ""));
-    else {
-      bootHome = false;
-      openMenu2();
+    if (saved) return load2(saved, S.get("src", ""));
+    if (S.get("openSel", []).length) {
+      openBooted = true;
+      return refreshOpen(false);
     }
+    openMenu2();
   }, powerOff2 = function() {
     on = false;
     closeGuide2();
@@ -3284,18 +3291,19 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   $("fDemo").addEventListener("click", () => load2(DEMO, "demo"));
   $("mClose").addEventListener("click", closeMenu2);
   const OPEN = { il: ["\u05D9\u05E9\u05E8\u05D0\u05DC", "countries/il.m3u"], heb: ["\u05E2\u05D1\u05E8\u05D9\u05EA", "languages/heb.m3u"], ara: ["\u05E2\u05E8\u05D1\u05D9\u05EA", "languages/ara.m3u"], news: ["\u05D7\u05D3\u05E9\u05D5\u05EA \u05DE\u05D4\u05E2\u05D5\u05DC\u05DD", "categories/news.m3u"], kids: ["\u05D9\u05DC\u05D3\u05D9\u05DD", "categories/kids.m3u"], music: ["\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4", "categories/music.m3u"], docs: ["\u05EA\u05E2\u05D5\u05D3\u05D4", "categories/documentary.m3u"] };
-  let baseChans = [], checking = false;
+  let pendingRebuild = false, baseChans = [], checking = false, openTxt = "", openBooted = false;
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("timeout")), ms))]);
   async function refreshOpen(manual) {
     const sel = S.get("openSel", []);
     if (!sel.length) {
-      S.set("openTxt", "");
+      openTxt = "";
       S.set("openDead", []);
       rebuildChans2();
       openStatus2();
       return;
     }
     if (manual) msg("\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA \u05D4\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D4\u05E4\u05EA\u05D5\u05D7\u05D9\u05DD\u2026");
+    else if (!baseChans.length) toast2("\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD\u2026");
     let txt = "";
     for (const k of sel) {
       try {
@@ -3308,12 +3316,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (manual) msg("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D5\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
       return;
     }
-    S.set("openTxt", txt.slice(0, 4e6));
+    openTxt = txt;
     S.set("openAt", Date.now());
-    S.set("openDead", []);
     if (manual) msg("");
-    if (manual && !baseChans.length) {
-      setChans2([]);
+    if (!baseChans.length && !chans.length) {
+      setChans2([], true);
     } else {
       rebuildChans2();
       if (manual) toast2(nf(chans.filter((c) => c.open).length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5 \u05DC\u05DE\u05D3\u05E8\u05D9\u05DA");
@@ -3325,7 +3332,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (checking) return;
     checking = true;
     openStatus2();
-    const list3 = parse2(S.get("openTxt", "")), dead = [];
+    const list3 = parse2(openTxt), dead = [];
     let i = 0;
     const worker = async () => {
       while (i < list3.length) {
@@ -3343,7 +3350,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     await Promise.all([worker(), worker(), worker(), worker()]);
     S.set("openDead", dead);
     checking = false;
-    if (!G.open && mode !== "vodplay") rebuildChans2();
+    if (G.open || mode === "vodplay") pendingRebuild = true;
+    else rebuildChans2();
     openStatus2();
   }
   {
@@ -3424,7 +3432,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     savePos2();
     if (mode === "vodplay") v.pause();
   };
-  $("pwr").focus();
+  powerOn2();
 }
 </script>
 </body>
