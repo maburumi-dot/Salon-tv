@@ -202,8 +202,7 @@ f.addEventListener('submit',async e=>{
   const body={device_id:id,server:f.server.value.trim().replace(/\/+$/,'')||null,username:f.username.value.trim()||null,password:f.password.value||null,
     expires_at:f.expires_at.value?f.expires_at.value+'T23:59:59':null,note:f.note.value.trim()||null,active:f.active.checked};
   try{
-    if(editing)await api('devices?device_id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});
-    else await api('devices',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});
+    await api('devices?on_conflict=device_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});
     $('ed').classList.add('hide');$('msg').textContent='נשמר. המכשיר יקבל את החשבון בפתיחה הבאה של האפליקציה.';load();
   }catch(err){$('eErr').textContent='לא נשמר: '+err.message}
 });
