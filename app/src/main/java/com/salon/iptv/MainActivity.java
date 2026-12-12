@@ -144,6 +144,11 @@ public class MainActivity extends Activity {
     /** HTTP requests for the Xtream API without browser CORS limits. */
     class NativeNet {
         @JavascriptInterface
+        public void exit() {
+            runOnUiThread(() -> finishAndRemoveTask());
+        }
+
+        @JavascriptInterface
         public void get(final String id, final String url) {
             new Thread(() -> {
                 boolean ok;

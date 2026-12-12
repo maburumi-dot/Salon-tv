@@ -410,7 +410,7 @@ button {
   border-right: 4px solid var(--acc);
 }
 </style>
-<div id="banner" aria-live="polite"><div class="num" id="bNum">–</div><div class="logo" id="bLogo"></div><div><h1 id="bName">אין ערוץ</h1><div id="bMeta"></div></div><div class="clock"><div id="clk"></div><small>▲▼ ערוצים · OK מדריך · חזרה למסך הבית · LC ערוץ קודם</small></div></div>
+<div id="banner" aria-live="polite"><div class="num" id="bNum">–</div><div class="logo" id="bLogo"></div><div><h1 id="bName">אין ערוץ</h1><div id="bMeta"></div></div><div class="clock"><div id="clk"></div><small>▲▼ ערוצים · OK מדריך · חזרה למסך הבית</small></div></div>
 <div id="dig" class="hide"></div>
 <div id="vol" class="hide"></div>
 <div id="toast" class="hide"></div>
@@ -838,7 +838,7 @@ button {
 .hbar {
   background: rgba(255, 255, 255, .04);
   border-radius: 26px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap:1.6vw;gap:max(10px, min(1.6vw, 24px));
   padding:1.3vw;padding:max(10px, min(1.3vw, 18px));
   display: grid;
@@ -958,6 +958,101 @@ button {
   transform: scale(1.06);
 }
 
+#hAcc {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 170px;
+  overflow: hidden;
+}
+
+@media (max-height: 640px) {
+  #home {
+    gap: 8px;
+    padding: 12px 20px;
+  }
+
+  .hb {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+  }
+
+  .hclock b {
+    font-size: 24px;
+  }
+
+  .hclock span {
+    display: none;
+  }
+
+  .brand {
+    font-size: 26px;
+  }
+
+  .hrec h3 {
+    font-size: 18px;
+  }
+
+  .hrec h3 svg {
+    width: 22px;
+  }
+
+  #hRec {
+    padding-top: 6px;
+  }
+
+  #hRec .po {
+    width: calc(60vh - 180px);
+  }
+
+  #hRec .pt {
+    margin-top: 4px;
+    font-size: 13px;
+  }
+
+  .ht {
+    gap: 10px;
+    min-height: 60px;
+    padding: 10px 12px;
+  }
+
+  .ht b {
+    font-size: 18px;
+  }
+
+  .ht span span {
+    font-size: 14px;
+  }
+
+  .ht svg {
+    width: 30px;
+  }
+
+  .hh2 {
+    width: 38px;
+    height: 38px;
+  }
+
+  .hh2 svg {
+    width: 22px;
+  }
+
+  .hfoot {
+    font-size: 13px;
+  }
+
+  .hbar {
+    gap: 8px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 1000px) and (min-width: 701px) {
+  .ht svg {
+    display: none;
+  }
+}
+
 @media (max-width: 700px) {
   #home {
     grid-template-rows: none;
@@ -987,7 +1082,8 @@ button {
 <div class="hbtns"><button class="hb f" data-go="acc" data-key="acc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="hAcc">חשבון</span></button><button class="hb f" data-go="reload" data-key="reload" aria-label="רענון רשימה"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></button><button class="hb f" data-go="search" data-key="search" aria-label="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="hb f" data-go="set" data-key="set" aria-label="הגדרות"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/></svg></button></div></div>
 <div class="hrec"><h3><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>נצפו לאחרונה</h3><div id="hRec"></div></div>
 <div class="hbar">
-<div class="hs"><button class="ht f" data-go="live" data-key="live"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/></svg><span><b>טלוויזיה חיה</b><span id="hcLive"></span></span></button><button class="hh2 f" data-go="fav-live" data-key="fav-live" aria-label="ערוצים מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
+<div class="hs"><button class="ht f" data-go="free" data-key="free"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/></svg><span><b>ערוצים חינם</b><span id="hcFree"></span></span></button><button class="hh2 f" data-go="fav-free" data-key="fav-free" aria-label="ערוצים חינם מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
+<div class="hs"><button class="ht f" data-go="prem" data-key="prem"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg><span><b>ערוצים פרימיום</b><span id="hcPrem"></span></span></button><button class="hh2 f" data-go="fav-prem" data-key="fav-prem" aria-label="ערוצי פרימיום מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
 <div class="hs"><button class="ht f" data-go="movie" data-key="movie"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M3 10h18M7.5 5l2 5M13 5l2 5M18 5l2 5"/></svg><span><b>סרטים</b><span id="hcMovie"></span></span></button><button class="hh2 f" data-go="fav-movie" data-key="fav-movie" aria-label="סרטים מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
 <div class="hs"><button class="ht f" data-go="series" data-key="series"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 6v12M20 6v12M7 7.5h10M7 16.5h10"/></svg><span><b>סדרות</b><span id="hcSeries"></span></span></button><button class="hh2 f" data-go="fav-series" data-key="fav-series" aria-label="סדרות מועדפות"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
 </div>
@@ -1984,105 +2080,60 @@ label.chip input {
 </style>
 <div id="standby"><h1>הסלון מוכן</h1><button id="pwr" aria-label="הפעלה"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><p><span class="led"></span>מצב המתנה · לחצו OK או על כפתור ההפעלה</p></div>
 
-<style>#rbtn {
-  z-index: 55;
-  background: var(--panel);
-  backdrop-filter: blur(10px);
-  border: 0;
-  border-radius: 24px;
-  min-height: 46px;
-  padding: 10px 18px;
-  font-weight: 700;
-  position: fixed;
-  bottom: 14px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, .533);
-}
-
-#rbtn:not(:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
-  right: 14px;
-}
-
-#rbtn:not(:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
-  right: 14px;
-}
-
-#rbtn:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
-  left: 14px;
-}
-
-#rbtn:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
-  left: 14px;
-}
-
-#remote {
-  z-index: 55;
-  background: linear-gradient(#1d2e32, #0c1618);
-  border-radius: 42px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-  width:236px;width:min(236px, 100vw - 28px);
-  max-height: calc(100vh - 90px);
-  padding: 22px 18px 26px;
-  display: none;
-  position: fixed;
-  bottom: 72px;
-  overflow-y: auto;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, .733), inset 0 1px rgba(255, 255, 255, .09);
-}
-
-#remote:not(:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
-  right: 14px;
-}
-
-#remote:not(:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
-  right: 14px;
-}
-
-#remote:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
-  left: 14px;
-}
-
-#remote:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
-  left: 14px;
-}
-
-#remote.open {
+<style>#exitDlg {
+  z-index: 70;
+  background: rgba(3, 10, 12, .8);
+  place-items: center;
+  padding: 16px;
   display: grid;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
 }
 
-#remote button {
-  background: #263a3f;
+.exbox {
+  background: var(--bg);
+  border-top: 4px solid var(--acc);
+  text-align: center;
+  border-radius: 26px;
+  width:520px;width:min(520px, 100%);
+  padding:4vw;padding:max(22px, min(4vw, 40px));
+}
+
+.exbox h2 {
+  margin: 0 0 22px;
+  font-size:3vw;font-size:max(24px, min(3vw, 36px));
+  font-weight: 800;
+}
+
+.exbtns {
+  justify-content: center;
+  gap: 14px;
+  display: flex;
+}
+
+.exb {
+  background: rgba(255, 255, 255, .086);
   border: 0;
-  border-radius: 23px;
-  height: 46px;
-  font-size: 15px;
+  border-radius: 14px;
+  min-width: 140px;
+  min-height: 54px;
+  padding: 10px 26px;
+  font-size: 19px;
   font-weight: 700;
-  box-shadow: inset 0 -2px rgba(0, 0, 0, .333);
+  transition: transform .12s;
 }
 
-#remote button:active {
-  background: #33494f;
-  transform: translateY(1px);
-}
-
-#remote .p {
+.exb:focus {
   background: var(--acc);
-}
-
-#remote .ok {
-  aspect-ratio: 1;
-  background: #36525a;
-  border-radius: 50%;
-  height: auto;
-}
-
-#remote .gap {
-  grid-column: 1 / -1;
-  height: 4px;
+  color: #fff;
+  outline: none;
+  transform: scale(1.06);
 }
 </style>
-<button id="rbtn" aria-expanded="false" aria-controls="remote">שלט</button>
-<div id="remote" aria-label="שלט רחוק"></div>
+<div id="exitDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="exT"><div class="exbox"><h2 id="exT">לצאת מהאפליקציה?</h2><div class="exbtns"><button class="exb f a" data-ex="yes">יציאה</button><button class="exb f" data-ex="no">ביטול</button></div></div></div>
 
 <script src="hls.min.js"></script>
 <script>var __defProp = Object.defineProperty;
@@ -2264,7 +2315,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       prev = cur;
       cur = i;
     }
-    S.set("last", chans[i].url);
+    S.set("last." + liveSet, chans[i].url);
     CT = { n: chans[i].n, name: chans[i].name };
     liveOn = true;
     staticBurst2();
@@ -2276,7 +2327,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("bNum").textContent = c.n;
     $("bLogo").innerHTML = logo(c).replace(/^<span class="logo ">|<\/span>$/g, "");
     $("bName").textContent = c.name;
-    $("bMeta").innerHTML = "".concat(esc(c.group), " \xB7 ").concat(chans.length, " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD").concat(favs.has(c.url) ? " \xB7 <b>\u2605 \u05DE\u05D5\u05E2\u05D3\u05E3</b>" : "").concat(muted ? " \xB7 <b>\u05DE\u05D5\u05E9\u05EA\u05E7</b>" : "");
+    $("bMeta").innerHTML = "".concat(liveSet === "free" ? "\u05D7\u05D9\u05E0\u05DD" : "\u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD", " \xB7 ").concat(esc(c.group), " \xB7 ").concat(nf(chans.length), " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD").concat(favs.has(c.url) ? " \xB7 <b>\u2605 \u05DE\u05D5\u05E2\u05D3\u05E3</b>" : "").concat(muted ? " \xB7 <b>\u05DE\u05D5\u05E9\u05EA\u05E7</b>" : "");
     $("banner").classList.add("show");
     clearTimeout(bT);
     bT = setTimeout(() => $("banner").classList.remove("show"), ms);
@@ -2476,12 +2527,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     renderCounts2();
     const u = S.get("uinfo", null);
     const exp = u && +u.exp_date ? new Date(u.exp_date * 1e3).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "";
-    $("hFoot").innerHTML = X.demo ? "<span>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF Xtream \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05DB\u05DD</span>" : u ? ["<span>\u05D7\u05E9\u05D1\u05D5\u05DF: <b>".concat(esc(u.username || ((_a = X.cred) == null ? void 0 : _a.u) || ""), "</b></span>"), exp && "<span>\u05D4\u05DE\u05E0\u05D5\u05D9 \u05D1\u05EA\u05D5\u05E7\u05E3 \u05E2\u05D3: <b>".concat(esc(exp), "</b></span>"), u.max_connections && "<span>\u05D7\u05D9\u05D1\u05D5\u05E8\u05D9\u05DD: <b>".concat(esc(u.active_cons || 0), "/").concat(esc(u.max_connections), "</b></span>"), u.status && "<span>\u05E1\u05D8\u05D8\u05D5\u05E1: <b>".concat(esc(u.status === "Active" ? "\u05E4\u05E2\u05D9\u05DC" : u.status), "</b></span>")].filter(Boolean).join("") : "";
+    $("hFoot").innerHTML = !X.cred && !X.demo ? '<span>\u05D0\u05D9\u05DF \u05D7\u05E9\u05D1\u05D5\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \xB7 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD" \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DB\u05E0\u05D9\u05E1 \u05D7\u05E9\u05D1\u05D5\u05DF IPTV</span>' : X.demo ? "<span>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF Xtream \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05DB\u05DD</span>" : u ? ["<span>\u05D7\u05E9\u05D1\u05D5\u05DF: <b>".concat(esc(u.username || ((_a = X.cred) == null ? void 0 : _a.u) || ""), "</b></span>"), exp && "<span>\u05D4\u05DE\u05E0\u05D5\u05D9 \u05D1\u05EA\u05D5\u05E7\u05E3 \u05E2\u05D3: <b>".concat(esc(exp), "</b></span>"), u.max_connections && "<span>\u05D7\u05D9\u05D1\u05D5\u05E8\u05D9\u05DD: <b>".concat(esc(u.active_cons || 0), "/").concat(esc(u.max_connections), "</b></span>"), u.status && "<span>\u05E1\u05D8\u05D8\u05D5\u05E1: <b>".concat(esc(u.status === "Active" ? "\u05E4\u05E2\u05D9\u05DC" : u.status), "</b></span>")].filter(Boolean).join("") : "";
   }, renderCounts2 = function() {
-    $("hcLive").textContent = chans.length ? nf(chans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : "\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD";
+    $("hcFree").textContent = freeChans.length ? nf(freeChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : scanning ? "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD\u2026" : "\u05DC\u05D7\u05E6\u05D5 \u05DC\u05E1\u05E8\u05D9\u05E7\u05D4";
+    $("hcPrem").textContent = baseChans.length ? nf(baseChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : logging ? "\u05DE\u05EA\u05D7\u05D1\u05E8\u2026" : X.cred || X.demo ? "\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05D9\u05DD" : "\u05D4\u05DB\u05E0\u05E1\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF IPTV";
     for (const [t, id] of [["movie", "hcMovie"], ["series", "hcSeries"]]) {
       const C = CAT[t];
-      $(id).textContent = !hasVod() ? "\u05D3\u05D5\u05E8\u05E9 \u05D7\u05E9\u05D1\u05D5\u05DF Xtream" : C && C.all ? nf(C.all.length) : C ? "" : "\u05D8\u05D5\u05E2\u05DF\u2026";
+      $(id).textContent = !hasVod() ? "\u05D3\u05D5\u05E8\u05E9 \u05D7\u05E9\u05D1\u05D5\u05DF" : C && C.all ? nf(C.all.length) : C ? "" : "\u05D8\u05D5\u05E2\u05DF\u2026";
     }
   }, preloadCounts2 = function() {
     if (!hasVod() || preT) return;
@@ -2561,8 +2613,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, more2 = function(V, n) {
     const g = $("vg");
     if (!g || V.shown >= V.list.length) return;
-    const R2 = resume(), from = V.shown, to = Math.min(V.list.length, from + n);
-    g.insertAdjacentHTML("beforeend", V.list.slice(from, to).map((it, k) => poster2(it, "i:" + (from + k), pctOf(it, R2))).join(""));
+    const R = resume(), from = V.shown, to = Math.min(V.list.length, from + n);
+    g.insertAdjacentHTML("beforeend", V.list.slice(from, to).map((it, k) => poster2(it, "i:" + (from + k), pctOf(it, R))).join(""));
     V.shown = to;
   }, rEps2 = function(V) {
     const vb = $("vb"), it = V.item, data = V.data, info = data.info || {}, E = data.episodes || {}, seasons = Object.keys(E).sort((a, b) => a - b);
@@ -2596,11 +2648,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     renderEps2(V);
     focusAfter2(V.fk || "s:" + V.season);
   }, renderEps2 = function(V) {
-    const it = V.item, data = V.data, E = data.episodes || {}, list3 = E[V.season] || [], R2 = resume();
+    const it = V.item, data = V.data, E = data.episodes || {}, list3 = E[V.season] || [], R = resume();
     const si = (data.seasons || []).find((s) => String(s.season_number) === String(V.season)) || {};
     const cover = si.cover_big || si.cover || it.img || "";
     $("vEl").innerHTML = '<div class="shead"><span class="pi" style="--h:'.concat(hue(it.name), '">').concat(cover ? '<img src="'.concat(esc(cover), '" alt="">') : "", "</span><div><h4>").concat(esc(si.name || "\u05E2\u05D5\u05E0\u05D4 " + V.season), "</h4><p>").concat(list3.length, " \u05E4\u05E8\u05E7\u05D9\u05DD").concat(si.air_date ? " \xB7 " + esc(si.air_date) : "", "</p><p>").concat(esc(si.overview || ""), "</p></div></div>") + (list3.length ? list3.map((e, i) => {
-      const r = R2.find((x) => x.k === "ep:" + e.id), pct = r && r.d ? Math.round(r.t / r.d * 100) : 0, inf = e.info || {}, th = inf.movie_image || inf.cover_big || "";
+      const r = R.find((x) => x.k === "ep:" + e.id), pct = r && r.d ? Math.round(r.t / r.d * 100) : 0, inf = e.info || {}, th = inf.movie_image || inf.cover_big || "";
       return '<button class="ep2 f" data-key="e:'.concat(i, '"><span class="th" style="--h:').concat(hue(it.name + i), '">').concat(th ? '<img src="'.concat(esc(th), '" alt="" loading="lazy" decoding="async">') : "").concat(pct ? '<span class="bar"><i style="width:'.concat(pct, '%"></i></span>') : "", "</span><span><b>").concat(esc(e.title && !/^\s*$/.test(e.title) ? e.title : "\u05E4\u05E8\u05E7 " + (e.episode_num || i + 1)), "</b><small>").concat(esc(inf.plot || "\u05D0\u05D9\u05DF \u05EA\u05E7\u05E6\u05D9\u05E8 \u05DC\u05E4\u05E8\u05E7"), '</small></span><span class="dur">').concat(esc(inf.duration || ""), "</span></button>");
     }).join("") : '<p class="empty">\u05D0\u05D9\u05DF \u05E4\u05E8\u05E7\u05D9\u05DD \u05D1\u05E2\u05D5\u05E0\u05D4 \u05D4\u05D6\u05D5.</p>');
     $("vEl").querySelectorAll(".ep2").forEach((b) => b.onclick = () => {
@@ -2641,9 +2693,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }, 4e3);
   }, savePos2 = function() {
     if (!VP || !v.duration || !isFinite(v.duration)) return;
-    let R2 = resume().filter((r) => r.k !== VP.k);
-    if (v.currentTime > 15 && v.currentTime / v.duration < 0.95) R2.unshift({ k: VP.k, t: v.currentTime, d: v.duration, type: VP.type, item: VP.item, season: VP.season, epn: VP.epn, at: Date.now() });
-    S.set("resume", R2.slice(0, 40));
+    let R = resume().filter((r) => r.k !== VP.k);
+    if (v.currentTime > 15 && v.currentTime / v.duration < 0.95) R.unshift({ k: VP.k, t: v.currentTime, d: v.duration, type: VP.type, item: VP.item, season: VP.season, epn: VP.epn, at: Date.now() });
+    S.set("resume", R.slice(0, 40));
   }, exitVod2 = function(done) {
     if (!done) savePos2();
     stopVideo2();
@@ -2672,42 +2724,73 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     openStatus2();
     $("xState").innerHTML = X.demo ? "<b>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \u05E4\u05E2\u05D9\u05DC.</b> \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05D4\u05D0\u05DE\u05D9\u05EA\u05D9." : X.cred ? "\u05DE\u05D7\u05D5\u05D1\u05E8: <b>".concat(esc(X.cred.u), "</b> \xB7 ").concat(esc(X.cred.s)) : "\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05DE\u05D7\u05D5\u05D1\u05E8.";
     $("menu").classList.remove("hide");
-    $("mClose").classList.toggle("hide", !chans.length);
     setTimeout(() => $("fX").querySelector("input").focus(), 50);
   }, closeMenu2 = function() {
     var _a;
-    if (!chans.length) return;
+    afterLogin = null;
     $("menu").classList.add("hide");
     (_a = document.activeElement) == null ? void 0 : _a.blur();
     if (mode === "home") $("home").querySelector(".f").focus();
     if (mode === "vod") focusAfter2();
-  }, setChans2 = function(l, quiet) {
-    baseChans = l;
-    chans = l.concat(openList2(l.reduce((m, c) => Math.max(m, c.n), 0)));
-    cur = -1;
-    prev = -1;
+  }, useSet2 = function(set) {
+    liveSet = set;
+    chans = set === "free" ? freeChans : baseChans;
     buildIdx2();
-    if (!openBooted && S.get("openSel", []).length) {
-      openBooted = true;
-      setTimeout(() => refreshOpen(false), 1200);
+    const i = chans.findIndex((c) => c.url === S.get("last." + set, ""));
+    cur = i < 0 ? 0 : i;
+    prev = -1;
+  }, goLive2 = function(set, fav) {
+    const L = set === "free" ? freeChans : baseChans;
+    if (!L.length) {
+      if (set === "free") {
+        toast2(scanning ? "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD, \u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2\u2026" : "\u05DE\u05D7\u05E4\u05E9 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD\u2026");
+        waitFree = fav ? "fav" : true;
+        if (!scanning) refreshOpen(false);
+      } else if (X.cred && logging) toast2("\u05DE\u05EA\u05D7\u05D1\u05E8 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF, \u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2\u2026");
+      else askAccount2(() => goLive2("premium", fav));
+      return;
     }
-    $("menu").classList.add("hide");
-    const last = S.get("last", "");
-    const i = chans.findIndex((c) => c.url === last);
-    if (!quiet) toast2("\u05E0\u05D8\u05E2\u05E0\u05D5 " + chans.length + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" + (hasVod() ? " \xB7 \u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05E1\u05D3\u05E8\u05D5\u05EA \u05D1-VOD" : ""));
-    if (bootHome) {
-      bootHome = false;
-      cur = i < 0 ? 0 : i;
-      return showHome2();
+    if (liveSet !== set || !chans.length) {
+      stopVideo2();
+      useSet2(set);
     }
-    mode = "live";
-    $("home").classList.add("hide");
-    $("vod").classList.add("hide");
-    tune2(i < 0 ? 0 : i);
-  }, load2 = function(text, src) {
+    showLive2();
+    if (fav) {
+      openGuide2();
+      G.gi = 1;
+      G.ci = 0;
+      markGroups2();
+      renderList2(true);
+    }
+  }, askAccount2 = function(next) {
+    afterLogin = next;
+    openMenu2();
+    msg("\u05DB\u05D3\u05D9 \u05DC\u05E6\u05E4\u05D5\u05EA \u05D1\u05EA\u05D5\u05DB\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \u05D4\u05DB\u05E0\u05D9\u05E1\u05D5 \u05D0\u05EA \u05E4\u05E8\u05D8\u05D9 \u05D7\u05E9\u05D1\u05D5\u05DF \u05D4-IPTV \u05E9\u05DC\u05DB\u05DD (Xtream).");
+  }, setPremium2 = function(l) {
+    baseChans = l;
+    if (liveSet === "premium") {
+      const u = chans[cur] && chans[cur].url;
+      chans = baseChans;
+      buildIdx2();
+      cur = Math.max(0, chans.findIndex((c) => c.url === u));
+    }
+    if (mode === "home") renderCounts2();
+  }, afterOk2 = function(quiet) {
+    if (afterLogin) {
+      const f = afterLogin;
+      afterLogin = null;
+      $("menu").classList.add("hide");
+      return f();
+    }
+    if (!quiet) {
+      $("menu").classList.add("hide");
+      toast2("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D7\u05D5\u05D1\u05E8 \xB7 " + nf(baseChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD");
+      goLive2("premium");
+    }
+  }, load2 = function(text, src, quiet) {
     const l = parse2(text);
     if (!l.length) {
-      msg("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05E9\u05D6\u05D4 \u05E7\u05D5\u05D1\u05E5 M3U.");
+      if (!quiet) msg("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05E9\u05D6\u05D4 \u05E7\u05D5\u05D1\u05E5 M3U.");
       return;
     }
     X.demo = src === "demo";
@@ -2717,39 +2800,38 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       S.set("m3u", text.length < 3e6 ? text : "");
       S.set("src", src || "");
     }
-    setChans2(l);
-  }, openList2 = function(start) {
-    const dead = new Set(S.get("openDead", [])), seen = new Set(baseChans.map((c) => c.url));
-    let n = start;
-    return parse2(openTxt).filter((c) => !dead.has(c.url) && !seen.has(c.url) && seen.add(c.url)).map((c) => __spreadProps(__spreadValues({}, c), { group: "\u05E4\u05EA\u05D5\u05D7 \xB7 " + c.group, n: ++n, open: true }));
+    setPremium2(l);
+    afterOk2(quiet);
+  }, openList2 = function() {
+    const dead = new Set(S.get("openDead", [])), seen = /* @__PURE__ */ new Set();
+    let n = 0;
+    return parse2(openTxt).filter((c) => !dead.has(c.url) && !seen.has(c.url) && seen.add(c.url)).map((c) => __spreadProps(__spreadValues({}, c), { n: ++n, open: true }));
   }, rebuildChans2 = function() {
-    const u = chans[cur] && chans[cur].url, maxN = baseChans.reduce((m, c) => Math.max(m, c.n), 0);
-    chans = baseChans.concat(openList2(maxN));
-    buildIdx2();
-    cur = chans.findIndex((c) => c.url === u);
+    freeChans = openList2();
+    if (liveSet === "free") {
+      const u = chans[cur] && chans[cur].url;
+      chans = freeChans;
+      buildIdx2();
+      cur = Math.max(0, chans.findIndex((c) => c.url === u));
+    }
+    if (mode === "home") renderCounts2();
   }, openStatus2 = function() {
-    const sel = S.get("openSel", []), n = chans.filter((c) => c.open).length, d = S.get("openDead", []).length, at = S.get("openAt", 0);
+    const sel = openSel(), n = freeChans.length, d = S.get("openDead", []).length, at = S.get("openAt", 0);
     $("oState").textContent = !sel.length ? "\u05DC\u05D0 \u05E0\u05D1\u05D7\u05E8\u05D5 \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA." : "".concat(nf(n), " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD").concat(d ? " \xB7 ".concat(nf(d), " \u05E9\u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D4\u05D5\u05E1\u05EA\u05E8\u05D5") : "").concat(at ? " \xB7 \u05E2\u05D5\u05D3\u05DB\u05DF ".concat(new Date(at).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : "").concat(checking ? " \xB7 \u05D1\u05D5\u05D3\u05E7 \u05D0\u05D9\u05DC\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD\u2026" : "");
   }, powerOn2 = function() {
     on = true;
     $("standby").classList.add("hide");
-    tv.classList.remove("boot");
-    void tv.offsetWidth;
-    tv.classList.add("boot");
-    if (chans.length) {
-      mode = "live";
-      tune2(Math.max(cur, 0));
-      return;
+    showHome2();
+    if (X.demo) load2(DEMO, "demo", true);
+    else if (X.cred) xLogin(X.cred, true);
+    else {
+      const saved = S.get("m3u", "");
+      if (saved) load2(saved, S.get("src", ""), true);
     }
-    if (X.demo) return load2(DEMO, "demo");
-    if (X.cred) return xLogin(X.cred, true);
-    const saved = S.get("m3u", "");
-    if (saved) return load2(saved, S.get("src", ""));
-    if (S.get("openSel", []).length) {
+    if (!openBooted) {
       openBooted = true;
-      return refreshOpen(false);
+      refreshOpen(false);
     }
-    openMenu2();
   }, powerOff2 = function() {
     on = false;
     closeGuide2();
@@ -2766,6 +2848,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (k === "OK" || k === "Power") powerOn2();
       return;
     }
+    if (EX()) {
+      if (k === "Back") return closeExit2();
+      if (k === "Left" || k === "Right") {
+        const bs = [...$("exitDlg").querySelectorAll(".exb")];
+        const i = bs.indexOf(document.activeElement);
+        bs[(i + 1) % 2].focus();
+        return;
+      }
+      if (k === "OK") {
+        const a = document.activeElement;
+        if (a && a.dataset.ex) a.click();
+        return;
+      }
+      return;
+    }
     if (k === "Power") return powerOff2();
     if (M()) {
       if (k === "Back") closeMenu2();
@@ -2780,8 +2877,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         else if (!focusables2().includes(a)) spatial2("Down");
         return;
       }
-      if (k === "Back") return mode === "vod" ? back2() : showLive2();
-      if (k === "Menu") return mode === "home" ? showLive2() : showHome2();
+      if (k === "Back") return mode === "vod" ? back2() : askExit2();
+      if (k === "Menu") return mode === "home" ? null : showHome2();
       if (k === "VolUp") return setVol2(0.05);
       if (k === "VolDown") return setVol2(-0.05);
       if (k === "Mute") return setVol2(0);
@@ -2834,8 +2931,22 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         toggleFav2();
         break;
     }
+  }, askExit2 = function() {
+    exPrev = document.activeElement;
+    $("exitDlg").classList.remove("hide");
+    $("exitDlg").querySelector("[data-ex=no]").focus();
+  }, closeExit2 = function() {
+    $("exitDlg").classList.add("hide");
+    if (exPrev && exPrev.focus) exPrev.focus();
+  }, doExit2 = function() {
+    savePos2();
+    if (window.NativeNet && NativeNet.exit) NativeNet.exit();
+    else {
+      closeExit2();
+      toast2("\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4");
+    }
   };
-  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, setChans = setChans2, load = load2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, powerOn = powerOn2, powerOff = powerOff2, key = key2;
+  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
   const $ = (id) => document.getElementById(id);
   const v = $("v"), tv = $("tv"), card = $("card"), noise = $("noise");
   const S = { get(k, d) {
@@ -2965,26 +3076,19 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (!b) return;
     homeFk = b.dataset.key || homeFk;
     const g = b.dataset.go;
-    if (g === "live") showLive2();
-    else if (g === "fav-live") {
-      showLive2();
-      openGuide2();
-      G.gi = 1;
-      G.ci = 0;
-      markGroups2();
-      renderList2(true);
-    } else if (g === "movie" || g === "series") openVod2(g);
-    else if (g === "fav-movie" || g === "fav-series") openVod2(g.slice(4), "_fav");
-    else if (g === "search") openVod2(null, null, { v: "srch", q: "" });
+    if (g === "free" || g === "fav-free") goLive2("free", g === "fav-free");
+    else if (g === "prem" || g === "fav-prem") goLive2("premium", g === "fav-prem");
+    else if (g === "movie" || g === "series" || g === "fav-movie" || g === "fav-series") {
+      const t = g.replace("fav-", ""), cid = g.startsWith("fav-") ? "_fav" : void 0;
+      hasVod() ? openVod2(t, cid) : askAccount2(() => openVod2(t, cid));
+    } else if (g === "search") openVod2(null, null, { v: "srch", q: "" });
     else if (g === "reload") {
       for (const k in CAT) delete CAT[k];
       X.cache = {};
-      toast2("\u05DE\u05E8\u05E2\u05E0\u05DF \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4\u2026");
-      if (X.cred && !X.demo) xLogin(X.cred, true, true);
-      else {
-        renderHome2();
-        preloadCounts2();
-      }
+      toast2("\u05DE\u05E8\u05E2\u05E0\u05DF\u2026");
+      if (X.cred && !X.demo) xLogin(X.cred, true);
+      refreshOpen(false);
+      renderHome2();
     } else openMenu2();
   });
   let stack = [];
@@ -2995,8 +3099,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   const IC = { clock: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>', heart: '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>', all: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', fresh: '<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>', list: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>' };
   const tName = (t) => t === "movie" ? "\u05E1\u05E8\u05D8\u05D9\u05DD" : "\u05E1\u05D3\u05E8\u05D5\u05EA";
   const nf = (n) => Number(n).toLocaleString("he-IL");
-  const pctOf = (it, R2) => {
-    const r = it.t === "movie" ? R2.find((x) => x.k === "movie:" + it.id) : null;
+  const pctOf = (it, R) => {
+    const r = it.t === "movie" ? R.find((x) => x.k === "movie:" + it.id) : null;
     return r && r.d ? Math.round(r.t / r.d * 100) : 0;
   };
   async function catalog(t) {
@@ -3050,9 +3154,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         box.innerHTML = '<p class="load">\u05D4\u05E7\u05DC\u05D9\u05D3\u05D5 \u05DC\u05E4\u05D7\u05D5\u05EA \u05E9\u05EA\u05D9 \u05D0\u05D5\u05EA\u05D9\u05D5\u05EA.</p>';
         return;
       }
-      const live = chans.map((c, i) => [c, i]).filter(([c]) => c.name.toLowerCase().includes(s)).slice(0, 40);
-      let html = live.length ? '<div class="rowt">\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD</div><div class="hrow">'.concat(live.map(([c, i]) => '<button class="chc f" data-key="l:'.concat(i, '">').concat(logo(c), "<b>").concat(esc(c.n + " \xB7 " + c.name), "</b></button>")).join(""), "</div>") : "";
-      box.innerHTML = html + '<p class="load">\u05DE\u05D7\u05E4\u05E9 \u05D1\u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05D1\u05E1\u05D3\u05E8\u05D5\u05EA\u2026</p>';
+      const live = [...freeChans.map((c) => ["free", c]), ...baseChans.map((c) => ["premium", c])].filter(([, c]) => c.name.toLowerCase().includes(s)).slice(0, 40);
+      let html = live.length ? '<div class="rowt">\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD</div><div class="hrow">'.concat(live.map(([set, c], i) => '<button class="chc f" data-key="l:'.concat(i, '">').concat(logo(c), "<b>").concat(esc(c.n + " \xB7 " + c.name), "</b></button>")).join(""), "</div>") : "";
+      V.live = live;
+      box.innerHTML = html + (hasVod() ? '<p class="load">\u05DE\u05D7\u05E4\u05E9 \u05D1\u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05D1\u05E1\u05D3\u05E8\u05D5\u05EA\u2026</p>' : "");
+      if (!hasVod()) return;
       const found = {};
       for (const t of ["movie", "series"]) {
         try {
@@ -3072,9 +3178,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (!b) return;
       const k = b.dataset.key, i = +k.slice(2);
       if (k[0] === "l") {
+        const [set, c] = V.live[i];
         $("vod").classList.add("hide");
+        stopVideo2();
+        useSet2(set);
         mode = "live";
-        tune2(i);
+        tune2(Math.max(0, chans.findIndex((x) => x.url === c.url)));
       } else if (k[0] === "m") go2({ v: "det", item: V.found.movie[i] });
       else if (k[0] === "s") go2({ v: "det", item: V.found.series[i] });
     };
@@ -3162,8 +3271,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       acts = '<button class="btn f" data-key="eps">\u05E2\u05D5\u05E0\u05D5\u05EA \u05D5\u05E4\u05E8\u05E7\u05D9\u05DD</button>' + (last ? '<button class="btn f" data-key="res">\u05D4\u05DE\u05E9\u05DA: \u05E2\u05D5\u05E0\u05D4 '.concat(esc(last.season), " \u05E4\u05E8\u05E7 ").concat(esc(last.epn), "</button>") : "");
     }
     acts += '<button class="btn f'.concat(fav ? " on" : "", '" data-key="fav" aria-label="\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD">').concat(IC.heart, "</button>");
-    const C = CAT[it.t], same = (C && C.by[it.cid] || []).filter((x) => x.id != it.id).slice(0, 24), R2 = resume();
-    vb.innerHTML = '<div class="dw">'.concat(bd ? '<div class="bd"><img src="'.concat(esc(bd), '" alt=""></div>') : "", '<h3 class="dt">').concat(esc(title), '</h3><div class="dg">').concat(esc(genre), '</div>\n  <div class="dbody"><span class="pi" style="--h:').concat(hue(it.name), '"><i class="pn">').concat(esc(it.name), "</i>").concat(img2 ? '<img src="'.concat(esc(img2), '" alt="">') : "", '</span><div>\n  <div class="drate">').concat(rating > 0 ? '<span class="imdb">IMDb</span><span>'.concat(esc(rating.toFixed(1)), "</span>") : "").concat(rating > 0 && date ? '<span class="dot"></span>' : "").concat(date ? "<span>".concat(esc(date), "</span>") : "").concat(info.duration ? '<span class="dot"></span><span>'.concat(esc(info.duration), "</span>") : "", "</div>\n  ").concat(plot ? '<p class="plot">'.concat(esc(plot), "</p>") : "").concat(cast ? '<p class="cast"><b>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD:</b> '.concat(esc(cast), "</p>") : "").concat(info.director ? '<p class="cast"><b>\u05D1\u05DE\u05D0\u05D9:</b> '.concat(esc(info.director), "</p>") : "", '\n  <div class="acts">').concat(acts, "</div></div></div>\n  ").concat(same.length ? '<div class="rowt">\u05DE\u05D0\u05D5\u05EA\u05D4 \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4</div><div class="hrow">'.concat(same.map((x, k) => poster2(x, "s:" + k, pctOf(x, R2))).join(""), "</div>") : "", "</div>");
+    const C = CAT[it.t], same = (C && C.by[it.cid] || []).filter((x) => x.id != it.id).slice(0, 24), R = resume();
+    vb.innerHTML = '<div class="dw">'.concat(bd ? '<div class="bd"><img src="'.concat(esc(bd), '" alt=""></div>') : "", '<h3 class="dt">').concat(esc(title), '</h3><div class="dg">').concat(esc(genre), '</div>\n  <div class="dbody"><span class="pi" style="--h:').concat(hue(it.name), '"><i class="pn">').concat(esc(it.name), "</i>").concat(img2 ? '<img src="'.concat(esc(img2), '" alt="">') : "", '</span><div>\n  <div class="drate">').concat(rating > 0 ? '<span class="imdb">IMDb</span><span>'.concat(esc(rating.toFixed(1)), "</span>") : "").concat(rating > 0 && date ? '<span class="dot"></span>' : "").concat(date ? "<span>".concat(esc(date), "</span>") : "").concat(info.duration ? '<span class="dot"></span><span>'.concat(esc(info.duration), "</span>") : "", "</div>\n  ").concat(plot ? '<p class="plot">'.concat(esc(plot), "</p>") : "").concat(cast ? '<p class="cast"><b>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD:</b> '.concat(esc(cast), "</p>") : "").concat(info.director ? '<p class="cast"><b>\u05D1\u05DE\u05D0\u05D9:</b> '.concat(esc(info.director), "</p>") : "", '\n  <div class="acts">').concat(acts, "</div></div></div>\n  ").concat(same.length ? '<div class="rowt">\u05DE\u05D0\u05D5\u05EA\u05D4 \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4</div><div class="hrow">'.concat(same.map((x, k) => poster2(x, "s:" + k, pctOf(x, R))).join(""), "</div>") : "", "</div>");
     const b = (k) => vb.querySelector('[data-key="'.concat(k, '"]'));
     if (it.t === "movie") {
       const ext = V.info.movie_data && V.info.movie_data.container_extension || it.ext;
@@ -3216,8 +3325,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   });
   v.addEventListener("ended", () => {
     if (mode !== "vodplay") return;
-    let R2 = resume().filter((r) => r.k !== VP.k);
-    S.set("resume", R2);
+    let R = resume().filter((r) => r.k !== VP.k);
+    S.set("resume", R);
     if (VP.next) {
       toast2("\u05D4\u05E4\u05E8\u05E7 \u05D4\u05D1\u05D0 \u05DE\u05EA\u05D7\u05D9\u05DC\u2026");
       const n = VP.next;
@@ -3237,6 +3346,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   });
   const M = () => !$("menu").classList.contains("hide");
   const msg = (m) => $("mMsg").textContent = m;
+  let liveSet = "free", afterLogin = null, logging = false;
   async function fromUrl(u) {
     msg("\u05D8\u05D5\u05E2\u05DF \u05E8\u05E9\u05D9\u05DE\u05D4\u2026");
     try {
@@ -3244,15 +3354,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (!r.ok) throw 0;
       load2(await r.text(), u);
     } catch (e) {
-      msg("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4. \u05D1\u05EA\u05E6\u05D5\u05D2\u05D4 \u05D4\u05DE\u05E7\u05D3\u05D9\u05DE\u05D4 \u05DB\u05D0\u05DF \u05D0\u05E1\u05D5\u05E8 \u05DC\u05E4\u05E0\u05D5\u05EA \u05DC\u05D0\u05EA\u05E8\u05D9\u05DD \u05D7\u05D9\u05E6\u05D5\u05E0\u05D9\u05D9\u05DD, \u05D0\u05D1\u05DC \u05D1\u05D8\u05DC\u05D5\u05D5\u05D9\u05D6\u05D9\u05D4 \u05D6\u05D4 \u05D9\u05E2\u05D1\u05D5\u05D3.");
+      msg("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
     }
   }
-  async function xLogin(cred, quiet, home) {
+  async function xLogin(cred, quiet) {
     X.cred = cred;
     X.demo = false;
     X.cache = {};
     for (const k in CAT) delete CAT[k];
+    logging = true;
     if (!quiet) msg("\u05DE\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA\u2026");
+    if (mode === "home") renderCounts2();
     try {
       const a = await api("");
       if (!a.user_info || a.user_info.auth == 0) throw new Error("auth");
@@ -3263,14 +3375,18 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const cn = {};
       (cats || []).forEach((c) => cn[c.category_id] = c.category_name);
       const l = (streams || []).map((s, i) => ({ name: s.name, logo: s.stream_icon || "", group: cn[s.category_id] || "\u05DB\u05DC\u05DC\u05D9", url: s.direct_source || xUrl("live", s.stream_id, "m3u8"), n: +s.num || i + 1 }));
-      if (!l.length) throw new Error("empty");
-      setChans2(l, quiet);
-      if (home) showHome2();
-    } catch (e) {
-      if (quiet) {
-        openMenu2();
+      logging = false;
+      setPremium2(l);
+      if (mode === "home") {
+        renderHome2();
+        preloadCounts2();
       }
-      msg(e.message === "auth" ? "\u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D0\u05D5 \u05E1\u05D9\u05E1\u05DE\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D9\u05DD." : e.message === "empty" ? "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05DE\u05D7\u05D5\u05D1\u05E8 \u05D0\u05D1\u05DC \u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05D9\u05DD. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05D9\u05DB\u05E0\u05E1 \u05DC-VOD \u05DE\u05DE\u05E1\u05DA \u05D4\u05D1\u05D9\u05EA." : "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA. \u05D1\u05EA\u05E6\u05D5\u05D2\u05D4 \u05D4\u05DE\u05E7\u05D3\u05D9\u05DE\u05D4 \u05DB\u05D0\u05DF \u05D0\u05E1\u05D5\u05E8 \u05DC\u05E4\u05E0\u05D5\u05EA \u05DC\u05E9\u05E8\u05EA\u05D9\u05DD \u05D7\u05D9\u05E6\u05D5\u05E0\u05D9\u05D9\u05DD; \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D1\u05D8\u05DC\u05D5\u05D5\u05D9\u05D6\u05D9\u05D4 \u05D6\u05D4 \u05D9\u05E2\u05D1\u05D5\u05D3. \u05D1\u05D9\u05E0\u05EA\u05D9\u05D9\u05DD \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E0\u05E1\u05D5\u05EA \u05D0\u05EA \u05DE\u05E6\u05D1 \u05D4\u05D4\u05D3\u05D2\u05DE\u05D4.");
+      afterOk2(quiet);
+    } catch (e) {
+      logging = false;
+      if (mode === "home") renderCounts2();
+      if (quiet) return;
+      msg(e.message === "auth" ? "\u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D0\u05D5 \u05E1\u05D9\u05E1\u05DE\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D9\u05DD." : "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05DB\u05EA\u05D5\u05D1\u05EA \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
     }
   }
   $("fUrl").addEventListener("submit", (e) => {
@@ -3291,19 +3407,29 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   $("fDemo").addEventListener("click", () => load2(DEMO, "demo"));
   $("mClose").addEventListener("click", closeMenu2);
   const OPEN = { il: ["\u05D9\u05E9\u05E8\u05D0\u05DC", "countries/il.m3u"], heb: ["\u05E2\u05D1\u05E8\u05D9\u05EA", "languages/heb.m3u"], ara: ["\u05E2\u05E8\u05D1\u05D9\u05EA", "languages/ara.m3u"], news: ["\u05D7\u05D3\u05E9\u05D5\u05EA \u05DE\u05D4\u05E2\u05D5\u05DC\u05DD", "categories/news.m3u"], kids: ["\u05D9\u05DC\u05D3\u05D9\u05DD", "categories/kids.m3u"], music: ["\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4", "categories/music.m3u"], docs: ["\u05EA\u05E2\u05D5\u05D3\u05D4", "categories/documentary.m3u"] };
-  let pendingRebuild = false, baseChans = [], checking = false, openTxt = "", openBooted = false;
+  let pendingRebuild = false, baseChans = [], freeChans = [], checking = false, scanning = false, waitFree = false, openTxt = "", openBooted = false;
+  const DEF_OPEN = ["il", "heb", "ara", "news"];
+  const openSel = () => {
+    let v2 = S.get("openSel", null);
+    if (!Array.isArray(v2)) {
+      v2 = DEF_OPEN;
+      S.set("openSel", v2);
+    }
+    return v2;
+  };
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("timeout")), ms))]);
   async function refreshOpen(manual) {
-    const sel = S.get("openSel", []);
+    const sel = openSel();
     if (!sel.length) {
       openTxt = "";
-      S.set("openDead", []);
       rebuildChans2();
       openStatus2();
       return;
     }
-    if (manual) msg("\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA \u05D4\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D4\u05E4\u05EA\u05D5\u05D7\u05D9\u05DD\u2026");
-    else if (!baseChans.length) toast2("\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD\u2026");
+    if (scanning) return;
+    scanning = true;
+    if (mode === "home") renderCounts2();
+    if (manual) msg("\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA \u05D4\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D4\u05D7\u05D9\u05E0\u05DE\u05D9\u05D9\u05DD\u2026");
     let txt = "";
     for (const k of sel) {
       try {
@@ -3312,20 +3438,25 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       } catch (e) {
       }
     }
+    scanning = false;
     if (!txt) {
       if (manual) msg("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D5\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
+      else if (waitFree) toast2("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
+      waitFree = false;
+      if (mode === "home") renderCounts2();
       return;
     }
     openTxt = txt;
     S.set("openAt", Date.now());
     if (manual) msg("");
-    if (!baseChans.length && !chans.length) {
-      setChans2([], true);
-    } else {
-      rebuildChans2();
-      if (manual) toast2(nf(chans.filter((c) => c.open).length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD \u05E0\u05D5\u05E1\u05E4\u05D5 \u05DC\u05DE\u05D3\u05E8\u05D9\u05DA");
-    }
+    rebuildChans2();
     openStatus2();
+    if (manual) toast2(nf(freeChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD");
+    if (waitFree && mode === "home") {
+      const f = waitFree === "fav";
+      waitFree = false;
+      goLive2("free", f);
+    }
     checkOpen();
   }
   async function checkOpen() {
@@ -3355,12 +3486,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     openStatus2();
   }
   {
-    const sel = new Set(S.get("openSel", []));
+    const sel = new Set(openSel());
     $("oSel").innerHTML = Object.entries(OPEN).map(([k, [n]]) => '<label class="chip"><input type="checkbox" value="'.concat(k, '"').concat(sel.has(k) ? " checked" : "", ">").concat(n, "</label>")).join("");
     $("oSel").addEventListener("change", () => S.set("openSel", [...$("oSel").querySelectorAll("input:checked")].map((x) => x.value)));
     $("oGo").addEventListener("click", () => refreshOpen(true));
   }
-  let bootHome = false;
   $("pwr").addEventListener("click", powerOn2);
   const KM = { ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right", Enter: "OK", PageUp: "ChUp", PageDown: "ChDown", Escape: "Back", Backspace: "Back", GoBack: "Back", BrowserBack: "Back", ContextMenu: "Menu", Home: "Menu", AudioVolumeUp: "VolUp", AudioVolumeDown: "VolDown", AudioVolumeMute: "Mute", ChannelUp: "ChUp", ChannelDown: "ChDown", Power: "Power", MediaPlayPause: "PlayPause", MediaStop: "Stop", MediaFastForward: "FF", MediaRewind: "RW", " ": "PlayPause", "+": "VolUp", "=": "VolUp", "-": "VolDown", g: "Guide", l: "Recall", m: "Menu", h: "Menu", i: "Info", f: "Fav", x: "Mute", p: "Power" };
   const KC = { 229: "Recall", 427: "ChUp", 428: "ChDown", 10009: "Back", 461: "Back", 403: "Fav", 404: "Guide", 405: "Info", 406: "Menu", 457: "Info", 458: "Guide", 415: "PlayPause", 19: "PlayPause", 413: "Stop", 417: "FF", 412: "RW" };
@@ -3404,19 +3534,16 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   tv.addEventListener("click", () => {
     mode === "vodplay" ? osd2() : showBanner2();
   });
-  const R = [["\u23FB", "Power", "p"], ["\u05D4\u05E9\u05EA\u05E7", "Mute"], ["\u05D1\u05D9\u05EA", "Menu"], ..."123456789".split("").map((d) => [d, d]), ["\u05D7\u05D6\u05E8\u05D4", "Back"], ["0", "0"], ["\u05DE\u05D3\u05E8\u05D9\u05DA", "Guide"], ["gap"], ["\u05DE\u05D5\u05E2\u05D3\u05E3", "Fav"], ["\u25B2", "Up"], ["\u05DE\u05D9\u05D3\u05E2", "Info"], ["\u25B6", "Right"], ["OK", "OK", "ok"], ["\u25C0", "Left"], ["", "x"], ["\u25BC", "Down"], ["", "x"], ["gap"], ["\u05D5\u05D5\u05DC\u05D9\u05D5\u05DD +", "VolUp"], ["LC", "Recall"], ["\u05E2\u05E8\u05D5\u05E5 +", "ChUp"], ["\u05D5\u05D5\u05DC\u05D9\u05D5\u05DD \u2212", "VolDown"], ["", "x"], ["\u05E2\u05E8\u05D5\u05E5 \u2212", "ChDown"]];
-  $("remote").innerHTML = R.map(([t, k, c]) => t === "gap" ? '<div class="gap"></div>' : k === "x" ? "<span></span>" : '<button tabindex="-1" data-k="'.concat(k, '" class="').concat(c || "", '" aria-label="').concat(t, '">').concat(t, "</button>")).join("");
-  ["mousedown", "pointerdown"].forEach((ev) => {
-    $("remote").addEventListener(ev, (e) => e.preventDefault());
-    $("rbtn").addEventListener(ev, (e) => e.preventDefault());
+  const EX = () => !$("exitDlg").classList.contains("hide");
+  let exPrev = null;
+  $("exitDlg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ex]");
+    if (!b) return;
+    b.dataset.ex === "yes" ? doExit2() : closeExit2();
   });
-  $("remote").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-k]");
-    if (b) key2(b.dataset.k);
-  });
-  $("rbtn").addEventListener("click", () => {
-    const o = $("remote").classList.toggle("open");
-    $("rbtn").setAttribute("aria-expanded", o);
+  $("banner").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (mode === "live") openGuide2();
   });
   window.addEventListener("pagehide", savePos2);
   {
