@@ -3258,6 +3258,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     markGroups2();
     renderList2(true);
   });
+  $("gList").addEventListener("scroll", () => {
+    if (!G.open) return;
+    const g = $("gList"), L = list2();
+    if (g.scrollTop + g.clientHeight > g.scrollHeight - 400 && W.e < L.length) {
+      const e = Math.min(L.length, W.e + 50);
+      g.insertAdjacentHTML("beforeend", L.slice(W.e, e).map((ix, k) => rowHtml(ix, W.e + k)).join(""));
+      W.e = e;
+    } else if (g.scrollTop < 300 && W.s > 0) {
+      const ns = Math.max(0, W.s - 50), h = g.scrollHeight;
+      g.insertAdjacentHTML("afterbegin", L.slice(ns, W.s).map((ix, k) => rowHtml(ix, ns + k)).join(""));
+      g.scrollTop += g.scrollHeight - h;
+      W.s = ns;
+    }
+  }, { passive: true });
   $("gList").addEventListener("click", (e) => {
     const b = e.target.closest("[data-ix]");
     if (!b) return;
