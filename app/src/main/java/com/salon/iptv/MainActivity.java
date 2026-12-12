@@ -10,6 +10,7 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -149,6 +150,16 @@ public class MainActivity extends Activity {
 
     /** HTTP requests for the Xtream API without browser CORS limits. */
     class NativeNet {
+        @JavascriptInterface
+        public String androidId() {
+            try {
+                String a = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                return a == null ? "" : a;
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public void exit() {
             runOnUiThread(() -> finishAndRemoveTask());

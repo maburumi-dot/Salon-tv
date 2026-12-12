@@ -2118,8 +2118,78 @@ label.chip input {
 </style>
 <div id="standby"><h1>הסלון מוכן</h1><button id="pwr" aria-label="הפעלה"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><p><span class="led"></span>מצב המתנה · לחצו OK או על כפתור ההפעלה</p></div>
 
-<style>#exitDlg {
-  z-index: 70;
+<style>#lock {
+  z-index: 75;
+  background: radial-gradient(at 50% 30%, #15434a, #081417 60%);
+  place-items: center;
+  padding: 16px;
+  display: grid;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.lkbox {
+  text-align: center;
+  justify-items: center;
+  gap: 14px;
+  width:640px;width:min(640px, 100%);
+  display: grid;
+}
+
+.lkbox .brand {
+  font-size:3vw;font-size:max(26px, min(3vw, 40px));
+}
+
+.lkbox h2 {
+  margin: 0;
+  font-size:3.6vw;font-size:max(26px, min(3.6vw, 46px));
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.lkbox p {
+  color: var(--dim);
+  max-width: 52ch;
+  margin: 0;
+  font-size:1.8vw;font-size:max(16px, min(1.8vw, 21px));
+}
+
+.lkid {
+  color: var(--dim);
+  background: rgba(255, 255, 255, .055);
+  border-radius: 18px;
+  padding: 12px 28px;
+}
+
+.lkid b {
+  color: var(--acc);
+  letter-spacing: .08em;
+  font-variant-numeric: tabular-nums;
+  font-size:5vw;font-size:max(36px, min(5vw, 64px));
+  line-height: 1.1;
+  display: block;
+}
+
+.lkc {
+  direction: ltr;
+  font-size:2vw;font-size:max(18px, min(2vw, 26px));
+  font-weight: 700;
+}
+
+.lkc span {
+  display: block;
+}
+
+.lkst {
+  min-height: 1.4em;
+  font-size: 15px !important;
+}
+
+#exitDlg {
+  z-index: 80;
   background: rgba(3, 10, 12, .8);
   place-items: center;
   padding: 16px;
@@ -2171,6 +2241,15 @@ label.chip input {
   transform: scale(1.06);
 }
 </style>
+<div id="lock" class="hide" role="dialog" aria-modal="true" aria-labelledby="lkT"><div class="lkbox">
+<div class="brand">סלון <i>TV</i></div>
+<h2 id="lkT">תקופת הניסיון הסתיימה</h2>
+<p id="lkTxt"></p>
+<div class="lkid">מזהה המכשיר<b id="lkId"></b></div>
+<div class="lkc" id="lkC"></div>
+<div class="exbtns"><button class="exb f a" data-lk="re">בדיקה מחדש</button><button class="exb f" data-lk="exit">יציאה</button></div>
+<p class="lkst" id="lkSt" aria-live="polite"></p>
+</div></div>
 <div id="exitDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="exT"><div class="exbox"><h2 id="exT">לצאת מהאפליקציה?</h2><div class="exbtns"><button class="exb f a" data-ex="yes">יציאה</button><button class="exb f" data-ex="no">ביטול</button></div></div></div>
 
 <script src="hls.min.js"></script>
@@ -2568,7 +2647,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     renderCounts2();
     const u = S.get("uinfo", null);
     const exp = u && +u.exp_date ? new Date(u.exp_date * 1e3).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "";
-    const did = "<span>\u05DE\u05D6\u05D4\u05D4 \u05DE\u05DB\u05E9\u05D9\u05E8: <b>".concat(esc(devId2().id), "</b></span>");
+    const LS = licState2();
+    const did = "<span>\u05DE\u05D6\u05D4\u05D4 \u05DE\u05DB\u05E9\u05D9\u05E8: <b>".concat(esc(devId2().id), "</b></span>") + (LS && !LS.locked && LS.left <= 60 ? "<span>".concat(LS.trial ? "\u05EA\u05E7\u05D5\u05E4\u05EA \u05E0\u05D9\u05E1\u05D9\u05D5\u05DF" : "\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF", ": <b>").concat(LS.left === 1 ? "\u05E0\u05D5\u05EA\u05E8 \u05D9\u05D5\u05DD \u05D0\u05D7\u05D3" : "\u05E0\u05D5\u05EA\u05E8\u05D5 " + LS.left + " \u05D9\u05DE\u05D9\u05DD", "</b></span>") : "");
     $("hFoot").innerHTML = did + (!X.cred && !X.demo ? '<span>\u05D0\u05D9\u05DF \u05D7\u05E9\u05D1\u05D5\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \xB7 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD" \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DB\u05E0\u05D9\u05E1 \u05D7\u05E9\u05D1\u05D5\u05DF IPTV</span>' : X.demo ? "<span>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF Xtream \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05DB\u05DD</span>" : u ? ["<span>\u05D7\u05E9\u05D1\u05D5\u05DF: <b>".concat(esc(u.username || ((_a = X.cred) == null ? void 0 : _a.u) || ""), "</b></span>"), exp && "<span>\u05D4\u05DE\u05E0\u05D5\u05D9 \u05D1\u05EA\u05D5\u05E7\u05E3 \u05E2\u05D3: <b>".concat(esc(exp), "</b></span>"), u.max_connections && "<span>\u05D7\u05D9\u05D1\u05D5\u05E8\u05D9\u05DD: <b>".concat(esc(u.active_cons || 0), "/").concat(esc(u.max_connections), "</b></span>"), u.status && "<span>\u05E1\u05D8\u05D8\u05D5\u05E1: <b>".concat(esc(u.status === "Active" ? "\u05E4\u05E2\u05D9\u05DC" : u.status), "</b></span>")].filter(Boolean).join("") : "");
   }, renderCounts2 = function() {
     $("hcFree").textContent = freeChans.length ? nf(freeChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : scanning ? "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD\u2026" : "\u05DC\u05D7\u05E6\u05D5 \u05DC\u05E1\u05E8\u05D9\u05E7\u05D4";
@@ -2861,18 +2941,62 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, openStatus2 = function() {
     const sel = openSel(), n = freeChans.length, d = S.get("openDead", []).length, at = S.get("openAt", 0);
     $("oState").textContent = !sel.length ? "\u05DC\u05D0 \u05E0\u05D1\u05D7\u05E8\u05D5 \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA." : "".concat(nf(n), " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD").concat(d ? " \xB7 ".concat(nf(d), " \u05E9\u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D4\u05D5\u05E1\u05EA\u05E8\u05D5") : "").concat(at ? " \xB7 \u05E2\u05D5\u05D3\u05DB\u05DF ".concat(new Date(at).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : "").concat(checking ? " \xB7 \u05D1\u05D5\u05D3\u05E7 \u05D0\u05D9\u05DC\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD\u2026" : "");
-  }, devId2 = function() {
-    let d = S.get("dev", null);
+  }, devId2 = function(fresh) {
+    let d = fresh ? null : S.get("dev", null);
     if (!d || !d.id || !d.sec) {
-      const h = () => Math.random().toString(16).slice(2, 10);
-      d = { id: String(1e6 + Math.floor(Math.random() * 9e6)), sec: h() + h() + h() + h() };
+      let a = "";
+      try {
+        a = window.NativeNet && NativeNet.androidId ? String(NativeNet.androidId() || "") : "";
+      } catch (e) {
+      }
+      if (a && !fresh) {
+        d = { id: String(1e6 + fnv("salon-id:" + a) % 9e6), sec: [1, 2, 3, 4].map((i) => fnv("salon-sec" + i + ":" + a).toString(16).padStart(8, "0")).join(""), hw: 1 };
+      } else {
+        const h = () => Math.random().toString(16).slice(2, 10);
+        d = { id: String(1e6 + Math.floor(Math.random() * 9e6)), sec: h() + h() + h() + h() };
+      }
       S.set("dev", d);
     }
     return d;
+  }, applyLic2 = function(j) {
+    if (!j || j.lic_until == null) return;
+    const skew = j.now ? Date.now() - Date.parse(j.now) : 0;
+    S.set("lic", { until: j.lic_until, locked: !!j.locked, active: j.active !== false, trial: !!j.trial, contact: j.contact || {}, skew });
+    j.locked ? showLock2() : hideLock2();
+    if (mode === "home") renderHome2();
+  }, licState2 = function() {
+    const L = S.get("lic", null);
+    if (!L) return null;
+    const now = Date.now() - (L.skew || 0), left = Math.ceil((Date.parse(L.until) - now) / 864e5);
+    return __spreadProps(__spreadValues({}, L), { left, locked: L.locked || left <= 0 || L.active === false });
+  }, showLock2 = function() {
+    const L = licState2() || { contact: {} }, c = L.contact || {};
+    if (!LK()) {
+      stopVideo2();
+      closeGuide2();
+      VP = null;
+      ["menu", "vod", "vosd"].forEach((i) => $(i).classList.add("hide"));
+      $("banner").classList.remove("show");
+    }
+    $("lkT").textContent = L.active === false ? "\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D5\u05E9\u05D1\u05EA" : L.trial ? "\u05EA\u05E7\u05D5\u05E4\u05EA \u05D4\u05E0\u05D9\u05E1\u05D9\u05D5\u05DF \u05D4\u05E1\u05EA\u05D9\u05D9\u05DE\u05D4" : "\u05D4\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF \u05E9\u05DC \u05D4\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05E1\u05EA\u05D9\u05D9\u05DD";
+    $("lkTxt").textContent = c.contact_text || "\u05DB\u05D3\u05D9 \u05DC\u05D4\u05DE\u05E9\u05D9\u05DA \u05DC\u05D4\u05E9\u05EA\u05DE\u05E9 \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05E6\u05E8\u05D5 \u05E7\u05E9\u05E8 \u05E2\u05DD \u05DE\u05D9 \u05E9\u05D4\u05EA\u05E7\u05D9\u05DF \u05DC\u05DB\u05DD \u05D0\u05D5\u05EA\u05D4 \u05D5\u05DE\u05E1\u05E8\u05D5 \u05D0\u05EA \u05DE\u05D6\u05D4\u05D4 \u05D4\u05DE\u05DB\u05E9\u05D9\u05E8.";
+    $("lkId").textContent = devId2().id;
+    $("lkC").innerHTML = [c.whatsapp && "<span>WhatsApp: ".concat(esc(c.whatsapp), "</span>"), c.phone && "<span>\u05D8\u05DC\u05E4\u05D5\u05DF: ".concat(esc(c.phone), "</span>")].filter(Boolean).join("");
+    $("lock").classList.remove("hide");
+    if (!$("lock").contains(document.activeElement)) $("lock").querySelector("[data-lk=re]").focus();
+  }, hideLock2 = function() {
+    if (!LK()) return;
+    $("lock").classList.add("hide");
+    $("lkSt").textContent = "";
+    showHome2();
   }, powerOn2 = function() {
     on = true;
     $("standby").classList.add("hide");
     showHome2();
+    {
+      const L = licState2();
+      if (L && L.locked) showLock2();
+    }
     if (X.demo) load2(DEMO, "demo", true);
     else if (X.cred) xLogin(X.cred, true);
     else {
@@ -2898,6 +3022,22 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, key2 = function(k) {
     if (!on) {
       if (k === "OK" || k === "Power") powerOn2();
+      return;
+    }
+    if (LK() && !EX()) {
+      if (k === "Back") return askExit2();
+      if (k === "Left" || k === "Right") {
+        const bs = [...$("lock").querySelectorAll(".exb")];
+        const i = bs.indexOf(document.activeElement);
+        bs[(i + 1) % 2].focus();
+        return;
+      }
+      if (k === "OK") {
+        const a = document.activeElement;
+        if (a && a.dataset.lk) a.click();
+        else $("lock").querySelector("[data-lk=re]").click();
+        return;
+      }
       return;
     }
     if (EX()) {
@@ -2989,7 +3129,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("exitDlg").querySelector("[data-ex=no]").focus();
   }, closeExit2 = function() {
     $("exitDlg").classList.add("hide");
-    if (exPrev && exPrev.focus) exPrev.focus();
+    if (LK()) $("lock").querySelector("[data-lk=re]").focus();
+    else if (exPrev && exPrev.focus) exPrev.focus();
   }, doExit2 = function() {
     savePos2();
     if (window.NativeNet && NativeNet.exit) NativeNet.exit();
@@ -2998,7 +3139,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       toast2("\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4");
     }
   };
-  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, devId = devId2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
+  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, devId = devId2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
   const $ = (id) => document.getElementById(id);
   const v = $("v"), tv = $("tv"), card = $("card"), noise = $("noise");
   const S = { get(k, d) {
@@ -3543,7 +3684,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("oSel").addEventListener("change", () => S.set("openSel", [...$("oSel").querySelectorAll("input:checked")].map((x) => x.value)));
     $("oGo").addEventListener("click", () => refreshOpen(true));
   }
-  const SB = "https://puqanecvfwixxjafajgg.supabase.co", SBK = "sb_publishable_tD5eNdzT6r17_H_4S4kTag_-kBE4Ay7", APPV = "1.13";
+  const SB = "https://puqanecvfwixxjafajgg.supabase.co", SBK = "sb_publishable_tD5eNdzT6r17_H_4S4kTag_-kBE4Ay7", APPV = "1.14";
+  const fnv = (t) => {
+    let h = 2166136261;
+    for (let i = 0; i < t.length; i++) {
+      h ^= t.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h;
+  };
   const platform = () => /Android TV|AFT|BRAVIA|MiBOX|SHIELD|STB|TV\b/i.test(navigator.userAgent) ? "ANDROID_TV" : /Android/i.test(navigator.userAgent) ? "ANDROID" : "WEB";
   async function hello(tries) {
     const d = devId2();
@@ -3553,11 +3702,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const j = await r.json();
       if (j && j.error === "id_taken") {
         if ((tries || 0) < 3) {
-          S.set("dev", null);
+          devId2(true);
           return hello((tries || 0) + 1);
         }
         return;
       }
+      applyLic2(j);
+      if (j.locked) return;
       if (j && j.server) {
         const c = { s: String(j.server).trim().replace(/\/+$/, ""), u: j.username || "", p: j.password || "" }, o = X.cred;
         S.set("remote", true);
@@ -3587,6 +3738,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   setInterval(() => {
     if (on) hello();
   }, 30 * 60 * 1e3);
+  const LK = () => !$("lock").classList.contains("hide");
+  $("lock").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-lk]");
+    if (!b) return;
+    if (b.dataset.lk === "exit") return askExit2();
+    $("lkSt").textContent = "\u05D1\u05D5\u05D3\u05E7\u2026";
+    await hello();
+    if (LK()) $("lkSt").textContent = "\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D4\u05D5\u05E4\u05E2\u05DC. \u05D0\u05D7\u05E8\u05D9 \u05D4\u05EA\u05E9\u05DC\u05D5\u05DD \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.";
+  });
   $("pwr").addEventListener("click", powerOn2);
   const KM = { ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right", Enter: "OK", PageUp: "ChUp", PageDown: "ChDown", Escape: "Back", Backspace: "Back", GoBack: "Back", BrowserBack: "Back", ContextMenu: "Menu", Home: "Menu", AudioVolumeUp: "VolUp", AudioVolumeDown: "VolDown", AudioVolumeMute: "Mute", ChannelUp: "ChUp", ChannelDown: "ChDown", Power: "Power", MediaPlayPause: "PlayPause", MediaStop: "Stop", MediaFastForward: "FF", MediaRewind: "RW", " ": "PlayPause", "+": "VolUp", "=": "VolUp", "-": "VolDown", g: "Guide", l: "Recall", m: "Menu", h: "Menu", i: "Info", f: "Fav", x: "Mute", p: "Power" };
   const KC = { 229: "Recall", 427: "ChUp", 428: "ChDown", 10009: "Back", 461: "Back", 403: "Fav", 404: "Guide", 405: "Info", 406: "Menu", 457: "Info", 458: "Guide", 415: "PlayPause", 19: "PlayPause", 413: "Stop", 417: "FF", 412: "RW" };

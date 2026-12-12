@@ -51,7 +51,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 #app{max-width:1240px;margin:0 auto;padding:16px clamp(14px,3vw,32px) 60px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .who{color:var(--dim);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .st{background:var(--card);border-radius:16px;padding:14px 16px}
 .st b{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .st span{color:var(--dim);font-size:14px}
@@ -59,12 +59,12 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .bar input{flex:1 1 220px}
 #msg{color:var(--dim);margin:0 0 10px;min-height:1.4em}
-@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main id="app" class="hide">
 <div class="top"><div class="brand">סלון <i>TV</i> <span>לוח בקרה</span></div><div class="who"><span id="me"></span><button class="btn" id="bOut">יציאה</button></div></div>
 <div class="stats" id="stats"></div>
-<div class="bar"><input id="q" type="search" placeholder="חיפוש לפי מזהה, משתמש או הערה"><button class="btn a" id="bAdd">+ הוספת מכשיר</button><button class="btn" id="bRef" aria-label="רענון">רענון</button></div>
+<div class="bar"><input id="q" type="search" placeholder="חיפוש לפי מזהה, משתמש או הערה"><button class="btn a" id="bAdd">+ הוספת מכשיר</button><button class="btn" id="bRef" aria-label="רענון">רענון</button><button class="btn" id="bSet">הגדרות</button></div>
 <p id="msg" aria-live="polite"></p>
 
 <style>
@@ -108,14 +108,25 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 <label>מזהה מכשיר (מופיע במסך הבית של האפליקציה)<input name="device_id" class="ltr" inputmode="numeric" pattern="[0-9]{7}" placeholder="1234567" required></label>
 <label>כתובת שרת Xtream<input name="server" type="url" class="ltr" placeholder="http://server:port"></label>
 <div class="row2"><label>שם משתמש<input name="username" class="ltr" autocomplete="off"></label><label>סיסמה<input name="password" class="ltr" autocomplete="off"></label></div>
-<label>בתוקף עד (ריק = ללא הגבלה)<input name="expires_at" type="date"></label>
+<label>חשבון ה-IPTV בתוקף עד (ריק = ללא הגבלה)<input name="expires_at" type="date"></label>
 <div class="quick" id="quick"><button type="button" data-m="1">חודש</button><button type="button" data-m="3">3 חודשים</button><button type="button" data-m="6">חצי שנה</button><button type="button" data-m="12">שנה</button><button type="button" data-m="0">ללא הגבלה</button></div>
+<label>רישיון אפליקציה עד (ריק = רק תקופת הניסיון)<input name="licensed_until" type="date"></label>
+<div class="quick" id="lquick"><button type="button" data-m="1">חודש</button><button type="button" data-m="3">3 חודשים</button><button type="button" data-m="6">חצי שנה</button><button type="button" data-m="12">שנה</button><button type="button" data-m="999">לכל החיים</button><button type="button" data-m="0">ביטול רישיון</button></div>
 <label>הערה (שם הלקוח, טלפון…)<input name="note"></label>
 <label class="chk"><input type="checkbox" name="active" checked>מכשיר פעיל</label>
 <p id="eErr" aria-live="polite"></p>
 <div class="foot"><button class="btn a">שמירה</button><button class="btn" type="button" id="bCancel">ביטול</button></div>
 </form>
 </div>
+<div class="ov hide" id="sg" role="dialog" aria-modal="true" aria-labelledby="sgT">
+<form class="box" id="fSet">
+<h2 id="sgT">הגדרות</h2>
+<label>ימי ניסיון למכשיר חדש<input name="trial_days" type="number" min="0" max="365" inputmode="numeric"></label>
+<label>טקסט במסך הנעילה<textarea name="contact_text" rows="3"></textarea></label>
+<div class="row2"><label>WhatsApp<input name="whatsapp" class="ltr" inputmode="tel"></label><label>טלפון<input name="phone" class="ltr" inputmode="tel"></label></div>
+<p id="sErr" style="margin:0;color:#ffb3a3;min-height:1.2em" aria-live="polite"></p>
+<div class="foot"><button class="btn a">שמירה</button><button class="btn" type="button" id="sCancel">ביטול</button></div>
+</form></div>
 <div class="ov hide" id="cf" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="box"><h2 id="cfT">למחוק את המכשיר?</h2><p id="cfTxt" style="margin:0;color:var(--dim)"></p><div class="foot"><button class="btn del" id="cfYes">מחיקה</button><button class="btn" id="cfNo">ביטול</button></div></div></div>
 
 <script>
@@ -124,7 +135,7 @@ const SB='https://puqanecvfwixxjafajgg.supabase.co',SBK='sb_publishable_tD5eNdzT
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem('stp.'+k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem('stp.'+k):localStorage.setItem('stp.'+k,JSON.stringify(v))}catch(e){}}};
-let ses=store.get('ses'),devs=[],editing=null;
+let ses=store.get('ses'),devs=[],editing=null,cfg={trial_days:'14'};
 
 async function auth(body,grant){
   const r=await fetch(`${SB}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -164,21 +175,25 @@ function status(d){
   if(d.expires_at&&new Date(d.expires_at)-Date.now()<7*864e5)return['soon','פג בקרוב'];
   return['on','פעיל'];
 }
+function lic(d){const td=+cfg.trial_days||0,t=new Date(d.created_at||Date.now()).getTime()+td*864e5,l=d.licensed_until?new Date(d.licensed_until).getTime():0,until=Math.max(t,l),left=Math.ceil((until-Date.now())/864e5);
+  if(!d.active)return{c:'off',t:'מושבת',k:'lock'};if(left<=0)return{c:'exp',t:'נעול · '+(l>t?'הרישיון הסתיים':'הניסיון הסתיים'),k:'lock'};
+  if(l>t)return{c:'on',t:l>Date.now()+50*365*864e5?'רישיון לכל החיים':'רישיון עד '+fdate(d.licensed_until),k:'paid'};
+  return{c:left<=3?'soon':'off',t:'ניסיון · '+(left===1?'נותר יום':'נותרו '+left+' ימים'),k:'trial'}}
 function host(u){try{return new URL(u).host}catch(e){return u||''}}
 
 async function load(){
   $('msg').textContent='טוען מכשירים…';
-  try{devs=await api('devices?select=device_id,platform,model,app_version,created_at,last_seen,note,server,username,password,expires_at,active&order=last_seen.desc.nullslast');$('msg').textContent='';render()}
+  try{const[d,c]=await Promise.all([api('devices?select=device_id,platform,model,app_version,created_at,last_seen,note,server,username,password,expires_at,active,licensed_until&order=last_seen.desc.nullslast'),api('app_config?select=key,value').catch(()=>[])]);devs=d;(c||[]).forEach(r=>cfg[r.key]=r.value);$('msg').textContent='';render()}
   catch(e){$('msg').textContent='לא הצלחנו לטעון: '+e.message}
 }
 function render(){
   const q=$('q').value.trim().toLowerCase();
   const L=devs.filter(d=>!q||[d.device_id,d.username,d.note,d.server].some(x=>String(x||'').toLowerCase().includes(q)));
   const act=devs.filter(d=>status(d)[0]==='on'||status(d)[0]==='soon').length,on=devs.filter(d=>live(d.last_seen)).length,soon=devs.filter(d=>status(d)[0]==='soon').length;
-  $('stats').innerHTML=[['',devs.length,'מכשירים'],['g',act,'עם חשבון פעיל'],['g',on,'מחוברים בשעה האחרונה'],['w',soon,'פג תוקף ב-7 ימים']].map(([c,n,t])=>`<div class="st ${c}"><b>${n}</b><span>${t}</span></div>`).join('');
+  const L2=devs.map(lic);$('stats').innerHTML=[['',devs.length,'מכשירים'],['g',L2.filter(x=>x.k==='paid').length,'עם רישיון'],['w',L2.filter(x=>x.k==='trial').length,'בתקופת ניסיון'],['',L2.filter(x=>x.k==='lock').length,'נעולים'],['g',on,'מחוברים בשעה האחרונה']].map(([c,n,t])=>`<div class="st ${c}"><b>${n}</b><span>${t}</span></div>`).join('');
   $('list').innerHTML=L.length?L.map(d=>{const[sc,st]=status(d);return `<div class="dv"><div class="did">${esc(d.device_id)}<small>${esc(plat[d.platform]||'')}${model(d.model)?' · '+esc(model(d.model)):''}</small></div>
   <div class="acct">${d.server?`<b class="ltr">${esc(d.username||'')} @ ${esc(host(d.server))}</b>`:'<b>אין חשבון</b>'}<span>${esc(d.note||'')}</span></div>
-  <div class="meta"><span class="chip ${sc}">${st}</span>${d.expires_at?` <span>עד ${esc(fdate(d.expires_at))}</span>`:''}<div><span class="dot${live(d.last_seen)?' live':''}"></span>${esc(ago(d.last_seen))}</div></div>
+  <div class="meta">${(()=>{const x=lic(d);return `<span class="chip ${x.c}">${esc(x.t)}</span> `})()}<span class="chip ${sc}">IPTV: ${st}</span>${d.expires_at?` <span>עד ${esc(fdate(d.expires_at))}</span>`:''}<div><span class="dot${live(d.last_seen)?' live':''}"></span>${esc(ago(d.last_seen))}</div></div>
   <div class="acts"><button class="btn" data-ed="${esc(d.device_id)}">עריכה</button><button class="btn del" data-del="${esc(d.device_id)}">מחיקה</button></div></div>`}).join(''):`<p class="empty">${devs.length?'לא נמצא מכשיר כזה.':'עוד אין מכשירים. מכשיר מופיע כאן אחרי שפותחים בו את האפליקציה, או שמוסיפים אותו לפי המזהה.'}</p>`;
 }
 $('q').addEventListener('input',render);
@@ -189,24 +204,34 @@ function openEd(d){
   editing=d||null;$('edT').textContent=d?'עריכת מכשיר '+d.device_id:'הוספת מכשיר';$('eErr').textContent='';
   f.device_id.value=d?d.device_id:'';f.device_id.readOnly=!!d;
   f.server.value=d&&d.server||'';f.username.value=d&&d.username||'';f.password.value=d&&d.password||'';
-  f.expires_at.value=d&&d.expires_at?d.expires_at.slice(0,10):'';f.note.value=d&&d.note||'';f.active.checked=d?d.active!==false:true;
+  f.expires_at.value=d&&d.expires_at?d.expires_at.slice(0,10):'';f.licensed_until.value=d&&d.licensed_until?d.licensed_until.slice(0,10):'';f.note.value=d&&d.note||'';f.active.checked=d?d.active!==false:true;
   $('ed').classList.remove('hide');(d?f.server:f.device_id).focus();
 }
 $('bAdd').addEventListener('click',()=>openEd(null));
 $('bCancel').addEventListener('click',()=>$('ed').classList.add('hide'));
-$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=+b.dataset.m;if(!m){f.expires_at.value='';return}const d=new Date();d.setMonth(d.getMonth()+m);f.expires_at.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`});
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function quick(box,inp,fromCur){$(box).addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=+b.dataset.m;if(!m){f[inp].value='';return}if(m===999){f[inp].value='2099-12-31';return}
+  let d=new Date();if(fromCur&&f[inp].value&&new Date(f[inp].value)>d)d=new Date(f[inp].value);d.setMonth(d.getMonth()+m);f[inp].value=ymd(d)})}
+quick('quick','expires_at',false);quick('lquick','licensed_until',true);
 f.addEventListener('submit',async e=>{
   e.preventDefault();$('eErr').textContent='שומר…';
   const id=f.device_id.value.trim();
   if(!editing&&devs.some(d=>d.device_id===id)){editing=devs.find(d=>d.device_id===id)}
   const body={device_id:id,server:f.server.value.trim().replace(/\/+$/,'')||null,username:f.username.value.trim()||null,password:f.password.value||null,
-    expires_at:f.expires_at.value?f.expires_at.value+'T23:59:59':null,note:f.note.value.trim()||null,active:f.active.checked};
+    expires_at:f.expires_at.value?f.expires_at.value+'T23:59:59':null,licensed_until:f.licensed_until.value?f.licensed_until.value+'T23:59:59':null,note:f.note.value.trim()||null,active:f.active.checked};
   try{
     await api('devices?on_conflict=device_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});
-    $('ed').classList.add('hide');$('msg').textContent='נשמר. המכשיר יקבל את החשבון בפתיחה הבאה של האפליקציה.';load();
+    $('ed').classList.add('hide');$('msg').textContent='נשמר. השינוי יגיע למכשיר בפתיחה הבאה של האפליקציה, או בלחיצה על "בדיקה מחדש" במסך הנעילה.';load();
   }catch(err){$('eErr').textContent='לא נשמר: '+err.message}
 });
 
+const fs=$('fSet');
+$('bSet').addEventListener('click',()=>{fs.trial_days.value=cfg.trial_days||'14';fs.contact_text.value=cfg.contact_text||'';fs.whatsapp.value=cfg.whatsapp||'';fs.phone.value=cfg.phone||'';$('sErr').textContent='';$('sg').classList.remove('hide');fs.trial_days.focus()});
+$('sCancel').addEventListener('click',()=>$('sg').classList.add('hide'));
+fs.addEventListener('submit',async e=>{e.preventDefault();$('sErr').textContent='שומר…';
+  const rows=['trial_days','contact_text','whatsapp','phone'].map(k=>({key:k,value:fs[k].value.trim()}));
+  try{await api('app_config?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});rows.forEach(r=>cfg[r.key]=r.value);$('sg').classList.add('hide');$('msg').textContent='ההגדרות נשמרו.';render()}
+  catch(err){$('sErr').textContent='לא נשמר: '+err.message}});
 let delId=null;
 $('list').addEventListener('click',e=>{
   const a=e.target.closest('[data-ed]');if(a)return openEd(devs.find(d=>d.device_id===a.dataset.ed));
@@ -218,7 +243,7 @@ $('cfYes').addEventListener('click',async()=>{
   try{await api('devices?device_id=eq.'+encodeURIComponent(delId),{method:'DELETE',headers:{Prefer:'return=minimal'}});$('msg').textContent='המכשיר נמחק.';load()}
   catch(e){$('msg').textContent='לא נמחק: '+e.message}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('ed').classList.add('hide');$('cf').classList.add('hide')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('ed').classList.add('hide');$('cf').classList.add('hide');$('sg').classList.add('hide')}});
 
 if(ses&&ses.rt)showApp();
 }
