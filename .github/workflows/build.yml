@@ -15,15 +15,21 @@ jobs:
         shell: bash
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then echo "::warning::KEYSTORE_B64 secret missing, using debug key"; exit 0; fi
-          CLEAN=$(printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n\t')
+          CLEAN=$(printf '%s' "$KEYSTORE_B64" | tr -d ' \r\t' | tr '\n' ' ' | grep -oE '[A-Za-z0-9+/]{1000,}={0,2}' | head -1)
           echo "secret length after cleanup: ${#CLEAN} (expected 3512)"
           if ! printf '%s' "$CLEAN" | base64 -d > app/release.jks 2>/dev/null; then echo "::error::KEYSTORE_B64 is not valid base64 (length ${#CLEAN}). Paste the whole line again."; exit 1; fi
           echo "keystore bytes: $(wc -c < app/release.jks)"
+          P=$(printf '%s' "$KEYSTORE_PASS" | tr -d ' \r\n\t')
+          echo "::add-mask::$P"
+          if ! keytool -list -keystore app/release.jks -storepass "$P" >/dev/null 2>&1; then echo "::error::keystore does not open with KEYSTORE_PASS (password length ${#P}, expected 24)"; exit 1; fi
+          echo "KEYSTORE_PASS_CLEAN=$P" >> "$GITHUB_ENV"
+          echo "keystore OK"
       - name: Build
         env:
-          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEYSTORE_PASS: ${{ env.KEYSTORE_PASS_CLEAN }}
         shell: bash
         run: |
           set -o pipefail
