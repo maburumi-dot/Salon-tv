@@ -2686,7 +2686,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("hcPrem").textContent = baseChans.length ? nf(baseChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : logging ? "\u05DE\u05EA\u05D7\u05D1\u05E8\u2026" : X.cred || X.demo ? "\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05D9\u05DD" : "\u05D4\u05DB\u05E0\u05E1\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF IPTV";
     for (const [t, id] of [["movie", "hcMovie"], ["series", "hcSeries"]]) {
       const C = CAT[t];
-      $(id).textContent = !hasVod() ? "\u05D3\u05D5\u05E8\u05E9 \u05D7\u05E9\u05D1\u05D5\u05DF" : C && C.all ? nf(C.all.length) : C ? "" : "\u05D8\u05D5\u05E2\u05DF\u2026";
+      $(id).textContent = !hasVod() ? "\u05D3\u05D5\u05E8\u05E9 \u05D7\u05E9\u05D1\u05D5\u05DF" : C && C.all ? nf(C.all.length) : C ? nf(C.cats.length) + " \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA" : "\u05D8\u05D5\u05E2\u05DF\u2026";
     }
   }, preloadCounts2 = function() {
     if (!hasVod() || preT) return;
@@ -3408,13 +3408,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (CAT[t]) return CAT[t];
     const C = { t, cats: [], all: null, by: {} };
     const cats = await api(t === "movie" ? "get_vod_categories" : "get_series_categories", {}, true) || [];
-    try {
-      const raw = await api(t === "movie" ? "get_vod_streams" : "get_series", {}, true);
-      if (Array.isArray(raw) && raw.length) {
-        C.all = raw.map((x) => norm2(t, x));
-        for (const it of C.all) (C.by[it.cid] || (C.by[it.cid] = [])).push(it);
+    if (X.demo) {
+      try {
+        const raw = await api(t === "movie" ? "get_vod_streams" : "get_series", {}, true);
+        if (Array.isArray(raw) && raw.length) {
+          C.all = raw.map((x) => norm2(t, x));
+          for (const it of C.all) (C.by[it.cid] || (C.by[it.cid] = [])).push(it);
+        }
+      } catch (e) {
       }
-    } catch (e) {
     }
     C.cats = cats.map((c) => ({ id: String(c.category_id), name: c.category_name, count: C.all ? (C.by[String(c.category_id)] || []).length : null })).filter((c) => c.count !== 0);
     return CAT[t] = C;
@@ -3424,7 +3426,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (cid === "_fav") return vfav().filter((f) => f.t === C.t);
     if (cid === "_all") return C.all || [];
     if (cid === "_new") return C.all ? [...C.all].sort((a, b) => b.added - a.added).slice(0, 300) : [];
-    if (!C.by[cid]) C.by[cid] = (await api(C.t === "movie" ? "get_vod_streams" : "get_series", { category_id: cid }) || []).map((x) => norm2(C.t, x));
+    if (!C.by[cid]) C.by[cid] = (await api(C.t === "movie" ? "get_vod_streams" : "get_series", { category_id: cid }, true) || []).slice(0, 5e3).map((x) => norm2(C.t, x));
     return C.by[cid];
   }
   async function render() {
@@ -3464,7 +3466,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       for (const t of ["movie", "series"]) {
         try {
           const C = await catalog(t);
-          found[t] = (C.all || []).filter((it) => it.name.toLowerCase().includes(s)).slice(0, 40);
+          found[t] = (C.all || [].concat(...Object.values(C.by))).filter((it) => it.name.toLowerCase().includes(s)).slice(0, 40);
         } catch (e) {
           found[t] = [];
         }

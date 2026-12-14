@@ -34,6 +34,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.RenderProcessGoneDetail;
 
 import org.json.JSONObject;
 
@@ -103,7 +104,14 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // The page ran out of memory: restart the screen instead of closing the app.
+                runOnUiThread(() -> recreate());
+                return true;
+            }
+        });
         web.addJavascriptInterface(new NativeNet(), "NativeNet");
         web.addJavascriptInterface(new NativePlayer(), "NativePlayer");
         web.setFocusable(true);
@@ -299,6 +307,8 @@ public class MainActivity extends Activity {
     }
 
     /** HTTP requests for the Xtream API without browser CORS limits. */
+    private static final long MAX_BYTES = 60L * 1024 * 1024;
+
     class NativeNet {
         @JavascriptInterface
         public String androidId() {
@@ -331,27 +341,47 @@ public class MainActivity extends Activity {
                     ByteArrayOutputStream out = new ByteArrayOutputStream();
                     byte[] buf = new byte[16384];
                     int n;
-                    if (in != null) while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                    body = out.toString("UTF-8");
-                    ok = code < 400;
-                    if (!ok) body = "HTTP " + code;
-                } catch (Exception ex) {
+                    long total = 0;
+                    boolean tooBig = false;
+                    if (in != null) while ((n = in.read(buf)) > 0) {
+                        total += n;
+                        if (total > MAX_BYTES) { tooBig = true; break; }
+                        out.write(buf, 0, n);
+                    }
+                    if (in != null) in.close();
+                    c.disconnect();
+                    if (tooBig) {
+                        ok = false;
+                        body = "too_large";
+                    } else {
+                        body = out.toString("UTF-8");
+                        ok = code < 400;
+                        if (!ok) body = "HTTP " + code;
+                    }
+                    out = null;
+                } catch (Throwable ex) {
                     ok = false;
-                    body = String.valueOf(ex.getMessage());
+                    body = ex instanceof OutOfMemoryError ? "too_large" : String.valueOf(ex.getMessage());
                 }
                 final String qid = JSONObject.quote(id);
                 final int CH = 262144;
                 String last = body;
                 if (ok && body.length() > CH) {
                     int i = 0;
-                    while (i + CH < body.length()) {
-                        int end = i + CH;
-                        if (Character.isHighSurrogate(body.charAt(end - 1))) end--;
-                        final String js = "window.__nc&&__nc(" + qid + "," + JSONObject.quote(body.substring(i, end)) + ")";
-                        runOnUiThread(() -> web.evaluateJavascript(js, null));
-                        i = end;
+                    try {
+                        while (i + CH < body.length()) {
+                            int end = i + CH;
+                            if (Character.isHighSurrogate(body.charAt(end - 1))) end--;
+                            final String js = "window.__nc&&__nc(" + qid + "," + JSONObject.quote(body.substring(i, end)) + ")";
+                            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+                            runOnUiThread(() -> web.evaluateJavascript(js, r -> done.countDown()));
+                            done.await(10, java.util.concurrent.TimeUnit.SECONDS);
+                            i = end;
+                        }
+                    } catch (Throwable t) {
+                        ok = false;
                     }
-                    last = body.substring(i);
+                    last = ok ? body.substring(i) : "too_large";
                 }
                 final String js = "window.__nr&&__nr(" + qid + "," + ok + "," + JSONObject.quote(last) + ")";
                 runOnUiThread(() -> web.evaluateJavascript(js, null));
