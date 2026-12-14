@@ -1671,6 +1671,10 @@ html[lang="en"] .row.on .rt:after {
   position: relative;
 }
 
+.dw > .bd {
+  position: absolute;
+}
+
 .dt {
   margin: 4px 0 2px;
   font-size:4.2vw;font-size:max(30px, min(4.2vw, 56px));
@@ -4546,7 +4550,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       b("fav").classList.toggle("on", i < 0);
       toast2(t(i < 0 ? "\u05E0\u05D5\u05E1\u05E3 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"));
     };
-    vb.querySelectorAll(".hrow .po").forEach((p) => p.onclick = () => go2({ v: "det", item: same[+p.dataset.key.slice(2)] }));
+    vb.querySelectorAll(".hrow .po").forEach((p) => p.onclick = () => {
+      stack[stack.length - 1] = { v: "det", item: same[+p.dataset.key.slice(2)] };
+      render();
+    });
     focusAfter2(V.fk);
   }
   let VP = null, oT, saveT = 0;
