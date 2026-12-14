@@ -16,7 +16,11 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/release.jks; echo "signing with release key"; else echo "::warning::KEYSTORE_B64 secret missing, using debug key"; fi
+          if [ -z "$KEYSTORE_B64" ]; then echo "::warning::KEYSTORE_B64 secret missing, using debug key"; exit 0; fi
+          CLEAN=$(printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n\t')
+          echo "secret length after cleanup: ${#CLEAN} (expected 3512)"
+          if ! printf '%s' "$CLEAN" | base64 -d > app/release.jks 2>/dev/null; then echo "::error::KEYSTORE_B64 is not valid base64 (length ${#CLEAN}). Paste the whole line again."; exit 1; fi
+          echo "keystore bytes: $(wc -c < app/release.jks)"
       - name: Build
         env:
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
