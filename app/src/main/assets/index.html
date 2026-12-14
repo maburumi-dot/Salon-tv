@@ -668,6 +668,36 @@ html[dir="ltr"] [dir="auto"] {
   background: rgba(255, 255, 255, .05);
 }
 
+.gi {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: none;
+  min-height: 40px;
+  padding: 9px 12px;
+  font-size: 15px;
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.gi.sel, .gi.foc {
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+}
+
+@media (max-height: 820px) and (min-aspect-ratio: 4 / 3) {
+  .gi {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  #gGroups, #gList {
+    gap: 3px;
+  }
+}
+
 .gi.foc, .row.foc, .gi.f:focus {
   background: var(--acc);
   color: #fff;
