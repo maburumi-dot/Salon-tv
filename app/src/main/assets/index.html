@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>נגן IPTV</title>
+<title>סלון TV</title>
 <meta name="claude:search" content="נגן IPTV שמרגיש כמו טלוויזיה: מסך כניסה עם כפתור הפעלה, מסך בית, טלוויזיה חיה עם רעש סטטי במעבר ערוצים, באנר ערוץ ומדריך ערוצים, ואזור VOD לסרטים וסדרות עם פוסטרים, עונות, פרקים והמשך צפייה. מתחברים עם חשבון Xtream Codes או רשימת M3U, ושולטים בחיצים, במקלדת או בשלט על המסך. עיצוב כהה בגוון פטרול עם אדום־כתום, בדומה לממשק של ממיר כבלים או אפליקציית סטרימינג.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>:root {
   --lightningcss-light: ;
   --lightningcss-dark: initial;
@@ -35,7 +35,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   background: #000;
   margin: 0;
-  font: 16px / 1.5 Rubik, system-ui, sans-serif;
+  font: 16px / 1.5 Rubik, Cairo, system-ui, sans-serif;
   overflow: hidden;
 }
 
@@ -118,6 +118,22 @@ html.native, html.native body, html.native #tv {
 }
 
 html.native #v {
+  display: none;
+}
+
+html[dir="rtl"] [dir="auto"] {
+  text-align: right;
+}
+
+html[dir="ltr"] [dir="auto"] {
+  text-align: left;
+}
+
+.pt[dir], .chc b[dir] {
+  text-align: center !important;
+}
+
+#vosd.paused .ipause, #vosd:not(.paused) .iplay {
   display: none;
 }
 
@@ -418,7 +434,7 @@ html.native #v {
   border-right: 4px solid var(--acc);
 }
 </style>
-<div id="banner" aria-live="polite"><div class="num" id="bNum">–</div><div class="logo" id="bLogo"></div><div><h1 id="bName">אין ערוץ</h1><div id="bMeta"></div></div><div class="clock"><div id="clk"></div><small>▲▼ ערוצים · OK או חזרה מדריך</small></div></div>
+<div id="banner" aria-live="polite"><div class="num" id="bNum">–</div><div class="logo" id="bLogo"></div><div><h1 id="bName" dir="auto"></h1><div id="bMeta"></div></div><div class="clock"><div id="clk"></div><small data-t="▲▼ ערוצים · OK או חזרה מדריך">▲▼ ערוצים · OK או חזרה מדריך</small></div></div>
 <div id="dig" class="hide"></div>
 <div id="vol" class="hide"></div>
 <div id="toast" class="hide"></div>
@@ -427,8 +443,8 @@ html.native #v {
   z-index: 15;
   left: 0;
   right: 0;
-  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .88));
-  padding:70px  4vw  4vh;padding:70px max(16px, min(4vw, 56px)) max(16px, min(4vh, 40px));
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .9));
+  padding:70px  4vw  3.4vh;padding:70px max(16px, min(4vw, 56px)) max(14px, min(3.4vh, 34px));
   transition: opacity .3s;
   position: fixed;
   bottom: 0;
@@ -440,10 +456,13 @@ html.native #v {
 }
 
 #vT {
-  margin: 0 0 14px;
-  font-size:3vw;font-size:max(20px, min(3vw, 36px));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin: 0 0 12px;
+  font-size:2.6vw;font-size:max(18px, min(2.6vw, 32px));
   font-weight: 700;
   line-height: 1.15;
+  overflow: hidden;
 }
 
 .pb {
@@ -452,13 +471,36 @@ html.native #v {
   background: rgba(255, 255, 255, .19);
   border-radius: 4px;
   height: 8px;
-  overflow: hidden;
+  transition: height .15s;
+  position: relative;
 }
 
 .pb i {
   background: var(--acc);
+  border-radius: 4px;
   width: 0;
   height: 100%;
+  display: block;
+}
+
+.pb b {
+  background: #fff;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 0;
+}
+
+.pb.foc {
+  height: 12px;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .667);
+}
+
+.pb.foc b {
   display: block;
 }
 
@@ -468,47 +510,76 @@ html.native #v {
   direction: ltr;
   justify-content: space-between;
   margin-top: 8px;
+  font-size:1.5vw;font-size:max(14px, min(1.5vw, 18px));
   display: flex;
 }
 
-.vbtns {
-  flex-wrap: wrap;
+.tm .ld {
+  color: var(--acc);
+}
+
+.vctl {
+  direction: ltr;
+  justify-content: center;
   align-items: center;
-  gap: 10px;
-  margin-top: 12px;
+  gap:1.4vw;gap:max(8px, min(1.4vw, 20px));
+  margin-top: 4px;
   display: flex;
 }
 
-.vbtns button {
+.vc {
+  color: #fff;
   background: rgba(255, 255, 255, .11);
   border: 0;
-  border-radius: 14px;
-  min-height: 46px;
-  padding: 8px 18px;
-  font-weight: 700;
+  border-radius: 50%;
+  place-items: center;
+  width:5.4vw;width:max(50px, min(5.4vw, 72px));
+  height:5.4vw;height:max(50px, min(5.4vw, 72px));
+  padding: 0;
+  transition: transform .12s, background .12s;
+  display: grid;
 }
 
-.vbtns small {
+.vc svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 58%;
+  height: 58%;
+}
+
+.vc svg text {
+  fill: currentColor;
+  stroke: none;
+  font: 700 7.5px Rubik, sans-serif;
+}
+
+.vc svg .fl {
+  fill: currentColor;
+  stroke: none;
+}
+
+.vc[data-c="pp"] {
+  background: rgba(255, 255, 255, .165);
+  width:6.6vw;width:max(62px, min(6.6vw, 88px));
+  height:6.6vw;height:max(62px, min(6.6vw, 88px));
+}
+
+.vc.foc {
+  background: var(--acc);
+  transform: scale(1.12);
+}
+
+.vhint {
+  text-align: center;
   color: var(--dim);
-}
-
-.vbtns small:not(:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
-  margin-left: auto;
-}
-
-.vbtns small:not(:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
-  margin-left: auto;
-}
-
-.vbtns small:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
-  margin-right: auto;
-}
-
-.vbtns small:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
-  margin-right: auto;
+  margin-top: 10px;
+  font-size:1.2vw;font-size:max(12px, min(1.2vw, 15px));
 }
 </style>
-<div id="vosd" class="hide"><h2 id="vT"></h2><div class="pb" id="vPb"><i id="vPi"></i></div><div class="tm"><span id="vCur">0:00</span><span id="vDur">0:00</span></div><div class="vbtns"><button data-k="Back">חזרה</button><button data-k="Left">10− שנ׳</button><button data-k="OK" id="vPP">עצירה</button><button data-k="Right">10+ שנ׳</button><small>OK עצירה · ◀ ▶ קפיצה של 10 שניות · חזרה ליציאה</small></div></div>
+<div id="vosd" class="hide"><h2 id="vT" dir="auto"></h2><div class="pb" id="vPb"><i id="vPi"></i><b id="vKn"></b></div><div class="tm"><span id="vCur">0:00</span><span id="vDur"></span></div><div class="vctl" id="vCtl"><button class="vc" data-c="rw30" data-ta="30 שניות אחורה" aria-label="30 שניות אחורה"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3.5v4h4"/><text x="12" y="15" text-anchor="middle">30</text></svg></button><button class="vc" data-c="rw10" data-ta="10 שניות אחורה" aria-label="10 שניות אחורה"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3.5v4h4"/><text x="12" y="15" text-anchor="middle">10</text></svg></button><button class="vc" data-c="pp" data-ta="עצירה / המשך" aria-label="עצירה / המשך"><svg viewBox="0 0 24 24"><g class="ipause"><rect class="fl" x="6" y="5" width="4" height="14" rx="1"/><rect class="fl" x="14" y="5" width="4" height="14" rx="1"/></g><path class="iplay fl" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg></button><button class="vc" data-c="ff10" data-ta="10 שניות קדימה" aria-label="10 שניות קדימה"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5v4h-4"/><text x="12" y="15" text-anchor="middle">10</text></svg></button><button class="vc" data-c="ff30" data-ta="30 שניות קדימה" aria-label="30 שניות קדימה"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5v4h-4"/><text x="12" y="15" text-anchor="middle">30</text></svg></button><button class="vc" data-c="next" data-ta="הפרק הבא" aria-label="הפרק הבא"><svg viewBox="0 0 24 24"><path class="fl" d="M5 5.6v12.8a.8.8 0 0 0 1.2.7l9.4-6.4a.8.8 0 0 0 0-1.4L6.2 4.9A.8.8 0 0 0 5 5.6z"/><rect class="fl" x="17" y="5" width="2.6" height="14" rx="1"/></svg></button></div><div class="vhint" id="vHint"></div></div>
 
 <style>#guide {
   z-index: 20;
@@ -653,6 +724,14 @@ html.native #v {
   color: #ffe6df;
 }
 
+html[lang="ar"] .row.on .rt:after {
+  content: "يُعرض الآن";
+}
+
+html[lang="en"] .row.on .rt:after {
+  content: "On now";
+}
+
 .row.on .rt:after {
   content: "משודר עכשיו";
   background: var(--sup);
@@ -766,7 +845,7 @@ html.native #v {
   font-weight: 500;
 }
 </style>
-<aside id="guide" aria-label="מדריך ערוצים"><div class="ghead"><h2>מדריך ערוצים</h2><span id="gClk"></span></div><div class="gbody"><div id="gGroups"></div><div id="gList"></div></div><div class="gfoot"><span><b>▲▼</b> בחירה</span><span><b>▶</b> קבוצות</span><span><b>OK</b> צפייה</span><span><b>◀ ♡</b> מועדף</span><span><b>חזרה</b> מסך הבית</span></div></aside>
+<aside id="guide" data-ta="מדריך ערוצים" aria-label="מדריך ערוצים"><div class="ghead"><h2 data-t="מדריך ערוצים">מדריך ערוצים</h2><span id="gClk"></span></div><div class="gbody"><div id="gGroups"></div><div id="gList"></div></div><div class="gfoot" id="gFoot"></div></aside>
 
 <style>#home {
   z-index: 22;
@@ -1156,13 +1235,13 @@ html.native #v {
 </style>
 <div id="home" class="hide">
 <div class="htop"><div class="brand">סלון <i>TV</i></div><div class="hclock"><b id="hClk"></b><span id="hDate"></span></div>
-<div class="hbtns"><button class="hb f" data-go="acc" data-key="acc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="hAcc">חשבון</span></button><button class="hb f" data-go="reload" data-key="reload" aria-label="רענון רשימה"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></button><button class="hb f" data-go="search" data-key="search" aria-label="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="hb f" data-go="set" data-key="set" aria-label="הגדרות"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/></svg></button></div></div>
-<div class="hrec"><h3><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>נצפו לאחרונה<small id="hRecT"></small></h3><div id="hRec"></div></div>
+<div class="hbtns"><button class="hb f" data-go="acc" data-key="acc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="hAcc">חשבון</span></button><button class="hb f" data-go="reload" data-key="reload" data-ta="רענון" aria-label="רענון"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></button><button class="hb f" data-go="search" data-key="search" data-ta="חיפוש" aria-label="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="hb f" data-go="set" data-key="set" data-ta="הגדרות" aria-label="הגדרות"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/></svg></button></div></div>
+<div class="hrec"><h3><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span data-t="נצפו לאחרונה">נצפו לאחרונה</span><small id="hRecT"></small></h3><div id="hRec"></div></div>
 <div class="hbar">
-<div class="hs"><button class="ht f" data-go="free" data-key="free"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/></svg><span><b>ערוצים חינם</b><span id="hcFree"></span></span></button><button class="hh2 f" data-go="fav-free" data-key="fav-free" aria-label="ערוצים חינם מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
-<div class="hs"><button class="ht f" data-go="prem" data-key="prem"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg><span><b>ערוצים פרימיום</b><span id="hcPrem"></span></span></button><button class="hh2 f" data-go="fav-prem" data-key="fav-prem" aria-label="ערוצי פרימיום מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
-<div class="hs"><button class="ht f" data-go="movie" data-key="movie"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M3 10h18M7.5 5l2 5M13 5l2 5M18 5l2 5"/></svg><span><b>סרטים</b><span id="hcMovie"></span></span></button><button class="hh2 f" data-go="fav-movie" data-key="fav-movie" aria-label="סרטים מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
-<div class="hs"><button class="ht f" data-go="series" data-key="series"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 6v12M20 6v12M7 7.5h10M7 16.5h10"/></svg><span><b>סדרות</b><span id="hcSeries"></span></span></button><button class="hh2 f" data-go="fav-series" data-key="fav-series" aria-label="סדרות מועדפות"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
+<div class="hs"><button class="ht f" data-go="free" data-key="free"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/></svg><span><b data-t="ערוצים חינם">ערוצים חינם</b><span id="hcFree"></span></span></button><button class="hh2 f" data-go="fav-free" data-key="fav-free" data-ta="ערוצים חינם מועדפים" aria-label="ערוצים חינם מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
+<div class="hs"><button class="ht f" data-go="prem" data-key="prem"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg><span><b data-t="ערוצים פרימיום">ערוצים פרימיום</b><span id="hcPrem"></span></span></button><button class="hh2 f" data-go="fav-prem" data-key="fav-prem" data-ta="ערוצי פרימיום מועדפים" aria-label="ערוצי פרימיום מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
+<div class="hs"><button class="ht f" data-go="movie" data-key="movie"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M3 10h18M7.5 5l2 5M13 5l2 5M18 5l2 5"/></svg><span><b data-t="סרטים">סרטים</b><span id="hcMovie"></span></span></button><button class="hh2 f" data-go="fav-movie" data-key="fav-movie" data-ta="סרטים מועדפים" aria-label="סרטים מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
+<div class="hs"><button class="ht f" data-go="series" data-key="series"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 6v12M20 6v12M7 7.5h10M7 16.5h10"/></svg><span><b data-t="סדרות">סדרות</b><span id="hcSeries"></span></span></button><button class="hh2 f" data-go="fav-series" data-key="fav-series" data-ta="סדרות מועדפות" aria-label="סדרות מועדפות"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
 </div>
 <div class="hfoot" id="hFoot"></div>
 </div>
@@ -1922,6 +2001,262 @@ html.native #v {
     display: none;
   }
 }
+
+.plot.cl {
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  overflow: hidden;
+}
+
+.more {
+  color: var(--acc);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  min-height: 0;
+  padding: 4px 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.more:focus {
+  background: var(--acc);
+  color: #fff;
+}
+
+.cast {
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  overflow: hidden;
+}
+
+@media (min-aspect-ratio: 4 / 3) and (max-height: 820px) and (min-width: 701px) {
+  .vh {
+    padding:10px  3vw 8px;padding:10px max(16px, min(3vw, 40px)) 8px;
+  }
+
+  .vh h2 {
+    font-size:4.4vh;font-size:max(20px, min(4.4vh, 30px));
+  }
+
+  .vh > span {
+    font-size: 15px;
+  }
+
+  .vs {
+    width:300px;width:min(300px, 32vw);
+    min-height: 40px;
+    padding: 6px 14px;
+    font-size: 15px;
+  }
+
+  .vcat {
+    grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .ci {
+    gap: 10px;
+    min-height: 42px;
+    margin-bottom: 4px;
+    padding: 7px 12px;
+    font-size: 15px;
+  }
+
+  .ci svg {
+    width: 18px;
+  }
+
+  .ci small {
+    font-size: 13px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(19vh, 1fr));
+    gap: 20px 14px;
+  }
+
+  .pt {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .pi {
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .pi em {
+    font-size: 11px;
+    top: 6px;
+  }
+
+  .po:focus {
+    transform: scale(1.06);
+  }
+
+  .dt {
+    margin: 0 0 2px;
+    font-size:5vh;font-size:max(20px, min(5vh, 34px));
+  }
+
+  .dg {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+
+  .dbody {
+    grid-template-columns: 26vh minmax(0, 1fr);
+    gap:2.4vw;gap:max(14px, min(2.4vw, 30px));
+  }
+
+  .dbody > .pi {
+    font-size: 14px;
+  }
+
+  .drate {
+    gap: 6px 12px;
+    font-size:3.3vh;font-size:max(15px, min(3.3vh, 22px));
+  }
+
+  .imdb {
+    border-radius: 5px;
+    padding: 0 7px;
+  }
+
+  .plot {
+    margin: 8px 0 4px;
+    font-size:2.8vh;font-size:max(13px, min(2.8vh, 16px));
+    line-height: 1.5;
+  }
+
+  .cast {
+    margin: 3px 0;
+    font-size: 13px;
+  }
+
+  .acts {
+    gap: 10px;
+    margin: 12px 0 4px;
+  }
+
+  .btn {
+    border-radius: 12px;
+    min-height: 42px;
+    padding: 7px 18px;
+    font-size: 15px;
+  }
+
+  .btn svg {
+    width: 20px;
+  }
+
+  .rowt {
+    margin: 14px 0 2px;
+    font-size: 16px;
+  }
+
+  .hrow {
+    gap: 12px;
+    padding: 8px 6px 14px;
+  }
+
+  .hrow .po {
+    width: 16vh;
+  }
+
+  .bd {
+    height: 60vh;
+  }
+
+  .eview {
+    grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .scol h3 {
+    font-size:4.4vh;font-size:max(18px, min(4.4vh, 28px));
+  }
+
+  .scol .drate {
+    margin-bottom: 12px;
+    font-size: 16px;
+  }
+
+  .sb {
+    min-height: 44px;
+    margin-bottom: 4px;
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+
+  .sb small {
+    font-size: 13px;
+  }
+
+  .shead {
+    gap: 14px;
+    padding: 2px 2px 10px;
+  }
+
+  .shead .pi {
+    width: 11vh;
+    font-size: 11px;
+  }
+
+  .shead h4 {
+    margin: 0 0 2px;
+    font-size:3.6vh;font-size:max(16px, min(3.6vh, 22px));
+  }
+
+  .shead p {
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    margin: 2px 0 0;
+    font-size: 13px;
+    display: -webkit-box;
+    overflow: hidden;
+  }
+
+  .ep2 {
+    grid-template-columns: 24vh minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 9px 10px;
+  }
+
+  .ep2 b {
+    margin-bottom: 2px;
+    font-size: 15px;
+  }
+
+  .ep2 small, .dur {
+    font-size: 13px;
+  }
+
+  .load, .empty {
+    font-size: 15px;
+  }
+
+  .pick {
+    gap: 24px;
+  }
+
+  .big {
+    border-radius: 24px;
+    min-height: 44vh;
+    padding: 24px;
+  }
+
+  .big b {
+    font-size:8vh;font-size:max(28px, min(8vh, 52px));
+  }
+
+  .big span {
+    font-size: 15px;
+  }
+}
 </style>
 <section id="vod" class="hide" aria-label="VOD"><div class="vh"><h2 id="vH">VOD</h2><div id="vTools"></div><span id="vClk"></span></div><div id="vb"></div></section>
 
@@ -2101,17 +2436,53 @@ label.chip input {
   margin: 8px 0 0;
   font-size: 13px;
 }
+
+#mLang .b.on {
+  background: var(--acc);
+  color: #fff;
+}
+
+#langDlg {
+  z-index: 95;
+  background: radial-gradient(at 50% 30%, #15434a, #081417 60%);
+  place-items: center;
+  padding: 16px;
+  display: grid;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+#langDlg .exbox {
+  width:680px;width:min(680px, 100%);
+}
+
+#langDlg .exb {
+  min-width: 150px;
+}
+
+#langDlg h2 {
+  margin: 0 0 6px;
+  font-size:2.6vw;font-size:max(20px, min(2.6vw, 30px));
+}
+
+#langDlg p {
+  color: var(--dim);
+  margin: 0 0 22px;
+}
 </style>
 <div id="menu" class="hide" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="mbox">
-<div class="mtop"><h2 id="mT">הגדרות וחשבון</h2><button class="b" id="mClose">סגירה</button></div>
-<div class="devid">מזהה המכשיר: <b id="mDev"></b><small>אפשר להפעיל את המכשיר מרחוק דרך לוח הבקרה לפי המספר הזה.</small></div>
-<p>מתחברים עם חשבון Xtream Codes, והנגן טוען משם את הערוצים, הסרטים והסדרות.</p>
-<div class="sec"><h3>חשבון Xtream Codes</h3><p id="xState"></p><form class="fr" id="fX"><input name="s" type="url" placeholder="http://server:port" required><input name="u" placeholder="שם משתמש" required autocomplete="username"><input name="p" type="password" placeholder="סיסמה" required autocomplete="current-password"><button class="b a">התחברות</button></form></div>
-<div class="sec"><h3>ערוצים פתוחים (iptv-org)</h3><p class="note" style="margin:0 0 10px">ערוצים שבעלי הזכויות פתחו לציבור. הרשימה מתעדכנת לבד פעם ביום, וערוצים שלא עובדים מוסתרים. הם מופיעים במדריך בקבוצות שמתחילות ב"פתוח".</p><div class="fr" id="oSel"></div><div class="fr" style="margin-top:10px"><button class="b a" id="oGo" type="button">עדכון עכשיו</button></div><p class="note" id="oState"></p></div>
-<div class="sec"><h3>או: קישור לרשימת M3U (ערוצים בלבד)</h3><form class="fr" id="fUrl"><input type="url" name="url" placeholder="https://.../playlist.m3u" required><button class="b a">טעינה</button></form></div>
-<div class="sec"><h3>קובץ מהמכשיר או הדבקה</h3><div class="fr"><input type="file" id="fFile" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,text/plain"></div><textarea id="fTxt" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;חדשות&quot;,ערוץ&#10;https://..."></textarea><div class="fr" style="margin-top:10px"><button class="b" id="fPaste">טעינת הטקסט</button><button class="b" id="fDemo">מצב הדגמה (ערוצים, סרטים וסדרות)</button></div></div>
+<div class="mtop"><h2 id="mT" data-t="הגדרות וחשבון">הגדרות וחשבון</h2><button class="b" id="mClose" data-t="סגירה">סגירה</button></div>
+<div class="devid"><span data-t="מזהה המכשיר:">מזהה המכשיר:</span> <b id="mDev"></b><small data-t="אפשר להפעיל את המכשיר מרחוק דרך לוח הבקרה לפי המספר הזה.">אפשר להפעיל את המכשיר מרחוק דרך לוח הבקרה לפי המספר הזה.</small></div>
+<div class="sec" style="border-top:0;padding-top:0"><h3 data-t="שפה">שפה</h3><div class="fr" id="mLang"><button class="b" type="button" data-lang="he">עברית</button><button class="b" type="button" data-lang="ar">العربية</button><button class="b" type="button" data-lang="en">English</button></div></div>
+<p data-t="מתחברים עם חשבון Xtream Codes, והנגן טוען משם את הערוצים, הסרטים והסדרות.">מתחברים עם חשבון Xtream Codes, והנגן טוען משם את הערוצים, הסרטים והסדרות.</p>
+<div class="sec"><h3 data-t="חשבון Xtream Codes">חשבון Xtream Codes</h3><p id="xState"></p><form class="fr" id="fX"><input name="s" type="url" placeholder="http://server:port" required><input name="u" data-tp="שם משתמש" placeholder="שם משתמש" required autocomplete="username"><input name="p" type="password" data-tp="סיסמה" placeholder="סיסמה" required autocomplete="current-password"><button class="b a" data-t="התחברות">התחברות</button></form></div>
+<div class="sec"><h3 data-t="ערוצים פתוחים (iptv-org)">ערוצים פתוחים (iptv-org)</h3><p class="note" style="margin:0 0 10px" data-t="ערוצים שבעלי הזכויות פתחו לציבור. הרשימה מתעדכנת בכל הפעלה, וערוצים שלא עובדים מוסתרים.">ערוצים שבעלי הזכויות פתחו לציבור. הרשימה מתעדכנת בכל הפעלה, וערוצים שלא עובדים מוסתרים.</p><div class="fr" id="oSel"></div><div class="fr" style="margin-top:10px"><button class="b a" id="oGo" type="button" data-t="עדכון עכשיו">עדכון עכשיו</button></div><p class="note" id="oState"></p></div>
+<div class="sec"><h3 data-t="או: קישור לרשימת M3U (ערוצים בלבד)">או: קישור לרשימת M3U (ערוצים בלבד)</h3><form class="fr" id="fUrl"><input type="url" name="url" placeholder="https://.../playlist.m3u" required><button class="b a" data-t="טעינה">טעינה</button></form></div>
+<div class="sec"><h3 data-t="קובץ מהמכשיר או הדבקה">קובץ מהמכשיר או הדבקה</h3><div class="fr"><input type="file" id="fFile" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,text/plain"></div><textarea id="fTxt" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;News&quot;,Channel&#10;https://..."></textarea><div class="fr" style="margin-top:10px"><button class="b" id="fPaste" data-t="טעינת הטקסט">טעינת הטקסט</button><button class="b" id="fDemo" data-t="מצב הדגמה (ערוצים, סרטים וסדרות)">מצב הדגמה (ערוצים, סרטים וסדרות)</button></div></div>
 <p id="mMsg" aria-live="polite"></p>
-<p class="note">מקשים: ▲▼ או PageUp/Down ערוצים · ◀ ▶ עוצמה · ספרות מספר ערוץ · Enter מדריך · M או תפריט מסך הבית · Backspace חזרה למסך הבית · L ערוץ קודם · F מועדף · I מידע · P כיבוי</p>
 </div></div>
 
 <style>#standby {
@@ -2193,7 +2564,7 @@ label.chip input {
   }
 }
 </style>
-<div id="standby"><h1>הסלון מוכן</h1><button id="pwr" aria-label="הפעלה"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><p><span class="led"></span>מצב המתנה · לחצו OK או על כפתור ההפעלה</p></div>
+<div id="standby"><h1 data-t="הסלון מוכן">הסלון מוכן</h1><button id="pwr" data-ta="הפעלה" aria-label="הפעלה"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><p><span class="led"></span><span data-t="מצב המתנה · לחצו OK או על כפתור ההפעלה">מצב המתנה · לחצו OK או על כפתור ההפעלה</span></p></div>
 
 <style>#lock {
   z-index: 75;
@@ -2335,15 +2706,216 @@ label.chip input {
 <div class="brand">סלון <i>TV</i></div>
 <h2 id="lkT">תקופת הניסיון הסתיימה</h2>
 <p id="lkTxt"></p>
-<div class="lkid">מזהה המכשיר<b id="lkId"></b></div>
+<div class="lkid"><span data-t="מזהה המכשיר">מזהה המכשיר</span><b id="lkId"></b></div>
 <div class="lkc" id="lkC"></div>
-<div class="exbtns"><button class="exb f a" data-lk="re">בדיקה מחדש</button><button class="exb f" data-lk="exit">יציאה</button></div>
+<div class="exbtns"><button class="exb f a" data-lk="re" data-t="בדיקה מחדש">בדיקה מחדש</button><button class="exb f" data-lk="exit" data-t="יציאה">יציאה</button></div>
 <p class="lkst" id="lkSt" aria-live="polite"></p>
 </div></div>
-<div id="updDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="upT"><div class="exbox"><h2 id="upT">עדכון זמין</h2><p id="upTxt" style="margin:-8px 0 20px;color:var(--dim)"></p><div class="exbtns"><button class="exb f a" data-up="go">עדכון עכשיו</button><button class="exb f" data-up="later">אחר כך</button></div></div></div>
-<div id="exitDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="exT"><div class="exbox"><h2 id="exT">לצאת מהאפליקציה?</h2><div class="exbtns"><button class="exb f a" data-ex="yes">יציאה</button><button class="exb f" data-ex="no">ביטול</button></div></div></div>
+<div id="updDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="upT"><div class="exbox"><h2 id="upT" data-t="עדכון זמין">עדכון זמין</h2><p id="upTxt" style="margin:-8px 0 20px;color:var(--dim)"></p><div class="exbtns"><button class="exb f a" data-up="go" data-t="עדכון עכשיו">עדכון עכשיו</button><button class="exb f" data-up="later" data-t="אחר כך">אחר כך</button></div></div></div>
+<div id="exitDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="exT"><div class="exbox"><h2 id="exT" data-t="לצאת מהאפליקציה?">לצאת מהאפליקציה?</h2><div class="exbtns"><button class="exb f a" data-ex="yes" data-t="יציאה">יציאה</button><button class="exb f" data-ex="no" data-t="ביטול">ביטול</button></div></div></div>
+
+<div id="langDlg" class="hide" role="dialog" aria-modal="true"><div class="exbox"><div class="brand" style="justify-content:center;margin-bottom:14px">סלון <i>TV</i></div><h2>בחירת שפה · اختيار اللغة · Language</h2><p dir="auto">אפשר לשנות בהגדרות · يمكن التغيير في الإعدادات · Change it later in Settings</p><div class="exbtns"><button class="exb f" data-lang="he">עברית</button><button class="exb f" data-lang="ar">العربية</button><button class="exb f" data-lang="en">English</button></div></div></div>
 
 <script src="hls.min.js"></script>
+<script>window.TR = {
+  "10 \u05E9\u05E0\u05D9\u05D5\u05EA \u05D0\u05D7\u05D5\u05E8\u05D4": ["\u0631\u062C\u0648\u0639 10 \u062B\u0648\u0627\u0646\u064D", "Back 10 seconds"],
+  "10 \u05E9\u05E0\u05D9\u05D5\u05EA \u05E7\u05D3\u05D9\u05DE\u05D4": ["\u062A\u0642\u062F\u064A\u0645 10 \u062B\u0648\u0627\u0646\u064D", "Forward 10 seconds"],
+  "30 \u05E9\u05E0\u05D9\u05D5\u05EA \u05D0\u05D7\u05D5\u05E8\u05D4": ["\u0631\u062C\u0648\u0639 30 \u062B\u0627\u0646\u064A\u0629", "Back 30 seconds"],
+  "30 \u05E9\u05E0\u05D9\u05D5\u05EA \u05E7\u05D3\u05D9\u05DE\u05D4": ["\u062A\u0642\u062F\u064A\u0645 30 \u062B\u0627\u0646\u064A\u0629", "Forward 30 seconds"],
+  "{n} \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD": ["{n} \u0642\u0646\u0627\u0629", "{n} channels"],
+  "{n} \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD": ["{n} \u0642\u0646\u0627\u0629 \u0645\u062C\u0627\u0646\u064A\u0629", "{n} free channels"],
+  "{n} \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD": ["{n} \u0642\u0646\u0627\u0629 \u0645\u0641\u062A\u0648\u062D\u0629", "{n} open channels"],
+  "{n} \u05E4\u05E8\u05E7\u05D9\u05DD": ["{n} \u062D\u0644\u0642\u0627\u062A", "{n} episodes"],
+  "{n} \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA": ["{n} \u0641\u0626\u0627\u062A", "{n} categories"],
+  "{n} \u05E9\u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D4\u05D5\u05E1\u05EA\u05E8\u05D5": ["\u062A\u0645 \u0625\u062E\u0641\u0627\u0621 {n} \u0644\u0627 \u062A\u0639\u0645\u0644", "{n} not working, hidden"],
+  "\u05D0\u05D5: \u05E7\u05D9\u05E9\u05D5\u05E8 \u05DC\u05E8\u05E9\u05D9\u05DE\u05EA M3U (\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D1\u05DC\u05D1\u05D3)": ["\u0623\u0648: \u0631\u0627\u0628\u0637 \u0642\u0627\u0626\u0645\u0629 M3U (\u0642\u0646\u0648\u0627\u062A \u0641\u0642\u0637)", "Or: M3U playlist link (channels only)"],
+  "\u05D0\u05D7\u05E8 \u05DB\u05DA": ["\u0644\u0627\u062D\u0642\u064B\u0627", "Later"],
+  "\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA": ["\u0644\u0627 \u062A\u0648\u062C\u062F \u0625\u0634\u0627\u0631\u0629", "No signal"],
+  "\u05D0\u05D9\u05DF \u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.": ["\u0644\u0627 \u064A\u0648\u062C\u062F \u0627\u062A\u0635\u0627\u0644 \u0628\u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062D\u0643\u0645. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.", "Can't reach the control panel. Check the internet."],
+  '\u05D0\u05D9\u05DF \u05D7\u05E9\u05D1\u05D5\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \xB7 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD" \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DB\u05E0\u05D9\u05E1 \u05D7\u05E9\u05D1\u05D5\u05DF IPTV': ['\u0644\u0627 \u064A\u0648\u062C\u062F \u062D\u0633\u0627\u0628 \u0628\u0631\u064A\u0645\u064A\u0648\u0645 \xB7 \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 "\u0642\u0646\u0648\u0627\u062A \u0628\u0631\u064A\u0645\u064A\u0648\u0645" \u0644\u0625\u062F\u062E\u0627\u0644 \u062D\u0633\u0627\u0628 IPTV', 'No premium account \xB7 press "Premium channels" to add an IPTV account'],
+  "\u05D0\u05D9\u05DF \u05DB\u05D0\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD.": ["\u0644\u0627 \u062A\u0648\u062C\u062F \u0642\u0646\u0648\u0627\u062A \u0647\u0646\u0627.", "No channels here."],
+  "\u05D0\u05D9\u05DF \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF. \u05D1\u05E2\u05DE\u05D5\u05D3 \u05E9\u05DC \u05E1\u05E8\u05D8 \u05D0\u05D5 \u05E1\u05D3\u05E8\u05D4 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05DC\u05D1.": ["\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0641\u0636\u0644\u0629 \u0628\u0639\u062F. \u0641\u064A \u0635\u0641\u062D\u0629 \u0627\u0644\u0641\u064A\u0644\u0645 \u0623\u0648 \u0627\u0644\u0645\u0633\u0644\u0633\u0644 \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0642\u0644\u0628.", "No favorites yet. On a movie or series page, press the heart."],
+  "\u05D0\u05D9\u05DF \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF. \u05E1\u05DE\u05E0\u05D5 \u05E2\u05E8\u05D5\u05E5, \u05DC\u05D7\u05E6\u05D5 {a} \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D2\u05D9\u05E2 \u05DC\u05DC\u05D1 \u05D5\u05D0\u05D6 OK.": ["\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0641\u0636\u0644\u0629 \u0628\u0639\u062F. \u0627\u062E\u062A\u0631 \u0642\u0646\u0627\u0629\u060C \u0627\u0636\u063A\u0637 {a} \u0644\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u0642\u0644\u0628 \u062B\u0645 OK.", "No favorites yet. Pick a channel, press {a} to reach the heart, then OK."],
+  "\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E5": ["\u0644\u0627 \u062A\u0648\u062C\u062F \u0642\u0646\u0627\u0629", "No channel"],
+  "\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E5 {n}": ["\u0644\u0627 \u062A\u0648\u062C\u062F \u0642\u0646\u0627\u0629 {n}", "No channel {n}"],
+  "\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05D9\u05DD": ["\u0644\u0627 \u062A\u0648\u062C\u062F \u0642\u0646\u0648\u0627\u062A \u0645\u0628\u0627\u0634\u0631\u0629", "No live channels"],
+  "\u05D0\u05D9\u05DF \u05E4\u05E8\u05E7\u05D9\u05DD \u05D1\u05E2\u05D5\u05E0\u05D4 \u05D4\u05D6\u05D5.": ["\u0644\u0627 \u062A\u0648\u062C\u062F \u062D\u0644\u0642\u0627\u062A \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u0633\u0645.", "No episodes in this season."],
+  "\u05D0\u05D9\u05DF \u05E9\u05D9\u05E0\u05D5\u05D9 \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF": ["\u0644\u0627 \u062A\u063A\u064A\u064A\u0631 \u0641\u064A \u0627\u0644\u062D\u0633\u0627\u0628", "No change in the account"],
+  "\u05D0\u05D9\u05DF \u05EA\u05E7\u05E6\u05D9\u05E8 \u05DC\u05E4\u05E8\u05E7": ["\u0644\u0627 \u064A\u0648\u062C\u062F \u0645\u0644\u062E\u0635 \u0644\u0644\u062D\u0644\u0642\u0629", "No summary for this episode"],
+  "\u05D0\u05E4\u05E9\u05E8 \u05DC\u05D4\u05E4\u05E2\u05D9\u05DC \u05D0\u05EA \u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05DE\u05E8\u05D7\u05D5\u05E7 \u05D3\u05E8\u05DA \u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4 \u05DC\u05E4\u05D9 \u05D4\u05DE\u05E1\u05E4\u05E8 \u05D4\u05D6\u05D4.": ["\u064A\u0645\u0643\u0646 \u062A\u0641\u0639\u064A\u0644 \u0627\u0644\u062C\u0647\u0627\u0632 \u0639\u0646 \u0628\u064F\u0639\u062F \u0645\u0646 \u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062D\u0643\u0645 \u0628\u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645.", "The device can be activated remotely from the control panel with this number."],
+  '\u05D0\u05E9\u05E8\u05D5 \u05DC"\u05E1\u05DC\u05D5\u05DF TV" \u05DC\u05D4\u05EA\u05E7\u05D9\u05DF \u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D5\u05EA (\u05DE\u05EA\u05D2 \u05D0\u05D7\u05D3), \u05D5\u05D0\u05D6 \u05D7\u05D6\u05E8\u05D5 \u05DC\u05DB\u05D0\u05DF.': ['\u0627\u0633\u0645\u062D \u0644\u0640 "Salon TV" \u0628\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A (\u0645\u0641\u062A\u0627\u062D \u0648\u0627\u062D\u062F)\u060C \u062B\u0645 \u0639\u062F \u0625\u0644\u0649 \u0647\u0646\u0627.', 'Allow "Salon TV" to install apps (one switch), then come back here.'],
+  "\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4": ["\u0641\u064A \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0645\u062B\u0628\u062A \u0647\u0630\u0627 \u064A\u063A\u0644\u0642\u0647", "In the installed app this closes it"],
+  "\u05D1\u05D3\u05D9\u05E7\u05D4 \u05DE\u05D7\u05D3\u05E9": ["\u062A\u062D\u0642\u0642 \u0645\u062C\u062F\u062F\u064B\u0627", "Check again"],
+  "\u05D1\u05D5\u05D3\u05E7 \u05D0\u05D9\u05DC\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD\u2026": ["\u064A\u062A\u0645 \u0641\u062D\u0635 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u0639\u0645\u0644\u2026", "Checking which channels work\u2026"],
+  "\u05D1\u05D5\u05D3\u05E7 \u05E2\u05D3\u05DB\u05D5\u05E0\u05D9\u05DD \u05DE\u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4\u2026": ["\u064A\u062A\u0645 \u0627\u0644\u062A\u062D\u0642\u0642 \u0645\u0646 \u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062D\u0643\u0645\u2026", "Checking the control panel\u2026"],
+  "\u05D1\u05D5\u05D3\u05E7\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0642\u0642\u2026", "Checking\u2026"],
+  "\u05D1\u05D7\u05D9\u05E8\u05D4": ["\u0627\u062E\u062A\u064A\u0627\u0631", "Select"],
+  "\u05D1\u05D9\u05D8\u05D5\u05DC": ["\u0625\u0644\u063A\u0627\u0621", "Cancel"],
+  "\u05D1\u05DE\u05D0\u05D9:": ["\u0627\u0644\u0645\u062E\u0631\u062C:", "Director:"],
+  "\u05D2\u05E8\u05E1\u05D4 {n} \u05DE\u05D5\u05DB\u05E0\u05D4 \u05DC\u05D4\u05EA\u05E7\u05E0\u05D4 ({mb}MB). \u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA, \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D5\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD.": ["\u0627\u0644\u0625\u0635\u062F\u0627\u0631 {n} \u062C\u0627\u0647\u0632 \u0644\u0644\u062A\u062B\u0628\u064A\u062A ({mb}MB). \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0648\u0627\u0644\u062D\u0633\u0627\u0628 \u0648\u0627\u0644\u0645\u0641\u0636\u0644\u0629 \u0645\u062D\u0641\u0648\u0638\u0629.", "Version {n} is ready to install ({mb}MB). Settings, account and favorites are kept."],
+  "\u05D2\u05E8\u05E1\u05EA \u05D4-WebView \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D9\u05E9\u05E0\u05D4 ({n}). \u05DC\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05DC\u05D0\u05D4 \u05E2\u05D3\u05DB\u05E0\u05D5 \u05D0\u05EA Android System WebView \u05D1\u05D7\u05E0\u05D5\u05EA Play": ["\u0625\u0635\u062F\u0627\u0631 WebView \u0641\u064A \u0627\u0644\u062C\u0647\u0627\u0632 \u0642\u062F\u064A\u0645 ({n}). \u0644\u0644\u0639\u0631\u0636 \u0627\u0644\u0643\u0627\u0645\u0644 \u062D\u062F\u0651\u062B Android System WebView \u0645\u0646 \u0645\u062A\u062C\u0631 Play", "The device WebView is old ({n}). For full display, update Android System WebView in the Play Store"],
+  "\u05D3\u05D5\u05E8\u05E9 \u05D7\u05E9\u05D1\u05D5\u05DF": ["\u064A\u062A\u0637\u0644\u0628 \u062D\u0633\u0627\u0628\u064B\u0627", "Needs an account"],
+  "\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA": ["\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A", "Settings"],
+  "\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05D5\u05D7\u05E9\u05D1\u05D5\u05DF": ["\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0648\u0627\u0644\u062D\u0633\u0627\u0628", "Settings & account"],
+  "\u05D4\u05D3\u05D2\u05DE\u05D4": ["\u0639\u0631\u0636 \u062A\u062C\u0631\u064A\u0628\u064A", "Demo"],
+  "\u05D4\u05D4\u05D5\u05E8\u05D3\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.": ["\u0641\u0634\u0644 \u0627\u0644\u062A\u0646\u0632\u064A\u0644. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u062D\u0627\u0648\u0644 \u0645\u062C\u062F\u062F\u064B\u0627.", "Download failed. Check the internet and try again."],
+  "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD": ["\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Add to favorites"],
+  "\u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD": ["\u0623\u064F\u0632\u064A\u0644 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Removed from favorites"],
+  "\u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD: {x}": ["\u0623\u064F\u0632\u064A\u0644 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629: {x}", "Removed from favorites: {x}"],
+  "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05D2\u05D3\u05E8 \u05DE\u05E8\u05D7\u05D5\u05E7 \xB7 \u05DE\u05EA\u05D7\u05D1\u05E8\u2026": ["\u062A\u0645 \u0625\u0639\u062F\u0627\u062F \u0627\u0644\u062D\u0633\u0627\u0628 \u0639\u0646 \u0628\u064F\u0639\u062F \xB7 \u062C\u0627\u0631\u064D \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u2026", "Account set remotely \xB7 connecting\u2026"],
+  "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05D2\u05D3\u05E8, \u05D0\u05D1\u05DC \u05D4\u05E9\u05E8\u05EA \u05DC\u05D0 \u05E2\u05E0\u05D4. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1 \u05D1\u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2.": ["\u062A\u0645 \u0625\u0639\u062F\u0627\u062F \u0627\u0644\u062D\u0633\u0627\u0628 \u0644\u0643\u0646 \u0627\u0644\u062E\u0627\u062F\u0645 \u0644\u0645 \u064A\u0633\u062A\u062C\u0628. \u062D\u0627\u0648\u0644 \u0628\u0639\u062F \u0642\u0644\u064A\u0644.", "The account is set, but the server didn't answer. Try again in a moment."],
+  "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05E1\u05E8 \u05D0\u05D5 \u05E9\u05E4\u05D2 \u05EA\u05D5\u05E7\u05E4\u05D5": ["\u062A\u0645\u062A \u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u062D\u0633\u0627\u0628 \u0623\u0648 \u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u062A\u0647", "The account was removed or has expired"],
+  "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D7\u05D5\u05D1\u05E8 \xB7 {n} \u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD": ["\u062A\u0645 \u0631\u0628\u0637 \u0627\u0644\u062D\u0633\u0627\u0628 \xB7 {n} \u0642\u0646\u0627\u0629 \u0628\u0631\u064A\u0645\u064A\u0648\u0645", "Account connected \xB7 {n} premium channels"],
+  "\u05D4\u05DB\u05DC": ["\u0627\u0644\u0643\u0644", "All"],
+  "\u05D4\u05DB\u05E0\u05E1\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF IPTV": ["\u0625\u062F\u062E\u0627\u0644 \u062D\u0633\u0627\u0628 IPTV", "Add an IPTV account"],
+  "\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D5\u05E9\u05D1\u05EA": ["\u062A\u0645 \u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u062C\u0647\u0627\u0632", "Device disabled"],
+  "\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D5\u05E9\u05D1\u05EA \u05D1\u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4": ["\u062A\u0645 \u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u062C\u0647\u0627\u0632 \u0645\u0646 \u0644\u0648\u062D\u0629 \u0627\u0644\u062A\u062D\u0643\u0645", "The device was disabled in the control panel"],
+  "\u05D4\u05DE\u05E0\u05D5\u05D9 \u05D1\u05EA\u05D5\u05E7\u05E3 \u05E2\u05D3:": ["\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0633\u0627\u0631\u064A \u062D\u062A\u0649:", "Subscription valid until:"],
+  "\u05D4\u05DE\u05E9\u05DA \u05DE-{x}": ["\u0645\u062A\u0627\u0628\u0639\u0629 \u0645\u0646 {x}", "Resume from {x}"],
+  "\u05D4\u05DE\u05E9\u05DA: \u05E2\u05D5\u05E0\u05D4 {s} \u05E4\u05E8\u05E7 {e}": ["\u0645\u062A\u0627\u0628\u0639\u0629: \u0627\u0644\u0645\u0648\u0633\u0645 {s} \u0627\u0644\u062D\u0644\u0642\u0629 {e}", "Resume: season {s} episode {e}"],
+  "\u05D4\u05E1\u05DC\u05D5\u05DF \u05DE\u05D5\u05DB\u05DF": ["\u0627\u0644\u0635\u0627\u0644\u0648\u0646 \u062C\u0627\u0647\u0632", "The living room is ready"],
+  "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD": ["\u0625\u0632\u0627\u0644\u0629 \u0645\u0646 \u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Remove from favorites"],
+  "\u05D4\u05E4\u05E2\u05DC\u05D4": ["\u062A\u0634\u063A\u064A\u0644", "Power on"],
+  "\u05D4\u05E4\u05E8\u05E7 \u05D4\u05D1\u05D0": ["\u0627\u0644\u062D\u0644\u0642\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629", "Next episode"],
+  "\u05D4\u05E4\u05E8\u05E7 \u05D4\u05D1\u05D0 \u05DE\u05EA\u05D7\u05D9\u05DC\u2026": ["\u062A\u0628\u062F\u0623 \u0627\u0644\u062D\u0644\u0642\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629\u2026", "Next episode starting\u2026"],
+  "\u05D4\u05E7\u05DC\u05D9\u05D3\u05D5 \u05DC\u05E4\u05D7\u05D5\u05EA \u05E9\u05EA\u05D9 \u05D0\u05D5\u05EA\u05D9\u05D5\u05EA.": ["\u0627\u0643\u062A\u0628 \u062D\u0631\u0641\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644.", "Type at least two letters."],
+  "\u05D4\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF \u05E9\u05DC \u05D4\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05E1\u05EA\u05D9\u05D9\u05DD": ["\u0627\u0646\u062A\u0647\u0649 \u062A\u0631\u062E\u064A\u0635 \u0627\u0644\u062A\u0637\u0628\u064A\u0642", "The app license has ended"],
+  "\u05D4\u05E9\u05E8\u05EA \u05D1-http \xB7 \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05D9\u05E0\u05D5\u05D2\u05DF": ["\u0627\u0644\u062E\u0627\u062F\u0645 \u064A\u0633\u062A\u062E\u062F\u0645 http \xB7 \u0633\u064A\u0639\u0645\u0644 \u0641\u064A \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0645\u062B\u0628\u062A", "The server uses http \xB7 it will play in the installed app"],
+  "\u05D4\u05E9\u05E8\u05EA \u05DC\u05D0 \u05D4\u05D7\u05D6\u05D9\u05E8 \u05E8\u05E9\u05D9\u05DE\u05EA M3U": ["\u0644\u0645 \u064A\u064F\u0631\u062C\u0639 \u0627\u0644\u062E\u0627\u062F\u0645 \u0642\u0627\u0626\u0645\u0629 M3U", "The server didn't return an M3U list"],
+  "\u05D4\u05E9\u05EA\u05E7\u05D4": ["\u0643\u062A\u0645", "Muted"],
+  "\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05D4\u05D0\u05DE\u05D9\u05EA\u05D9.": ["\u0633\u062C\u0651\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0625\u0644\u0649 \u062D\u0633\u0627\u0628\u0643 \u0644\u0645\u0634\u0627\u0647\u062F\u0629 \u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u0627\u0644\u062D\u0642\u064A\u0642\u064A.", "Sign in to your account to see the real content."],
+  "\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA": ["\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644", "Sign in"],
+  "\u05D4\u05EA\u05E7\u05E0\u05D4 \u05E9\u05D5\u05D1": ["\u062A\u062B\u0628\u064A\u062A \u0645\u062C\u062F\u062F\u064B\u0627", "Install again"],
+  "\u05D6\u05D4 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05E9\u05DC \u05D7\u05E9\u05D1\u05D5\u05DF Xtream \xB7 \u05DE\u05EA\u05D7\u05D1\u05E8 \u05D9\u05E9\u05D9\u05E8\u05D5\u05EA \u05DC\u05E9\u05E8\u05EA\u2026": ["\u0647\u0630\u0627 \u0631\u0627\u0628\u0637 \u062D\u0633\u0627\u0628 Xtream \xB7 \u062C\u0627\u0631\u064D \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u062E\u0627\u062F\u0645 \u0645\u0628\u0627\u0634\u0631\u0629\u2026", "This is an Xtream account link \xB7 connecting to the server directly\u2026"],
+  "\u05D7\u05D3\u05E9\u05D5\u05EA \u05DE\u05D4\u05E2\u05D5\u05DC\u05DD": ["\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0639\u0627\u0644\u0645", "World news"],
+  "\u05D7\u05D6\u05E8\u05D4": ["\u0631\u062C\u0648\u0639", "Back"],
+  "\u05D7\u05D9\u05D1\u05D5\u05E8\u05D9\u05DD:": ["\u0627\u0644\u0627\u062A\u0635\u0627\u0644\u0627\u062A:", "Connections:"],
+  "\u05D7\u05D9\u05E0\u05DD": ["\u0645\u062C\u0627\u0646\u064A", "Free"],
+  "\u05D7\u05D9\u05E4\u05D5\u05E9": ["\u0628\u062D\u062B", "Search"],
+  "\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05E1\u05D3\u05E8\u05D5\u05EA": ["\u0628\u062D\u062B \u0641\u064A \u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062A", "Search series"],
+  "\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05E1\u05E8\u05D8\u05D9\u05DD": ["\u0628\u062D\u062B \u0641\u064A \u0627\u0644\u0623\u0641\u0644\u0627\u0645", "Search movies"],
+  "\u05D7\u05E9\u05D1\u05D5\u05DF": ["\u0627\u0644\u062D\u0633\u0627\u0628", "Account"],
+  "\u05D7\u05E9\u05D1\u05D5\u05DF Xtream Codes": ["\u062D\u0633\u0627\u0628 Xtream Codes", "Xtream Codes account"],
+  "\u05D7\u05E9\u05D1\u05D5\u05DF:": ["\u0627\u0644\u062D\u0633\u0627\u0628:", "Account:"],
+  "\u05D8\u05D5\u05E2\u05DF \u05E4\u05E8\u05D8\u05D9\u05DD\u2026": ["\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644\u2026", "Loading details\u2026"],
+  "\u05D8\u05D5\u05E2\u05DF \u05E8\u05E9\u05D9\u05DE\u05D4\u2026": ["\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629\u2026", "Loading list\u2026"],
+  "\u05D8\u05D5\u05E2\u05DF\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u0645\u064A\u0644\u2026", "Loading\u2026"],
+  "\u05D8\u05DC\u05E4\u05D5\u05DF:": ["\u0647\u0627\u062A\u0641:", "Phone:"],
+  "\u05D8\u05E2\u05D9\u05E0\u05D4": ["\u062A\u062D\u0645\u064A\u0644", "Load"],
+  "\u05D8\u05E2\u05D9\u05E0\u05EA \u05D4\u05D8\u05E7\u05E1\u05D8": ["\u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0646\u0635", "Load text"],
+  "\u05D9\u05DC\u05D3\u05D9\u05DD": ["\u0623\u0637\u0641\u0627\u0644", "Kids"],
+  "\u05D9\u05E6\u05D9\u05D0\u05D4": ["\u062E\u0631\u0648\u062C", "Exit"],
+  "\u05D9\u05E9\u05E8\u05D0\u05DC": ["\u0625\u0633\u0631\u0627\u0626\u064A\u0644", "Israel"],
+  "\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D4\u05E1\u05D3\u05E8\u05D5\u05EA \u05E9\u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA.": ["\u0633\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062A \u0627\u0644\u062A\u064A \u0628\u062F\u0623\u062A \u0628\u0645\u0634\u0627\u0647\u062F\u062A\u0647\u0627.", "Series you started watching will appear here."],
+  "\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D4\u05E1\u05E8\u05D8\u05D9\u05DD \u05E9\u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA.": ["\u0633\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0627\u0644\u062A\u064A \u0628\u062F\u0623\u062A \u0628\u0645\u0634\u0627\u0647\u062F\u062A\u0647\u0627.", "Movies you started watching will appear here."],
+  "\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D4\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E9\u05E6\u05E4\u05D9\u05EA\u05DD \u05D1\u05D4\u05DD \u05DC\u05E4\u05D7\u05D5\u05EA \u05D3\u05E7\u05D4.": ["\u0633\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u062A\u064A \u0634\u0627\u0647\u062F\u062A\u0647\u0627 \u062F\u0642\u064A\u0642\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644.", "Channels you watched for at least a minute will appear here."],
+  "\u05DB\u05D3\u05D9 \u05DC\u05D4\u05DE\u05E9\u05D9\u05DA \u05DC\u05D4\u05E9\u05EA\u05DE\u05E9 \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05E6\u05E8\u05D5 \u05E7\u05E9\u05E8 \u05E2\u05DD \u05DE\u05D9 \u05E9\u05D4\u05EA\u05E7\u05D9\u05DF \u05DC\u05DB\u05DD \u05D0\u05D5\u05EA\u05D4 \u05D5\u05DE\u05E1\u05E8\u05D5 \u05D0\u05EA \u05DE\u05D6\u05D4\u05D4 \u05D4\u05DE\u05DB\u05E9\u05D9\u05E8.": ["\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0645\u0646 \u0642\u0627\u0645 \u0628\u062A\u062B\u0628\u064A\u062A\u0647 \u0644\u0643 \u0648\u0623\u0639\u0637\u0647 \u0631\u0642\u0645 \u0627\u0644\u062C\u0647\u0627\u0632.", "To keep using the app, contact whoever installed it for you and give them the device ID."],
+  "\u05DB\u05D3\u05D9 \u05DC\u05E6\u05E4\u05D5\u05EA \u05D1\u05EA\u05D5\u05DB\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \u05D4\u05DB\u05E0\u05D9\u05E1\u05D5 \u05D0\u05EA \u05E4\u05E8\u05D8\u05D9 \u05D7\u05E9\u05D1\u05D5\u05DF \u05D4-IPTV \u05E9\u05DC\u05DB\u05DD (Xtream).": ["\u0644\u0645\u0634\u0627\u0647\u062F\u0629 \u0645\u062D\u062A\u0648\u0649 \u0628\u0631\u064A\u0645\u064A\u0648\u0645 \u0623\u062F\u062E\u0644 \u0628\u064A\u0627\u0646\u0627\u062A \u062D\u0633\u0627\u0628 IPTV \u0627\u0644\u062E\u0627\u0635 \u0628\u0643 (Xtream).", "To watch premium content, enter your IPTV (Xtream) account details."],
+  "\u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05E1\u05D3\u05E8\u05D5\u05EA \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05E2\u05DD \u05D7\u05E9\u05D1\u05D5\u05DF Xtream": ["\u0644\u0645\u0634\u0627\u0647\u062F\u0629 \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062A \u064A\u062C\u0628 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062D\u0633\u0627\u0628 Xtream", "To watch movies and series, sign in with an Xtream account"],
+  "\u05DB\u05DC\u05DC\u05D9": ["\u0639\u0627\u0645", "General"],
+  "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 ({x}). \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.": ["\u062A\u0639\u0630\u0651\u0631 \u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 ({x}). \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0631\u0627\u0628\u0637 \u0648\u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.", "Couldn't download the list ({x}). Check the link and the internet."],
+  "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D5\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.": ["\u062A\u0639\u0630\u0651\u0631 \u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u0642\u0648\u0627\u0626\u0645. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.", "Couldn't download the lists. Check the internet."],
+  "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.": ["\u062A\u0639\u0630\u0651\u0631 \u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u0645\u062C\u0627\u0646\u064A\u0629. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.", "Couldn't download free channels. Check the internet."],
+  "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA ({x}). \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05DB\u05EA\u05D5\u05D1\u05EA \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.": ["\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u062E\u0627\u062F\u0645 ({x}). \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A.", "Couldn't connect to the server ({x}). Check the address and the internet."],
+  "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D8\u05E2\u05D5\u05DF \u05DE\u05D4\u05E9\u05E8\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05D0\u05D5 \u05D0\u05EA \u05E4\u05E8\u05D8\u05D9 \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA.": ["\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062A\u062D\u0645\u064A\u0644 \u0645\u0646 \u0627\u0644\u062E\u0627\u062F\u0645. \u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0623\u0648 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062D\u0633\u0627\u0628 \u0641\u064A \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A.", "Couldn't load from the server. Check the connection or the account details in Settings."],
+  "\u05DC\u05D0 \u05E0\u05D1\u05D7\u05E8\u05D5 \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA.": ["\u0644\u0645 \u064A\u062A\u0645 \u0627\u062E\u062A\u064A\u0627\u0631 \u0642\u0648\u0627\u0626\u0645.", "No lists selected."],
+  "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05DB\u05DC\u05D5\u05DD.": ["\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u0634\u064A\u0621.", "Nothing found."],
+  "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05E9\u05D6\u05D4 \u05E7\u05D5\u05D1\u05E5 M3U.": ["\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u0642\u0646\u0648\u0627\u062A \u0641\u064A \u0627\u0644\u0642\u0627\u0626\u0645\u0629. \u062A\u0623\u0643\u062F \u0623\u0646\u0647 \u0645\u0644\u0641 M3U.", "No channels found in the list. Make sure it is an M3U file."],
+  "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E4\u05E8\u05E7\u05D9\u05DD \u05DC\u05E1\u05D3\u05E8\u05D4 \u05D4\u05D6\u05D5": ["\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0639\u062B\u0648\u0631 \u0639\u0644\u0649 \u062D\u0644\u0642\u0627\u062A \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0633\u0644\u0633\u0644", "No episodes found for this series"],
+  "\u05DC\u05D7\u05E6\u05D5 \u05DC\u05E1\u05E8\u05D9\u05E7\u05D4": ["\u0627\u0636\u063A\u0637 \u0644\u0644\u0628\u062D\u062B", "Press to scan"],
+  "\u05DC\u05E6\u05D0\u05EA \u05DE\u05D4\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4?": ["\u0627\u0644\u062E\u0631\u0648\u062C \u0645\u0646 \u0627\u0644\u062A\u0637\u0628\u064A\u0642\u061F", "Exit the app?"],
+  "\u05DE\u05D0\u05D5\u05EA\u05D4 \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4": ["\u0645\u0646 \u0646\u0641\u0633 \u0627\u0644\u0641\u0626\u0629", "More in this category"],
+  "\u05DE\u05D3\u05E8\u05D9\u05DA \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD": ["\u062F\u0644\u064A\u0644 \u0627\u0644\u0642\u0646\u0648\u0627\u062A", "Channel guide"],
+  "\u05DE\u05D4\u05D4\u05EA\u05D7\u05DC\u05D4": ["\u0645\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629", "From the start"],
+  "\u05DE\u05D5\u05D6\u05D9\u05E7\u05D4": ["\u0645\u0648\u0633\u064A\u0642\u0649", "Music"],
+  "\u05DE\u05D5\u05E2\u05D3\u05E3": ["\u0645\u0641\u0636\u0644\u0629", "Favorite"],
+  "\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD": ["\u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Favorites"],
+  "\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E2\u05D3\u05DB\u05D5\u05DF\u2026": ["\u062C\u0627\u0631\u064D \u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u2026", "Downloading the update\u2026"],
+  "\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA \u05D4\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D4\u05D7\u05D9\u05E0\u05DE\u05D9\u05D9\u05DD\u2026": ["\u062C\u0627\u0631\u064D \u062A\u0646\u0632\u064A\u0644 \u0642\u0648\u0627\u0626\u0645 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u0645\u062C\u0627\u0646\u064A\u0629\u2026", "Downloading the free channel lists\u2026"],
+  "\u05DE\u05D5\u05E9\u05EA\u05E7": ["\u0635\u0627\u0645\u062A", "Muted"],
+  "\u05DE\u05D6\u05D4\u05D4 \u05D4\u05DE\u05DB\u05E9\u05D9\u05E8": ["\u0631\u0642\u0645 \u0627\u0644\u062C\u0647\u0627\u0632", "Device ID"],
+  "\u05DE\u05D6\u05D4\u05D4 \u05D4\u05DE\u05DB\u05E9\u05D9\u05E8:": ["\u0631\u0642\u0645 \u0627\u0644\u062C\u0647\u0627\u0632:", "Device ID:"],
+  "\u05DE\u05D6\u05D4\u05D4 \u05DE\u05DB\u05E9\u05D9\u05E8:": ["\u0631\u0642\u0645 \u0627\u0644\u062C\u0647\u0627\u0632:", "Device ID:"],
+  "\u05DE\u05D7\u05D5\u05D1\u05E8:": ["\u0645\u062A\u0635\u0644:", "Connected:"],
+  "\u05DE\u05D7\u05E4\u05E9 \u05D1\u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05D1\u05E1\u05D3\u05E8\u05D5\u05EA\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B \u0641\u064A \u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062A\u2026", "Searching movies and series\u2026"],
+  "\u05DE\u05D7\u05E4\u05E9 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0642\u0646\u0648\u0627\u062A \u0645\u062C\u0627\u0646\u064A\u0629\u2026", "Looking for free channels\u2026"],
+  "\u05DE\u05E1\u05DA \u05D4\u05D1\u05D9\u05EA": ["\u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629", "Home"],
+  "\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 (\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD, \u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05E1\u05D3\u05E8\u05D5\u05EA)": ["\u0648\u0636\u0639 \u062A\u062C\u0631\u064A\u0628\u064A (\u0642\u0646\u0648\u0627\u062A\u060C \u0623\u0641\u0644\u0627\u0645 \u0648\u0645\u0633\u0644\u0633\u0644\u0627\u062A)", "Demo mode (channels, movies and series)"],
+  "\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF Xtream \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05DB\u05DD": ["\u0648\u0636\u0639 \u062A\u062C\u0631\u064A\u0628\u064A \xB7 \u0633\u062C\u0651\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062D\u0633\u0627\u0628 Xtream \u0641\u064A \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0644\u0645\u0634\u0627\u0647\u062F\u0629 \u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u0627\u0644\u062E\u0627\u0635 \u0628\u0643", "Demo mode \xB7 sign in with an Xtream account in Settings to see your content"],
+  "\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \u05E4\u05E2\u05D9\u05DC.": ["\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A \u0645\u0641\u0639\u0651\u0644.", "Demo mode is on."],
+  "\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4: \u05E1\u05E8\u05D8\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD \u05D5\u05E9\u05D9\u05D3\u05D5\u05E8\u05D9 \u05D1\u05D3\u05D9\u05E7\u05D4 \u05E6\u05D9\u05D1\u05D5\u05E8\u05D9\u05D9\u05DD": ["\u0648\u0636\u0639 \u062A\u062C\u0631\u064A\u0628\u064A: \u0623\u0641\u0644\u0627\u0645 \u0645\u0641\u062A\u0648\u062D\u0629 \u0648\u0628\u062B \u062A\u062C\u0631\u064A\u0628\u064A \u0639\u0627\u0645", "Demo mode: open movies and public test streams"],
+  "\u05DE\u05E6\u05D1 \u05D4\u05DE\u05EA\u05E0\u05D4 \xB7 \u05DC\u05D7\u05E6\u05D5 OK \u05D0\u05D5 \u05E2\u05DC \u05DB\u05E4\u05EA\u05D5\u05E8 \u05D4\u05D4\u05E4\u05E2\u05DC\u05D4": ["\u0648\u0636\u0639 \u0627\u0644\u0627\u0633\u062A\u0639\u062F\u0627\u062F \xB7 \u0627\u0636\u063A\u0637 OK \u0623\u0648 \u0632\u0631 \u0627\u0644\u062A\u0634\u063A\u064A\u0644", "Standby \xB7 press OK or the power button"],
+  "\u05DE\u05E8\u05E2\u05E0\u05DF\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u2026", "Refreshing\u2026"],
+  "\u05DE\u05EA\u05D7\u05D1\u05E8 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF, \u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u062D\u0633\u0627\u0628\u060C \u0644\u062D\u0638\u0629\u2026", "Connecting to the account, one moment\u2026"],
+  "\u05DE\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u062E\u0627\u062F\u0645\u2026", "Connecting to the server\u2026"],
+  "\u05DE\u05EA\u05D7\u05D1\u05E8\u05D9\u05DD \u05E2\u05DD \u05D7\u05E9\u05D1\u05D5\u05DF Xtream Codes, \u05D5\u05D4\u05E0\u05D2\u05DF \u05D8\u05D5\u05E2\u05DF \u05DE\u05E9\u05DD \u05D0\u05EA \u05D4\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD, \u05D4\u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05D4\u05E1\u05D3\u05E8\u05D5\u05EA.": ["\u0633\u062C\u0651\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062D\u0633\u0627\u0628 Xtream Codes\u060C \u0648\u0633\u064A\u062D\u0645\u0651\u0644 \u0627\u0644\u0645\u0634\u063A\u0644 \u0645\u0646\u0647 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0648\u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0648\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062A.", "Sign in with an Xtream Codes account, and the player loads its channels, movies and series."],
+  "\u05DE\u05EA\u05D7\u05D1\u05E8\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u0627\u062A\u0635\u0627\u0644\u2026", "Connecting\u2026"],
+  "\u05E0\u05D5\u05E1\u05E3 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD": ["\u0623\u064F\u0636\u064A\u0641 \u0625\u0644\u0649 \u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Added to favorites"],
+  "\u05E0\u05D5\u05E1\u05E3 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD: {x}": ["\u0623\u064F\u0636\u064A\u0641 \u0625\u0644\u0649 \u0627\u0644\u0645\u0641\u0636\u0644\u0629: {x}", "Added to favorites: {x}"],
+  "\u05E0\u05D5\u05E1\u05E4\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4": ["\u0623\u064F\u0636\u064A\u0641\u062A \u0645\u0624\u062E\u0631\u064B\u0627", "Recently added"],
+  "\u05E0\u05D5\u05EA\u05E8 \u05D9\u05D5\u05DD \u05D0\u05D7\u05D3": ["\u0628\u0642\u064A \u064A\u0648\u0645 \u0648\u0627\u062D\u062F", "1 day left"],
+  "\u05E0\u05D5\u05EA\u05E8\u05D5 {n} \u05D9\u05DE\u05D9\u05DD": ["\u0628\u0642\u064A {n} \u0623\u064A\u0627\u0645", "{n} days left"],
+  "\u05E0\u05D9\u05E1\u05D9\u05D5\u05DF \u05D7\u05D5\u05D6\u05E8": ["\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629", "Try again"],
+  '\u05E0\u05E4\u05EA\u05D7 \u05DE\u05E1\u05DA \u05D4\u05D4\u05EA\u05E7\u05E0\u05D4 \u05E9\u05DC \u05D0\u05E0\u05D3\u05E8\u05D5\u05D0\u05D9\u05D3 \xB7 \u05DC\u05D7\u05E6\u05D5 "\u05E2\u05D3\u05DB\u05DF".': ['\u062A\u064F\u0641\u062A\u062D \u0634\u0627\u0634\u0629 \u062A\u062B\u0628\u064A\u062A \u0623\u0646\u062F\u0631\u0648\u064A\u062F \xB7 \u0627\u0636\u063A\u0637 "\u062A\u062D\u062F\u064A\u062B".', 'The Android install screen is opening \xB7 press "Update".'],
+  "\u05E0\u05E6\u05E4\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4": ["\u0634\u0648\u0647\u062F\u062A \u0645\u0624\u062E\u0631\u064B\u0627", "Recently watched"],
+  "\u05E1\u05D2\u05D9\u05E8\u05D4": ["\u0625\u063A\u0644\u0627\u0642", "Close"],
+  "\u05E1\u05D3\u05E8\u05D5\u05EA": ["\u0645\u0633\u0644\u0633\u0644\u0627\u062A", "Series"],
+  "\u05E1\u05D3\u05E8\u05D5\u05EA \u05DE\u05D5\u05E2\u05D3\u05E4\u05D5\u05EA": ["\u0627\u0644\u0645\u0633\u0644\u0633\u0644\u0627\u062A \u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Favorite series"],
+  "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD, \u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0642\u0646\u0648\u0627\u062A \u0645\u062C\u0627\u0646\u064A\u0629\u060C \u0644\u062D\u0638\u0629\u2026", "Scanning free channels, one moment\u2026"],
+  "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD\u2026": ["\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B \u0639\u0646 \u0642\u0646\u0648\u0627\u062A\u2026", "Scanning channels\u2026"],
+  "\u05E1\u05D8\u05D8\u05D5\u05E1:": ["\u0627\u0644\u062D\u0627\u0644\u0629:", "Status:"],
+  "\u05E1\u05D9\u05E1\u05DE\u05D4": ["\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631", "Password"],
+  "\u05E1\u05E8\u05D8\u05D9\u05DD": ["\u0623\u0641\u0644\u0627\u0645", "Movies"],
+  "\u05E1\u05E8\u05D8\u05D9\u05DD \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD": ["\u0627\u0644\u0623\u0641\u0644\u0627\u0645 \u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Favorite movies"],
+  "\u05E2\u05D1\u05E8\u05D9\u05EA": ["\u0639\u0628\u0631\u064A\u0629", "Hebrew"],
+  "\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D4\u05D5\u05D2\u05D3\u05E8 \u05D7\u05E9\u05D1\u05D5\u05DF \u05DC\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D6\u05D4": ["\u0644\u0645 \u064A\u062A\u0645 \u0625\u0639\u062F\u0627\u062F \u062D\u0633\u0627\u0628 \u0644\u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0628\u0639\u062F", "No account has been set for this device yet"],
+  "\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D4\u05D5\u05E4\u05E2\u05DC. \u05D0\u05D7\u05E8\u05D9 \u05D4\u05EA\u05E9\u05DC\u05D5\u05DD \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.": ["\u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u062A\u0641\u0639\u064A\u0644 \u0628\u0639\u062F. \u0628\u0639\u062F \u0627\u0644\u062F\u0641\u0639 \u062D\u0627\u0648\u0644 \u0645\u062C\u062F\u062F\u064B\u0627.", "Not activated yet. Try again after paying."],
+  "\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05DE\u05D7\u05D5\u05D1\u05E8.": ["\u063A\u064A\u0631 \u0645\u062A\u0635\u0644 \u0628\u0639\u062F.", "Not connected yet."],
+  "\u05E2\u05D3\u05DB\u05D5\u05DF \u05D6\u05DE\u05D9\u05DF": ["\u062A\u062D\u062F\u064A\u062B \u0645\u062A\u0648\u0641\u0631", "Update available"],
+  "\u05E2\u05D3\u05DB\u05D5\u05DF \u05E2\u05DB\u05E9\u05D9\u05D5": ["\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0622\u0646", "Update now"],
+  "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E6\u05E4\u05D5\u05EA \u05D1\u05DB\u05DC\u05D5\u05DD \u05DB\u05D0\u05DF.": ["\u0644\u0645 \u062A\u0628\u062F\u0623 \u0628\u0645\u0634\u0627\u0647\u062F\u0629 \u0623\u064A \u0634\u064A\u0621 \u0647\u0646\u0627 \u0628\u0639\u062F.", "You haven't started watching anything here yet."],
+  "\u05E2\u05D5\u05D3\u05DB\u05DF {x}": ["\u062A\u0645 \u0627\u0644\u062A\u062D\u062F\u064A\u062B {x}", "Updated {x}"],
+  "\u05E2\u05D5\u05D3\u05DB\u05DF \xB7 {n} \u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD": ["\u062A\u0645 \u0627\u0644\u062A\u062D\u062F\u064A\u062B \xB7 {n} \u0642\u0646\u0627\u0629 \u0628\u0631\u064A\u0645\u064A\u0648\u0645", "Updated \xB7 {n} premium channels"],
+  "\u05E2\u05D5\u05D3\u2026": ["\u0627\u0644\u0645\u0632\u064A\u062F\u2026", "More\u2026"],
+  "\u05E2\u05D5\u05E0\u05D4 {n}": ["\u0627\u0644\u0645\u0648\u0633\u0645 {n}", "Season {n}"],
+  "\u05E2\u05D5\u05E0\u05D4 {s} \u05E4\u05E8\u05E7 {e}": ["\u0627\u0644\u0645\u0648\u0633\u0645 {s} \u0627\u0644\u062D\u0644\u0642\u0629 {e}", "Season {s} episode {e}"],
+  "\u05E2\u05D5\u05E0\u05D5\u05EA \u05D5\u05E4\u05E8\u05E7\u05D9\u05DD": ["\u0627\u0644\u0645\u0648\u0627\u0633\u0645 \u0648\u0627\u0644\u062D\u0644\u0642\u0627\u062A", "Seasons & episodes"],
+  "\u05E2\u05D5\u05E0\u05D5\u05EA, \u05E4\u05E8\u05E7\u05D9\u05DD, \u05D5\u05D4\u05E4\u05E8\u05E7 \u05D4\u05D1\u05D0 \u05DE\u05EA\u05D7\u05D9\u05DC \u05DC\u05D1\u05D3": ["\u0645\u0648\u0627\u0633\u0645 \u0648\u062D\u0644\u0642\u0627\u062A\u060C \u0648\u0627\u0644\u062D\u0644\u0642\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629 \u062A\u0628\u062F\u0623 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627", "Seasons, episodes, and the next one starts by itself"],
+  "\u05E2\u05E6\u05D9\u05E8\u05D4 / \u05D4\u05DE\u05E9\u05DA": ["\u0625\u064A\u0642\u0627\u0641 / \u0645\u062A\u0627\u0628\u0639\u0629", "Pause / play"],
+  "\u05E2\u05E8\u05D1\u05D9\u05EA": ["\u0639\u0631\u0628\u064A\u0629", "Arabic"],
+  "\u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD": ["\u0642\u0646\u0648\u0627\u062A \u0628\u0631\u064A\u0645\u064A\u0648\u0645", "Premium channels"],
+  "\u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD": ["\u0642\u0646\u0648\u0627\u062A \u0628\u0631\u064A\u0645\u064A\u0648\u0645 \u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Favorite premium channels"],
+  "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD": ["\u0642\u0646\u0648\u0627\u062A", "Channels"],
+  "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD": ["\u0642\u0646\u0648\u0627\u062A \u0645\u062C\u0627\u0646\u064A\u0629", "Free channels"],
+  "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD": ["\u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u0645\u062C\u0627\u0646\u064A\u0629 \u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Favorite free channels"],
+  "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD": ["\u0642\u0646\u0648\u0627\u062A \u0628\u0631\u064A\u0645\u064A\u0648\u0645", "Premium channels"],
+  "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD (iptv-org)": ["\u0642\u0646\u0648\u0627\u062A \u0645\u0641\u062A\u0648\u062D\u0629 (iptv-org)", "Open channels (iptv-org)"],
+  "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E9\u05D1\u05E2\u05DC\u05D9 \u05D4\u05D6\u05DB\u05D5\u05D9\u05D5\u05EA \u05E4\u05EA\u05D7\u05D5 \u05DC\u05E6\u05D9\u05D1\u05D5\u05E8. \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 \u05DE\u05EA\u05E2\u05D3\u05DB\u05E0\u05EA \u05D1\u05DB\u05DC \u05D4\u05E4\u05E2\u05DC\u05D4, \u05D5\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E9\u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05DE\u05D5\u05E1\u05EA\u05E8\u05D9\u05DD.": ["\u0642\u0646\u0648\u0627\u062A \u0641\u062A\u062D\u0647\u0627 \u0623\u0635\u062D\u0627\u0628 \u0627\u0644\u062D\u0642\u0648\u0642 \u0644\u0644\u062C\u0645\u0647\u0648\u0631. \u062A\u062A\u062D\u062F\u062B \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0639\u0646\u062F \u0643\u0644 \u062A\u0634\u063A\u064A\u0644\u060C \u0648\u062A\u064F\u062E\u0641\u0649 \u0627\u0644\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u062A\u064A \u0644\u0627 \u062A\u0639\u0645\u0644.", "Channels their owners opened to the public. The list updates on every launch, and channels that don't work are hidden."],
+  "\u05E4\u05D5\u05E1\u05D8\u05E8\u05D9\u05DD \u05DC\u05E4\u05D9 \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA, \u05D4\u05DE\u05E9\u05DA \u05E6\u05E4\u05D9\u05D9\u05D4 \u05D5\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD": ["\u0645\u0644\u0635\u0642\u0627\u062A \u062D\u0633\u0628 \u0627\u0644\u0641\u0626\u0627\u062A\u060C \u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629 \u0648\u0627\u0644\u0645\u0641\u0636\u0644\u0629", "Posters by category, continue watching and favorites"],
+  "\u05E4\u05D7\u05D5\u05EA": ["\u0623\u0642\u0644", "Less"],
+  "\u05E4\u05E2\u05D9\u05DC": ["\u0641\u0639\u0651\u0627\u0644", "Active"],
+  "\u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD": ["\u0628\u0631\u064A\u0645\u064A\u0648\u0645", "Premium"],
+  "\u05E4\u05E8\u05E7 {n}": ["\u0627\u0644\u062D\u0644\u0642\u0629 {n}", "Episode {n}"],
+  "\u05E6\u05E4\u05D5 \u05D1\u05E2\u05E8\u05D5\u05E5 \u05D3\u05E7\u05D4 \u05D0\u05D7\u05EA \u05D5\u05D4\u05D5\u05D0 \u05D9\u05D5\u05E4\u05D9\u05E2 \u05DB\u05D0\u05DF.": ["\u0634\u0627\u0647\u062F \u0642\u0646\u0627\u0629 \u0644\u0645\u062F\u0629 \u062F\u0642\u064A\u0642\u0629 \u0648\u0633\u062A\u0638\u0647\u0631 \u0647\u0646\u0627.", "Watch a channel for one minute and it will appear here."],
+  "\u05E6\u05E4\u05D9\u05D9\u05D4": ["\u0645\u0634\u0627\u0647\u062F\u0629", "Watch"],
+  "\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA": ["\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A", "Groups"],
+  "\u05E7\u05D5\u05D1\u05E5 mkv \xB7 \u05D9\u05E0\u05D5\u05D2\u05DF \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05DC\u05D8\u05DC\u05D5\u05D5\u05D9\u05D6\u05D9\u05D4": ["\u0645\u0644\u0641 mkv \xB7 \u0633\u064A\u0639\u0645\u0644 \u0641\u064A \u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u062A\u0644\u0641\u0627\u0632", "mkv file \xB7 it will play in the TV app"],
+  "\u05E7\u05D5\u05D1\u05E5 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D0\u05D5 \u05D4\u05D3\u05D1\u05E7\u05D4": ["\u0645\u0644\u0641 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632 \u0623\u0648 \u0644\u0635\u0642", "File from the device or paste"],
+  "\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF": ["\u0627\u0644\u062A\u0631\u062E\u064A\u0635", "License"],
+  "\u05E8\u05E2\u05E0\u05D5\u05DF": ["\u062A\u062D\u062F\u064A\u062B", "Refresh"],
+  "\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD:": ["\u0627\u0644\u0645\u0645\u062B\u0644\u0648\u0646:", "Cast:"],
+  "\u05E9\u05D9\u05D3\u05D5\u05E8": ["\u0628\u062B \u0645\u0628\u0627\u0634\u0631", "Live"],
+  "\u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9": ["\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645", "Username"],
+  "\u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D0\u05D5 \u05E1\u05D9\u05E1\u05DE\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D9\u05DD.": ["\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u063A\u064A\u0631 \u0635\u062D\u064A\u062D\u0629.", "Wrong username or password."],
+  "\u05E9\u05DD \u05E9\u05DC \u05E2\u05E8\u05D5\u05E5, \u05E1\u05E8\u05D8 \u05D0\u05D5 \u05E1\u05D3\u05E8\u05D4": ["\u0627\u0633\u0645 \u0642\u0646\u0627\u0629 \u0623\u0648 \u0641\u064A\u0644\u0645 \u0623\u0648 \u0645\u0633\u0644\u0633\u0644", "Channel, movie or series name"],
+  "\u05E9\u05E4\u05D4": ["\u0627\u0644\u0644\u063A\u0629", "Language"],
+  "\u05EA\u05E2\u05D5\u05D3\u05D4": ["\u0648\u062B\u0627\u0626\u0642\u064A", "Documentary"],
+  "\u05EA\u05E7\u05D5\u05E4\u05EA \u05D4\u05E0\u05D9\u05E1\u05D9\u05D5\u05DF \u05D4\u05E1\u05EA\u05D9\u05D9\u05DE\u05D4": ["\u0627\u0646\u062A\u0647\u062A \u0627\u0644\u0641\u062A\u0631\u0629 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629", "The trial period has ended"],
+  "\u05EA\u05E7\u05D5\u05E4\u05EA \u05E0\u05D9\u05E1\u05D9\u05D5\u05DF": ["\u0627\u0644\u0641\u062A\u0631\u0629 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629", "Trial"],
+  "\u25B2\u25BC \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \xB7 OK \u05D0\u05D5 \u05D7\u05D6\u05E8\u05D4 \u05DE\u05D3\u05E8\u05D9\u05DA": ["\u25B2\u25BC \u0627\u0644\u0642\u0646\u0648\u0627\u062A \xB7 OK \u0623\u0648 \u0631\u062C\u0648\u0639 \u0644\u0644\u062F\u0644\u064A\u0644", "\u25B2\u25BC channels \xB7 OK or Back for the guide"],
+  "\u25C0 \u25B6 \u05D1\u05D7\u05D9\u05E8\u05D4 \xB7 OK \u05DC\u05D7\u05D9\u05E6\u05D4 \xB7 \u25B2 \u05E4\u05E1 \u05D4\u05D6\u05DE\u05DF \xB7 \u05D7\u05D6\u05E8\u05D4 \u05DC\u05D9\u05E6\u05D9\u05D0\u05D4": ["\u25C0 \u25B6 \u0627\u062E\u062A\u064A\u0627\u0631 \xB7 OK \u0636\u063A\u0637 \xB7 \u25B2 \u0634\u0631\u064A\u0637 \u0627\u0644\u0648\u0642\u062A \xB7 \u0631\u062C\u0648\u0639 \u0644\u0644\u062E\u0631\u0648\u062C", "\u25C0 \u25B6 select \xB7 OK press \xB7 \u25B2 timeline \xB7 Back to exit"]
+};
+</script>
 <script>var __defProp = Object.defineProperty;
 var __defProps = Object.defineProperties;
 var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
@@ -2387,10 +2959,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
     }
     return {};
-  }, parse2 = function(t) {
+  }, parse2 = function(t2) {
     const out = [];
     let m = null;
-    for (const raw of t.split(/\r?\n/)) {
+    for (const raw of t2.split(/\r?\n/)) {
       const l = raw.trim();
       if (!l) continue;
       if (/^#EXTINF/i.test(l)) {
@@ -2411,12 +2983,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     return out;
   }, tick2 = function() {
-    const t = time();
-    $("clk").textContent = t;
-    $("hClk").textContent = t;
-    $("hDate").textContent = (/* @__PURE__ */ new Date()).toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" });
-    $("vClk").textContent = t;
-    $("gClk").textContent = (/* @__PURE__ */ new Date()).toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" }) + " \xB7 " + t;
+    const tm = time(), dt = dateL();
+    $("clk").textContent = tm;
+    $("hClk").textContent = tm;
+    $("hDate").textContent = dt;
+    $("vClk").textContent = tm;
+    $("gClk").textContent = dt + " \xB7 " + tm;
     if (card.style.display === "block") drawCard2();
   }, staticBurst2 = function(ms = 420) {
     tv.classList.add("static");
@@ -2458,7 +3030,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     x.fillStyle = "#eaf3f0";
     x.font = "800 ".concat(r * 0.85, "px Rubik,sans-serif");
     x.fillText(CT.n, w / 2, bh * 0.52 + r * 0.05);
-    x.direction = "rtl";
+    x.direction = isLtr() ? "ltr" : "rtl";
     x.font = "700 ".concat(Math.min(h * 0.065, w * 0.05), "px Rubik,sans-serif");
     x.fillText(CT.name, w / 2, bh + h * 0.17);
     x.fillStyle = "#ff5b3a";
@@ -2470,18 +3042,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     drawCard2();
   }, clearCard2 = function() {
     card.style.display = "none";
-  }, play2 = function(u) {
+  }, play2 = function(u, from) {
     clearCard2();
     clearTimeout(sigT);
+    from = from > 5 ? from : 0;
     if (NP) {
-      nst.t = 0;
+      nst.t = from;
       nst.d = NaN;
       nst.r = 0;
       nst.p = true;
-      NP.play(u, 0);
+      nst.wait = true;
+      nst.at = Date.now();
+      NP.play(u, from);
       NP.volume(muted ? 0 : vol);
       sigT = setTimeout(() => {
-        if (nst.r < 2) noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
+        if (nst.r < 2) noSignal2(t("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA"));
       }, 15e3);
       return;
     }
@@ -2492,11 +3067,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     v.removeAttribute("src");
     v.load();
     if (location.protocol === "https:" && u.startsWith("http:")) {
-      noSignal2("\u05D4\u05E9\u05E8\u05EA \u05D1-http \xB7 \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05D9\u05E0\u05D5\u05D2\u05DF");
+      noSignal2(t("\u05D4\u05E9\u05E8\u05EA \u05D1-http \xB7 \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05D9\u05E0\u05D5\u05D2\u05DF"));
       return;
     }
     if (/\.mkv(\?|$)/i.test(u) && !v.canPlayType("video/x-matroska")) {
-      noSignal2("\u05E7\u05D5\u05D1\u05E5 mkv \xB7 \u05D9\u05E0\u05D5\u05D2\u05DF \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05DC\u05D8\u05DC\u05D5\u05D5\u05D9\u05D6\u05D9\u05D4");
+      noSignal2(t("\u05E7\u05D5\u05D1\u05E5 mkv \xB7 \u05D9\u05E0\u05D5\u05D2\u05DF \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05DC\u05D8\u05DC\u05D5\u05D5\u05D9\u05D6\u05D9\u05D4"));
     }
     const isH = /\.m3u8?(\?|$)|output=m3u8/i.test(u);
     if (isH && window.Hls && Hls.isSupported()) {
@@ -2506,20 +3081,27 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         if (!d.fatal) return;
         if (rec++ < 2) {
           d.type === Hls.ErrorTypes.MEDIA_ERROR ? hls.recoverMediaError() : hls.startLoad();
-        } else noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
+        } else noSignal2(t("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA"));
       });
       hls.loadSource(u);
       hls.attachMedia(v);
     } else v.src = u;
+    if (from) v.addEventListener("loadedmetadata", () => {
+      try {
+        v.currentTime = from;
+      } catch (e) {
+      }
+    }, { once: true });
     v.volume = vol;
     v.muted = muted;
     v.play().catch(() => {
     });
     sigT = setTimeout(() => {
-      if (v.readyState < 2) noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
+      if (v.readyState < 2) noSignal2(t("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA"));
     }, 1e4);
   }, stopVideo2 = function() {
     clearTimeout(sigT);
+    clearTimeout(histT);
     if (NP) {
       NP.stop();
       nst.p = true;
@@ -2546,19 +3128,23 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       prev = cur;
       cur = i;
     }
-    S.set("last." + liveSet, chans[i].url);
-    pushHist2(liveSet, chans[i].url);
+    const url = chans[i].url, set = liveSet;
+    S.set("last." + set, url);
     CT = { n: chans[i].n, name: chans[i].name };
     liveOn = true;
-    play2(chans[i].url);
+    play2(url);
     showBanner2();
+    clearTimeout(histT);
+    histT = setTimeout(() => {
+      if (liveOn && liveSet === set && chans[cur] && chans[cur].url === url && card.style.display !== "block") pushHist2(set, url);
+    }, 6e4);
   }, showBanner2 = function(ms = 4500) {
     const c = chans[cur];
     if (!c || mode !== "live") return;
     $("bNum").textContent = c.n;
     $("bLogo").innerHTML = logo(c).replace(/^<span class="logo ">|<\/span>$/g, "");
     $("bName").textContent = c.name;
-    $("bMeta").innerHTML = "".concat(liveSet === "free" ? "\u05D7\u05D9\u05E0\u05DD" : "\u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD", " \xB7 ").concat(esc(c.group), " \xB7 ").concat(nf(chans.length), " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD").concat(favs.has(c.url) ? " \xB7 <b>\u2605 \u05DE\u05D5\u05E2\u05D3\u05E3</b>" : "").concat(muted ? " \xB7 <b>\u05DE\u05D5\u05E9\u05EA\u05E7</b>" : "");
+    $("bMeta").innerHTML = "".concat(t(liveSet === "free" ? "\u05D7\u05D9\u05E0\u05DD" : "\u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD"), " \xB7 <bdi>").concat(esc(gName(c.group)), "</bdi> \xB7 ").concat(t("{n} \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD", { n: nf(chans.length) })).concat(favs.has(c.url) ? " \xB7 <b>\u2605 " + t("\u05DE\u05D5\u05E2\u05D3\u05E3") + "</b>" : "").concat(muted ? " \xB7 <b>" + t("\u05DE\u05D5\u05E9\u05EA\u05E7") + "</b>" : "");
     $("banner").classList.add("show");
     clearTimeout(bT);
     bT = setTimeout(() => $("banner").classList.remove("show"), ms);
@@ -2576,7 +3162,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const n = +buf;
     buf = "";
     const i = chans.findIndex((c) => c.n === n);
-    i < 0 ? toast2("\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E5 " + n) : tune2(i);
+    i < 0 ? toast2(t("\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E5 {n}", { n })) : tune2(i);
   }, setVol2 = function(d) {
     if (d === 0) {
       muted = !muted;
@@ -2588,7 +3174,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     v.muted = muted;
     S.set("vol", vol);
     const lv = muted ? 0 : Math.round(vol * 20);
-    $("vol").innerHTML = "<b>" + (muted ? "\u05D4\u05E9\u05EA\u05E7\u05D4" : Math.round(vol * 100)) + "</b>" + Array.from({ length: 20 }, (_, i) => '<i class="'.concat(i < lv ? "on" : "", '"></i>')).join("");
+    $("vol").innerHTML = "<b>" + (muted ? t("\u05D4\u05E9\u05EA\u05E7\u05D4") : Math.round(vol * 100)) + "</b>" + Array.from({ length: 20 }, (_, i) => '<i class="'.concat(i < lv ? "on" : "", '"></i>')).join("");
     $("vol").classList.remove("hide");
     clearTimeout(vT);
     vT = setTimeout(() => $("vol").classList.add("hide"), 1600);
@@ -2601,7 +3187,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (!c) return;
     favs.has(c.url) ? favs.delete(c.url) : favs.add(c.url);
     S.set("favs", [...favs]);
-    toast2(favs.has(c.url) ? "\u05E0\u05D5\u05E1\u05E3 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD: " + c.name : "\u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD: " + c.name);
+    toast2(t(favs.has(c.url) ? "\u05E0\u05D5\u05E1\u05E3 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD: {x}" : "\u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD: {x}", { x: c.name }));
     if (c === chans[cur] && !G.open) showBanner2();
   }, buildIdx2 = function() {
     const m = {}, gs = [];
@@ -2612,12 +3198,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, pushHist2 = function(set, url) {
     const h = hist(set).filter((u) => u !== url);
     h.unshift(url);
-    S.set("hist." + set, h.slice(0, 30));
+    S.set("hist." + set, h.slice(0, HMAX));
+    if (mode === "home") renderRec2();
   }, list2 = function(gi = G.gi) {
     const g = IDX.gs[gi];
     return gi === 0 ? IDX.all : gi === 1 ? IDX.all.filter((i) => favs.has(chans[i].url)) : gi === 2 ? hist(liveSet).map((u) => IDX.pos && IDX.pos.get(u)).filter((i) => i != null) : IDX.m[g] || [];
   }, renderGroups2 = function() {
-    $("gGroups").innerHTML = IDX.gs.map((g, i) => '<button class="gi" data-gi="'.concat(i, '">').concat(esc(g), "</button>")).join("");
+    $("gGroups").innerHTML = IDX.gs.map((g, i) => '<button class="gi" data-gi="'.concat(i, '" dir="auto">').concat(esc(i < 3 ? t(g) : gName(g)), "</button>")).join("");
     markGroups2();
   }, markGroups2 = function() {
     var _a;
@@ -2634,7 +3221,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (force || key3 !== W.key || G.ci < W.s + 4 && W.s > 0 || G.ci > W.e - 5 && W.e < L.length) {
       const s = Math.max(0, G.ci - 20), e = Math.min(L.length, s + 50);
       W = { s, e, key: key3 };
-      $("gList").innerHTML = L.length ? L.slice(s, e).map((ix, k) => rowHtml(ix, s + k)).join("") : '<p class="empty">'.concat(G.gi === 1 ? "\u05D0\u05D9\u05DF \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF. \u05E1\u05DE\u05E0\u05D5 \u05E2\u05E8\u05D5\u05E5, \u05DC\u05D7\u05E6\u05D5 \u25C0 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D2\u05D9\u05E2 \u05DC\u05DC\u05D1 \u05D5\u05D0\u05D6 OK." : G.gi === 2 ? "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E6\u05E4\u05D9\u05EA\u05DD \u05D1\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05DB\u05D0\u05DF." : "\u05D0\u05D9\u05DF \u05DB\u05D0\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD.", "</p>");
+      $("gList").innerHTML = L.length ? L.slice(s, e).map((ix, k) => rowHtml(ix, s + k)).join("") : '<p class="empty">'.concat(G.gi === 1 ? t("\u05D0\u05D9\u05DF \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF. \u05E1\u05DE\u05E0\u05D5 \u05E2\u05E8\u05D5\u05E5, \u05DC\u05D7\u05E6\u05D5 {a} \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D2\u05D9\u05E2 \u05DC\u05DC\u05D1 \u05D5\u05D0\u05D6 OK.", { a: isLtr() ? "\u25B6" : "\u25C0" }) : G.gi === 2 ? t("\u05E6\u05E4\u05D5 \u05D1\u05E2\u05E8\u05D5\u05E5 \u05D3\u05E7\u05D4 \u05D0\u05D7\u05EA \u05D5\u05D4\u05D5\u05D0 \u05D9\u05D5\u05E4\u05D9\u05E2 \u05DB\u05D0\u05DF.") : t("\u05D0\u05D9\u05DF \u05DB\u05D0\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD."), "</p>");
     }
     markList2();
   }, markList2 = function() {
@@ -2653,7 +3240,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (r) {
       const f = favs.has(chans[ix].url), h = r.querySelector(".hrt");
       h.classList.toggle("is", f);
-      h.setAttribute("aria-label", f ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD");
+      h.setAttribute("aria-label", t(f ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"));
     }
     if (G.gi === 1) renderList2(true);
   }, openGuide2 = function() {
@@ -2685,6 +3272,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       rebuildChans2();
     }
   }, guideKey2 = function(k) {
+    if (isLtr()) {
+      if (k === "Left") k = "Right";
+      else if (k === "Right") k = "Left";
+    }
     const L = list2(), n = IDX.gs.length;
     if (k === "Guide") return closeGuide2();
     if (k === "Back") {
@@ -2790,21 +3381,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     preloadCounts2();
   }, renderHome2 = function() {
     var _a;
-    $("hAcc").textContent = X.demo ? "\u05D4\u05D3\u05D2\u05DE\u05D4" : X.cred ? X.cred.u : "\u05D7\u05E9\u05D1\u05D5\u05DF";
+    $("hAcc").textContent = X.demo ? t("\u05D4\u05D3\u05D2\u05DE\u05D4") : X.cred ? X.cred.u : t("\u05D7\u05E9\u05D1\u05D5\u05DF");
     renderRec2();
     renderCounts2();
     const u = S.get("uinfo", null);
-    const exp = u && +u.exp_date ? new Date(u.exp_date * 1e3).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "";
+    const exp = u && +u.exp_date ? new Date(u.exp_date * 1e3).toLocaleDateString(LOC(), { day: "numeric", month: "long", year: "numeric" }) : "";
     const LS = licState2();
-    const did = "<span>\u05DE\u05D6\u05D4\u05D4 \u05DE\u05DB\u05E9\u05D9\u05E8: <b>".concat(esc(devId2().id), "</b></span>") + (LS && !LS.locked && LS.left <= 60 ? "<span>".concat(LS.trial ? "\u05EA\u05E7\u05D5\u05E4\u05EA \u05E0\u05D9\u05E1\u05D9\u05D5\u05DF" : "\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF", ": <b>").concat(LS.left === 1 ? "\u05E0\u05D5\u05EA\u05E8 \u05D9\u05D5\u05DD \u05D0\u05D7\u05D3" : "\u05E0\u05D5\u05EA\u05E8\u05D5 " + LS.left + " \u05D9\u05DE\u05D9\u05DD", "</b></span>") : "");
-    $("hFoot").innerHTML = did + (!X.cred && !X.demo ? '<span>\u05D0\u05D9\u05DF \u05D7\u05E9\u05D1\u05D5\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \xB7 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD" \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DB\u05E0\u05D9\u05E1 \u05D7\u05E9\u05D1\u05D5\u05DF IPTV</span>' : X.demo ? "<span>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF Xtream \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05DB\u05DD</span>" : u ? ["<span>\u05D7\u05E9\u05D1\u05D5\u05DF: <b>".concat(esc(u.username || ((_a = X.cred) == null ? void 0 : _a.u) || ""), "</b></span>"), exp && "<span>\u05D4\u05DE\u05E0\u05D5\u05D9 \u05D1\u05EA\u05D5\u05E7\u05E3 \u05E2\u05D3: <b>".concat(esc(exp), "</b></span>"), u.max_connections && "<span>\u05D7\u05D9\u05D1\u05D5\u05E8\u05D9\u05DD: <b>".concat(esc(u.active_cons || 0), "/").concat(esc(u.max_connections), "</b></span>"), u.status && "<span>\u05E1\u05D8\u05D8\u05D5\u05E1: <b>".concat(esc(u.status === "Active" ? "\u05E4\u05E2\u05D9\u05DC" : u.status), "</b></span>")].filter(Boolean).join("") : "");
+    const did = "<span>".concat(t("\u05DE\u05D6\u05D4\u05D4 \u05DE\u05DB\u05E9\u05D9\u05E8:"), " <b>").concat(esc(devId2().id), "</b></span>") + (LS && !LS.locked && LS.left <= 60 ? "<span>".concat(t(LS.trial ? "\u05EA\u05E7\u05D5\u05E4\u05EA \u05E0\u05D9\u05E1\u05D9\u05D5\u05DF" : "\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF"), ": <b>").concat(LS.left === 1 ? t("\u05E0\u05D5\u05EA\u05E8 \u05D9\u05D5\u05DD \u05D0\u05D7\u05D3") : t("\u05E0\u05D5\u05EA\u05E8\u05D5 {n} \u05D9\u05DE\u05D9\u05DD", { n: LS.left }), "</b></span>") : "");
+    $("hFoot").innerHTML = did + (!X.cred && !X.demo ? "<span>".concat(t('\u05D0\u05D9\u05DF \u05D7\u05E9\u05D1\u05D5\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \xB7 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD" \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DB\u05E0\u05D9\u05E1 \u05D7\u05E9\u05D1\u05D5\u05DF IPTV'), "</span>") : X.demo ? "<span>".concat(t("\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF Xtream \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05DB\u05DD"), "</span>") : u ? ["<span>".concat(t("\u05D7\u05E9\u05D1\u05D5\u05DF:"), " <b>").concat(esc(u.username || ((_a = X.cred) == null ? void 0 : _a.u) || ""), "</b></span>"), exp && "<span>".concat(t("\u05D4\u05DE\u05E0\u05D5\u05D9 \u05D1\u05EA\u05D5\u05E7\u05E3 \u05E2\u05D3:"), " <b>").concat(esc(exp), "</b></span>"), u.max_connections && "<span>".concat(t("\u05D7\u05D9\u05D1\u05D5\u05E8\u05D9\u05DD:"), " <b>").concat(esc(u.active_cons || 0), "/").concat(esc(u.max_connections), "</b></span>"), u.status && "<span>".concat(t("\u05E1\u05D8\u05D8\u05D5\u05E1:"), " <b>").concat(esc(u.status === "Active" ? t("\u05E4\u05E2\u05D9\u05DC") : u.status), "</b></span>")].filter(Boolean).join("") : "");
   }, renderRec2 = function() {
     const a = homeArea;
-    $("hRecT").textContent = " \xB7 " + AREA[a];
+    $("hRecT").textContent = " \xB7 " + t(AREA[a]);
     if (a === "free" || a === "prem") {
       const L = a === "free" ? freeChans : baseChans, pos = new Map(L.map((c) => [c.url, c]));
-      recCh = hist(a === "free" ? "free" : "premium").map((u) => pos.get(u)).filter(Boolean).slice(0, 20);
-      $("hRec").innerHTML = recCh.length ? recCh.map((c, i) => '<button class="chc f" data-key="rc:'.concat(i, '">').concat(logo(c), "<b>").concat(esc(c.n + " \xB7 " + c.name), "</b></button>")).join("") : '<p class="hempty">\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 '.concat(AREA[a], " \u05E9\u05E6\u05E4\u05D9\u05EA\u05DD \u05D1\u05D4\u05DD \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4.</p>");
+      recCh = hist(a === "free" ? "free" : "premium").map((u) => pos.get(u)).filter(Boolean).slice(0, HMAX);
+      $("hRec").innerHTML = recCh.length ? recCh.map((c, i) => '<button class="chc f" data-key="rc:'.concat(i, '">').concat(logo(c), '<b dir="auto">').concat(esc(c.n + " \xB7 " + c.name), "</b></button>")).join("") : '<p class="hempty">'.concat(t("\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D4\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E9\u05E6\u05E4\u05D9\u05EA\u05DD \u05D1\u05D4\u05DD \u05DC\u05E4\u05D7\u05D5\u05EA \u05D3\u05E7\u05D4."), "</p>");
     } else {
       const seen = /* @__PURE__ */ new Set();
       recItems = resume().filter((r) => r.type === a).filter((r) => {
@@ -2813,7 +3404,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         seen.add(k);
         return true;
       }).slice(0, 20);
-      $("hRec").innerHTML = recItems.length ? recItems.map((r, i) => poster2(r.item, "r:" + i, r.type === "movie" && r.d ? Math.round(r.t / r.d * 100) : 0)).join("") : '<p class="hempty">\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D4'.concat(AREA[a], " \u05E9\u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA.</p>");
+      $("hRec").innerHTML = recItems.length ? recItems.map((r, i) => poster2(r.item, "r:" + i, r.type === "movie" && r.d ? Math.round(r.t / r.d * 100) : 0)).join("") : '<p class="hempty">'.concat(t(a === "movie" ? "\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D4\u05E1\u05E8\u05D8\u05D9\u05DD \u05E9\u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA." : "\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D4\u05E1\u05D3\u05E8\u05D5\u05EA \u05E9\u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA."), "</p>");
     }
   }, playChannel2 = function(set, url) {
     const L = set === "free" ? freeChans : baseChans;
@@ -2827,19 +3418,19 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     tune2(cur);
   }, renderCounts2 = function() {
     if (typeof renderRec2 === "function" && !$("hRec").contains(document.activeElement)) renderRec2();
-    $("hcFree").textContent = freeChans.length ? nf(freeChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : scanning ? "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD\u2026" : "\u05DC\u05D7\u05E6\u05D5 \u05DC\u05E1\u05E8\u05D9\u05E7\u05D4";
-    $("hcPrem").textContent = baseChans.length ? nf(baseChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : logging ? "\u05DE\u05EA\u05D7\u05D1\u05E8\u2026" : X.cred || X.demo ? "\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05D9\u05DD" : "\u05D4\u05DB\u05E0\u05E1\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF IPTV";
-    for (const [t, id] of [["movie", "hcMovie"], ["series", "hcSeries"]]) {
-      const C = CAT[t];
-      $(id).textContent = !hasVod() ? "\u05D3\u05D5\u05E8\u05E9 \u05D7\u05E9\u05D1\u05D5\u05DF" : C && C.all ? nf(C.all.length) : C ? nf(C.cats.length) + " \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA" : "\u05D8\u05D5\u05E2\u05DF\u2026";
+    $("hcFree").textContent = freeChans.length ? t("{n} \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD", { n: nf(freeChans.length) }) : scanning ? t("\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD\u2026") : t("\u05DC\u05D7\u05E6\u05D5 \u05DC\u05E1\u05E8\u05D9\u05E7\u05D4");
+    $("hcPrem").textContent = baseChans.length ? t("{n} \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD", { n: nf(baseChans.length) }) : logging ? t("\u05DE\u05EA\u05D7\u05D1\u05E8\u2026") : X.cred || X.demo ? t("\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05D9\u05DD") : t("\u05D4\u05DB\u05E0\u05E1\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF IPTV");
+    for (const [ty2, id] of [["movie", "hcMovie"], ["series", "hcSeries"]]) {
+      const C = CAT[ty2];
+      $(id).textContent = !hasVod() ? t("\u05D3\u05D5\u05E8\u05E9 \u05D7\u05E9\u05D1\u05D5\u05DF") : C && C.all ? nf(C.all.length) : C ? t("{n} \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA", { n: nf(C.cats.length) }) : t("\u05D8\u05D5\u05E2\u05DF\u2026");
     }
   }, preloadCounts2 = function() {
     if (!hasVod() || preT) return;
     preT = setTimeout(async () => {
-      for (const t of ["series", "movie"]) {
-        if (!CAT[t]) {
+      for (const t2 of ["series", "movie"]) {
+        if (!CAT[t2]) {
           try {
-            await catalog(t);
+            await catalog(t2);
           } catch (e) {
           }
         }
@@ -2854,17 +3445,17 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("vosd").classList.add("hide");
     if (!liveOn) tune2(Math.max(cur, 0));
     else showBanner2();
-  }, norm2 = function(t, x) {
+  }, norm2 = function(t2, x) {
     const r = +x.rating || +x.rating_5based * 2 || 0;
-    return t === "movie" ? { t, id: x.stream_id, name: x.name || "", img: x.stream_icon || "", ext: x.container_extension, rating: r, added: +x.added || 0, cid: String(x.category_id), src: x.direct_source || "", year: x.year || "" } : { t, id: x.series_id, name: x.name || "", img: x.cover || "", rating: r, year: String(x.releaseDate || x.release_date || "").slice(0, 4), added: +x.last_modified || 0, cid: String(x.category_id), plot: x.plot || "", genre: x.genre || "", cast: x.cast || "", bd: Array.isArray(x.backdrop_path) ? x.backdrop_path[0] || "" : "" };
+    return t2 === "movie" ? { t: t2, id: x.stream_id, name: x.name || "", img: x.stream_icon || "", ext: x.container_extension, rating: r, added: +x.added || 0, cid: String(x.category_id), src: x.direct_source || "", year: x.year || "" } : { t: t2, id: x.series_id, name: x.name || "", img: x.cover || "", rating: r, year: String(x.releaseDate || x.release_date || "").slice(0, 4), added: +x.last_modified || 0, cid: String(x.category_id), plot: x.plot || "", genre: x.genre || "", cast: x.cast || "", bd: Array.isArray(x.backdrop_path) ? x.backdrop_path[0] || "" : "" };
   }, poster2 = function(it, key3, pct) {
-    return '<button class="po f" data-key="'.concat(key3, '"><span class="pi" style="--h:').concat(hue(it.name), '"><i class="pn">').concat(esc(it.name), "</i>").concat(it.img ? '<img src="'.concat(esc(it.img), '" alt="" loading="lazy" decoding="async">') : "").concat(it.rating > 0 ? "<em>\u2605 ".concat(esc(it.rating.toFixed(1)), "</em>") : "").concat(pct ? '<span class="bar"><i style="width:'.concat(pct, '%"></i></span>') : "", '</span><span class="pt">').concat(esc(it.name), "</span></button>");
-  }, contList2 = function(t) {
+    return '<button class="po f" data-key="'.concat(key3, '"><span class="pi" style="--h:').concat(hue(it.name), '"><i class="pn" dir="auto">').concat(esc(it.name), "</i>").concat(it.img ? '<img src="'.concat(esc(it.img), '" alt="" loading="lazy" decoding="async">') : "").concat(it.rating > 0 ? "<em>\u2605 ".concat(esc(it.rating.toFixed(1)), "</em>") : "").concat(pct ? '<span class="bar"><i style="width:'.concat(pct, '%"></i></span>') : "", '</span><span class="pt" dir="auto">').concat(esc(it.name), "</span></button>");
+  }, contList2 = function(t2) {
     const seen = /* @__PURE__ */ new Set();
-    return resume().filter((r) => r.type === t && !seen.has(r.item.id) && seen.add(r.item.id)).map((r) => r.item);
-  }, openVod2 = function(t, cid, view) {
+    return resume().filter((r) => r.type === t2 && !seen.has(r.item.id) && seen.add(r.item.id)).map((r) => r.item);
+  }, openVod2 = function(t2, cid, view) {
     if (!hasVod()) {
-      toast2("\u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05E1\u05D3\u05E8\u05D5\u05EA \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05E2\u05DD \u05D7\u05E9\u05D1\u05D5\u05DF Xtream");
+      toast2(t2("\u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05E1\u05D3\u05E8\u05D5\u05EA \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05E2\u05DD \u05D7\u05E9\u05D1\u05D5\u05DF Xtream"));
       openMenu2();
       return;
     }
@@ -2875,7 +3466,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("home").classList.add("hide");
     $("vod").classList.remove("hide");
     stack = [];
-    go2(view || (t ? { v: "cat", t, q: "", cid } : { v: "pick" }));
+    go2(view || (t2 ? { v: "cat", t: t2, q: "", cid } : { v: "pick" }));
   }, go2 = function(V) {
     var _a, _b;
     const top = stack[stack.length - 1];
@@ -2892,12 +3483,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       el.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   }, vErr2 = function() {
-    $("vb").innerHTML = '<p class="load">\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D8\u05E2\u05D5\u05DF \u05DE\u05D4\u05E9\u05E8\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05D0\u05D5 \u05D0\u05EA \u05E4\u05E8\u05D8\u05D9 \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA.</p><button class="btn f" data-key="b">\u05D7\u05D6\u05E8\u05D4</button>';
+    $("vb").innerHTML = '<p class="load">'.concat(t("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D8\u05E2\u05D5\u05DF \u05DE\u05D4\u05E9\u05E8\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05D0\u05D5 \u05D0\u05EA \u05E4\u05E8\u05D8\u05D9 \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA."), '</p><button class="btn f" data-key="b">').concat(t("\u05D7\u05D6\u05E8\u05D4"), "</button>");
     $("vb").querySelector(".btn").onclick = back2;
     focusAfter2();
   }, rPick2 = function(V) {
     $("vH").innerHTML = "VOD";
-    $("vb").innerHTML = (X.demo ? '<p class="demo">\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4: \u05E1\u05E8\u05D8\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD \u05D5\u05E9\u05D9\u05D3\u05D5\u05E8\u05D9 \u05D1\u05D3\u05D9\u05E7\u05D4 \u05E6\u05D9\u05D1\u05D5\u05E8\u05D9\u05D9\u05DD</p>' : "") + '<div class="pick"><button class="big f" data-key="movie"><b>\u05E1\u05E8\u05D8\u05D9\u05DD</b><span>\u05E4\u05D5\u05E1\u05D8\u05E8\u05D9\u05DD \u05DC\u05E4\u05D9 \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA, \u05D4\u05DE\u05E9\u05DA \u05E6\u05E4\u05D9\u05D9\u05D4 \u05D5\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD</span></button><button class="big f" data-key="series"><b>\u05E1\u05D3\u05E8\u05D5\u05EA</b><span>\u05E2\u05D5\u05E0\u05D5\u05EA, \u05E4\u05E8\u05E7\u05D9\u05DD, \u05D5\u05D4\u05E4\u05E8\u05E7 \u05D4\u05D1\u05D0 \u05DE\u05EA\u05D7\u05D9\u05DC \u05DC\u05D1\u05D3</span></button></div>';
+    $("vb").innerHTML = (X.demo ? '<p class="demo">'.concat(t("\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4: \u05E1\u05E8\u05D8\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD \u05D5\u05E9\u05D9\u05D3\u05D5\u05E8\u05D9 \u05D1\u05D3\u05D9\u05E7\u05D4 \u05E6\u05D9\u05D1\u05D5\u05E8\u05D9\u05D9\u05DD"), "</p>") : "") + '<div class="pick"><button class="big f" data-key="movie"><b>'.concat(t("\u05E1\u05E8\u05D8\u05D9\u05DD"), "</b><span>").concat(t("\u05E4\u05D5\u05E1\u05D8\u05E8\u05D9\u05DD \u05DC\u05E4\u05D9 \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D5\u05EA, \u05D4\u05DE\u05E9\u05DA \u05E6\u05E4\u05D9\u05D9\u05D4 \u05D5\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"), '</span></button><button class="big f" data-key="series"><b>').concat(t("\u05E1\u05D3\u05E8\u05D5\u05EA"), "</b><span>").concat(t("\u05E2\u05D5\u05E0\u05D5\u05EA, \u05E4\u05E8\u05E7\u05D9\u05DD, \u05D5\u05D4\u05E4\u05E8\u05E7 \u05D4\u05D1\u05D0 \u05DE\u05EA\u05D7\u05D9\u05DC \u05DC\u05D1\u05D3"), "</span></button></div>");
     $("vb").querySelectorAll(".big").forEach((b) => b.onclick = () => go2({ v: "cat", t: b.dataset.key, q: "" }));
     focusAfter2(V.fk);
   }, grid2 = function(V) {
@@ -2906,7 +3497,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const q = (V.q || "").trim().toLowerCase(), src = q && V.C.all && V.cid !== "_cont" && V.cid !== "_fav" ? V.C.all : V.items || [];
     V.list = q ? src.filter((it) => it.name.toLowerCase().includes(q)) : src;
     V.shown = 0;
-    g.innerHTML = V.list.length ? "" : '<p class="empty">'.concat(V.cid === "_cont" && !q ? "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E6\u05E4\u05D5\u05EA \u05D1\u05DB\u05DC\u05D5\u05DD \u05DB\u05D0\u05DF." : V.cid === "_fav" && !q ? "\u05D0\u05D9\u05DF \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF. \u05D1\u05E2\u05DE\u05D5\u05D3 \u05E9\u05DC \u05E1\u05E8\u05D8 \u05D0\u05D5 \u05E1\u05D3\u05E8\u05D4 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05DC\u05D1." : "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05DB\u05DC\u05D5\u05DD.", "</p>");
+    g.innerHTML = V.list.length ? "" : '<p class="empty">'.concat(t(V.cid === "_cont" && !q ? "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E6\u05E4\u05D5\u05EA \u05D1\u05DB\u05DC\u05D5\u05DD \u05DB\u05D0\u05DF." : V.cid === "_fav" && !q ? "\u05D0\u05D9\u05DF \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF. \u05D1\u05E2\u05DE\u05D5\u05D3 \u05E9\u05DC \u05E1\u05E8\u05D8 \u05D0\u05D5 \u05E1\u05D3\u05E8\u05D4 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05DC\u05D1." : "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05DB\u05DC\u05D5\u05DD."), "</p>");
     more2(V, Math.max(60, V.need || 0));
   }, more2 = function(V, n) {
     const g = $("vg");
@@ -2916,13 +3507,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     V.shown = to;
   }, rEps2 = function(V) {
     const vb = $("vb"), it = V.item, data = V.data, info = data.info || {}, E = data.episodes || {}, seasons = Object.keys(E).sort((a, b) => a - b);
-    $("vH").innerHTML = "\u05E1\u05D3\u05E8\u05D5\u05EA<small>\u05E2\u05D5\u05E0\u05D5\u05EA \u05D5\u05E4\u05E8\u05E7\u05D9\u05DD</small>";
+    $("vH").innerHTML = t("\u05E1\u05D3\u05E8\u05D5\u05EA") + "<small>" + t("\u05E2\u05D5\u05E0\u05D5\u05EA \u05D5\u05E4\u05E8\u05E7\u05D9\u05DD") + "</small>";
     if (V.season == null) {
       const last = resume().find((r) => r.type === "series" && r.item.id == it.id);
       V.season = last && E[last.season] ? String(last.season) : seasons[0];
     }
     const rating = +info.rating || it.rating || 0;
-    vb.innerHTML = '<div class="eview"><div class="scol"><h3>'.concat(esc(info.name || it.name), '</h3><div class="drate">').concat(rating > 0 ? '<span class="imdb">IMDb</span><span>'.concat(esc(rating.toFixed(1)), "</span>") : "", "</div><div>").concat(seasons.map((s) => '<button class="sb f'.concat(s == V.season ? " sel" : "", '" data-key="s:').concat(esc(s), '"><span>\u05E2\u05D5\u05E0\u05D4 ').concat(esc(s), "</span><small>").concat(E[s].length, " \u05E4\u05E8\u05E7\u05D9\u05DD</small></button>")).join(""), '</div></div><div class="elist" id="vEl"></div></div>');
+    vb.innerHTML = '<div class="eview"><div class="scol"><h3 dir="auto">'.concat(esc(info.name || it.name), '</h3><div class="drate">').concat(rating > 0 ? '<span class="imdb">IMDb</span><span>'.concat(esc(rating.toFixed(1)), "</span>") : "", "</div><div>").concat(seasons.map((s) => '<button class="sb f'.concat(s == V.season ? " sel" : "", '" data-key="s:').concat(esc(s), '"><span>').concat(t("\u05E2\u05D5\u05E0\u05D4 {n}", { n: esc(s) }), "</span><small>").concat(t("{n} \u05E4\u05E8\u05E7\u05D9\u05DD", { n: E[s].length }), "</small></button>")).join(""), '</div></div><div class="elist" id="vEl"></div></div>');
     let sT;
     vb.querySelectorAll(".sb").forEach((b) => {
       const pickS = () => {
@@ -2949,10 +3540,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const it = V.item, data = V.data, E = data.episodes || {}, list3 = E[V.season] || [], R = resume();
     const si = (data.seasons || []).find((s) => String(s.season_number) === String(V.season)) || {};
     const cover = si.cover_big || si.cover || it.img || "";
-    $("vEl").innerHTML = '<div class="shead"><span class="pi" style="--h:'.concat(hue(it.name), '">').concat(cover ? '<img src="'.concat(esc(cover), '" alt="">') : "", "</span><div><h4>").concat(esc(si.name || "\u05E2\u05D5\u05E0\u05D4 " + V.season), "</h4><p>").concat(list3.length, " \u05E4\u05E8\u05E7\u05D9\u05DD").concat(si.air_date ? " \xB7 " + esc(si.air_date) : "", "</p><p>").concat(esc(si.overview || ""), "</p></div></div>") + (list3.length ? list3.map((e, i) => {
+    $("vEl").innerHTML = '<div class="shead"><span class="pi" style="--h:'.concat(hue(it.name), '">').concat(cover ? '<img src="'.concat(esc(cover), '" alt="">') : "", '</span><div><h4 dir="auto">').concat(esc(si.name || t("\u05E2\u05D5\u05E0\u05D4 {n}", { n: V.season })), "</h4><p>").concat(t("{n} \u05E4\u05E8\u05E7\u05D9\u05DD", { n: list3.length })).concat(si.air_date ? " \xB7 " + esc(si.air_date) : "", '</p><p dir="auto">').concat(esc(si.overview || ""), "</p></div></div>") + (list3.length ? list3.map((e, i) => {
       const r = R.find((x) => x.k === "ep:" + e.id), pct = r && r.d ? Math.round(r.t / r.d * 100) : 0, inf = e.info || {}, th = inf.movie_image || inf.cover_big || "";
-      return '<button class="ep2 f" data-key="e:'.concat(i, '"><span class="th" style="--h:').concat(hue(it.name + i), '">').concat(th ? '<img src="'.concat(esc(th), '" alt="" loading="lazy" decoding="async">') : "").concat(pct ? '<span class="bar"><i style="width:'.concat(pct, '%"></i></span>') : "", "</span><span><b>").concat(esc(e.title && !/^\s*$/.test(e.title) ? e.title : "\u05E4\u05E8\u05E7 " + (e.episode_num || i + 1)), "</b><small>").concat(esc(inf.plot || "\u05D0\u05D9\u05DF \u05EA\u05E7\u05E6\u05D9\u05E8 \u05DC\u05E4\u05E8\u05E7"), '</small></span><span class="dur">').concat(esc(inf.duration || ""), "</span></button>");
-    }).join("") : '<p class="empty">\u05D0\u05D9\u05DF \u05E4\u05E8\u05E7\u05D9\u05DD \u05D1\u05E2\u05D5\u05E0\u05D4 \u05D4\u05D6\u05D5.</p>');
+      return '<button class="ep2 f" data-key="e:'.concat(i, '"><span class="th" style="--h:').concat(hue(it.name + i), '">').concat(th ? '<img src="'.concat(esc(th), '" alt="" loading="lazy" decoding="async">') : "").concat(pct ? '<span class="bar"><i style="width:'.concat(pct, '%"></i></span>') : "", '</span><span><b dir="auto">').concat(esc(e.title && !/^\s*$/.test(e.title) ? e.title : t("\u05E4\u05E8\u05E7 {n}", { n: e.episode_num || i + 1 })), '</b><small dir="auto">').concat(esc(inf.plot || t("\u05D0\u05D9\u05DF \u05EA\u05E7\u05E6\u05D9\u05E8 \u05DC\u05E4\u05E8\u05E7")), '</small></span><span class="dur">').concat(esc(inf.duration || ""), "</span></button>");
+    }).join("") : '<p class="empty">'.concat(t("\u05D0\u05D9\u05DF \u05E4\u05E8\u05E7\u05D9\u05DD \u05D1\u05E2\u05D5\u05E0\u05D4 \u05D4\u05D6\u05D5."), "</p>"));
     $("vEl").querySelectorAll(".ep2").forEach((b) => b.onclick = () => {
       const i = +b.dataset.key.slice(2);
       const r = posOf("ep:" + list3[i].id);
@@ -2967,63 +3558,136 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const ns = seasons[seasons.indexOf(String(season)) + 1];
       if (ns && eps[ns] && eps[ns].length) next = [ns, 0];
     }
-    playVod2({ type: "series", k: "ep:" + e.id, title: "".concat(it.name, " \xB7 \u05E2\u05D5\u05E0\u05D4 ").concat(season, " \u05E4\u05E8\u05E7 ").concat(e.episode_num || i + 1), item: it, season, epn: e.episode_num || i + 1, url: e.direct_source || xUrl("series", e.id, e.container_extension), next: next && (() => playEp2(V, next[0], next[1], 0)) }, from);
+    playVod2({ type: "series", k: "ep:" + e.id, title: "".concat(it.name, " \xB7 ").concat(t("\u05E2\u05D5\u05E0\u05D4 {s} \u05E4\u05E8\u05E7 {e}", { s: season, e: e.episode_num || i + 1 })), item: it, season, epn: e.episode_num || i + 1, url: e.direct_source || xUrl("series", e.id, e.container_extension), next: next && (() => playEp2(V, next[0], next[1], 0)) }, from);
+  }, markCtl2 = function() {
+    ctlBtns().forEach((b, i) => b.classList.toggle("foc", VC.row === 0 && i === VC.i));
+    $("vPb").classList.toggle("foc", VC.row === 1);
+  }, vUI2 = function() {
+    const d = v.duration, c = v.currentTime || 0, fin = d > 0 && isFinite(d), p = fin ? Math.min(100, c / d * 100) : 0;
+    $("vPi").style.width = p + "%";
+    $("vKn").style.left = p + "%";
+    $("vCur").textContent = fmt(c);
+    $("vDur").textContent = fin ? fmt(d) : d === Infinity ? t("\u05E9\u05D9\u05D3\u05D5\u05E8") : "";
   }, playVod2 = function(o, from) {
-    VP = o;
+    from = from > 5 ? from : 0;
+    VP = __spreadProps(__spreadValues({}, o), { pend: !!from, from, t0: Date.now() });
     mode = "vodplay";
     $("vod").classList.add("hide");
     $("vosd").classList.remove("hide");
     CT = { n: "", name: o.title };
     $("vT").textContent = o.title;
-    play2(o.url);
-    if (from > 5) v.addEventListener("loadedmetadata", () => {
-      try {
-        v.currentTime = from;
-      } catch (e) {
-      }
-    }, { once: true });
+    $("vPi").style.width = "0%";
+    $("vKn").style.left = "0%";
+    $("vCur").textContent = fmt(from);
+    $("vDur").innerHTML = '<span class="ld">'.concat(t("\u05D8\u05D5\u05E2\u05DF\u2026"), "</span>");
+    $("vCtl").querySelector("[data-c=next]").hidden = !o.next;
+    $("vosd").classList.remove("paused");
+    VC.row = 0;
+    VC.i = 2;
+    markCtl2();
+    saveT = Date.now();
+    play2(o.url, from);
     osd2();
   }, osd2 = function() {
     $("vosd").classList.remove("hid");
     clearTimeout(oT);
     oT = setTimeout(() => {
-      if (!v.paused) $("vosd").classList.add("hid");
-    }, 4e3);
+      if (mode === "vodplay" && !v.paused && !(VP && VP.pend)) $("vosd").classList.add("hid");
+    }, 5e3);
+  }, hideOsd2 = function() {
+    clearTimeout(oT);
+    if (!v.paused) $("vosd").classList.add("hid");
   }, savePos2 = function() {
-    if (!VP || !v.duration || !isFinite(v.duration)) return;
+    if (!VP || VP.pend || !v.duration || !isFinite(v.duration)) return;
     let R = resume().filter((r) => r.k !== VP.k);
     if (v.currentTime > 15 && v.currentTime / v.duration < 0.95) R.unshift({ k: VP.k, t: v.currentTime, d: v.duration, type: VP.type, item: VP.item, season: VP.season, epn: VP.epn, at: Date.now() });
     S.set("resume", R.slice(0, 40));
+  }, seekBy2 = function(sec) {
+    if (!VP || VP.pend) return;
+    const d = v.duration, max = d > 0 && isFinite(d) ? d - 1 : 1e9;
+    v.currentTime = Math.max(0, Math.min(max, (v.currentTime || 0) + sec));
+    vUI2();
+  }, togglePP2 = function() {
+    v.paused ? v.play().catch(() => {
+    }) : v.pause();
+  }, ctl2 = function(c) {
+    if (c === "rw30") seekBy2(-30);
+    else if (c === "rw10") seekBy2(-10);
+    else if (c === "ff10") seekBy2(10);
+    else if (c === "ff30") seekBy2(30);
+    else if (c === "pp") togglePP2();
+    else if (c === "next" && VP && VP.next) {
+      savePos2();
+      VP.next();
+    }
   }, exitVod2 = function(done) {
     if (!done) savePos2();
     stopVideo2();
     VP = null;
     mode = "vod";
+    clearTimeout(oT);
     $("vosd").classList.add("hide");
     $("vod").classList.remove("hide");
     render();
   }, vodKey2 = function(k) {
+    const hidden = $("vosd").classList.contains("hid");
     osd2();
     if (k === "Back" || k === "Stop") return exitVod2();
-    if (k === "OK" || k === "PlayPause") v.paused ? v.play().catch(() => {
-    }) : v.pause();
-    else if (k === "Right" || k === "FF") v.currentTime = Math.min((v.duration || 1e9) - 1, v.currentTime + (k === "FF" ? 60 : 10));
-    else if (k === "Left" || k === "RW") v.currentTime = Math.max(0, v.currentTime - (k === "RW" ? 60 : 10));
-    else if (k === "VolUp") setVol2(0.05);
-    else if (k === "VolDown") setVol2(-0.05);
-    else if (k === "Mute") setVol2(0);
-    else if (k === "Menu") {
+    if (k === "Menu") {
       exitVod2();
-      showHome2();
+      return showHome2();
     }
+    if (k === "VolUp") return setVol2(0.05);
+    if (k === "VolDown") return setVol2(-0.05);
+    if (k === "Mute") return setVol2(0);
+    if (k === "PlayPause") return togglePP2();
+    if (k === "FF") return seekBy2(60);
+    if (k === "RW") return seekBy2(-60);
+    if (hidden) {
+      VC.row = 0;
+      VC.i = 2;
+      markCtl2();
+      if (k === "OK") togglePP2();
+      else if (k === "Left") seekBy2(-10);
+      else if (k === "Right") seekBy2(10);
+      return;
+    }
+    if (VC.row === 1) {
+      if (k === "Left") seekBy2(-10);
+      else if (k === "Right") seekBy2(10);
+      else if (k === "Down") {
+        VC.row = 0;
+        markCtl2();
+      } else if (k === "OK") togglePP2();
+      return;
+    }
+    const bs = ctlBtns();
+    VC.i = Math.min(VC.i, bs.length - 1);
+    if (k === "Left") {
+      VC.i = Math.max(0, VC.i - 1);
+      markCtl2();
+    } else if (k === "Right") {
+      VC.i = Math.min(bs.length - 1, VC.i + 1);
+      markCtl2();
+    } else if (k === "Up") {
+      VC.row = 1;
+      markCtl2();
+    } else if (k === "Down") hideOsd2();
+    else if (k === "OK" && bs[VC.i]) ctl2(bs[VC.i].dataset.c);
+  }, menuState2 = function() {
+    $("mDev").textContent = devId2().id;
+    openStatus2();
+    $("xState").innerHTML = X.demo ? "<b>".concat(t("\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \u05E4\u05E2\u05D9\u05DC."), "</b> ").concat(t("\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05D4\u05D0\u05DE\u05D9\u05EA\u05D9.")) : X.cred ? "".concat(t("\u05DE\u05D7\u05D5\u05D1\u05E8:"), " <b>").concat(esc(X.cred.u), "</b> \xB7 <bdi>").concat(esc(X.cred.s), "</bdi>") : t("\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05DE\u05D7\u05D5\u05D1\u05E8.");
+    for (const b of $("mLang").children) b.classList.toggle("on", b.dataset.lang === LANG);
   }, openMenu2 = function() {
     closeGuide2();
     $("mMsg").textContent = "";
-    $("mDev").textContent = devId2().id;
-    openStatus2();
-    $("xState").innerHTML = X.demo ? "<b>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \u05E4\u05E2\u05D9\u05DC.</b> \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05D4\u05D0\u05DE\u05D9\u05EA\u05D9." : X.cred ? "\u05DE\u05D7\u05D5\u05D1\u05E8: <b>".concat(esc(X.cred.u), "</b> \xB7 ").concat(esc(X.cred.s)) : "\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05DE\u05D7\u05D5\u05D1\u05E8.";
+    menuState2();
     $("menu").classList.remove("hide");
-    setTimeout(() => $("fX").querySelector("input").focus(), 50);
+    setTimeout(() => {
+      var _a;
+      return (_a = $("mLang").querySelector(".on")) == null ? void 0 : _a.focus();
+    }, 50);
   }, closeMenu2 = function() {
     var _a;
     afterLogin = null;
@@ -3042,10 +3706,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const L = set === "free" ? freeChans : baseChans;
     if (!L.length) {
       if (set === "free") {
-        toast2(scanning ? "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD, \u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2\u2026" : "\u05DE\u05D7\u05E4\u05E9 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD\u2026");
+        toast2(t(scanning ? "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD, \u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2\u2026" : "\u05DE\u05D7\u05E4\u05E9 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD\u2026"));
         waitFree = fav ? "fav" : true;
         if (!scanning) refreshOpen(false);
-      } else if (X.cred && logging) toast2("\u05DE\u05EA\u05D7\u05D1\u05E8 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF, \u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2\u2026");
+      } else if (X.cred && logging) toast2(t("\u05DE\u05EA\u05D7\u05D1\u05E8 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF, \u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2\u2026"));
       else askAccount2(() => goLive2("premium", fav));
       return;
     }
@@ -3064,7 +3728,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, askAccount2 = function(next) {
     afterLogin = next;
     openMenu2();
-    msg("\u05DB\u05D3\u05D9 \u05DC\u05E6\u05E4\u05D5\u05EA \u05D1\u05EA\u05D5\u05DB\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \u05D4\u05DB\u05E0\u05D9\u05E1\u05D5 \u05D0\u05EA \u05E4\u05E8\u05D8\u05D9 \u05D7\u05E9\u05D1\u05D5\u05DF \u05D4-IPTV \u05E9\u05DC\u05DB\u05DD (Xtream).");
+    msg(t("\u05DB\u05D3\u05D9 \u05DC\u05E6\u05E4\u05D5\u05EA \u05D1\u05EA\u05D5\u05DB\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \u05D4\u05DB\u05E0\u05D9\u05E1\u05D5 \u05D0\u05EA \u05E4\u05E8\u05D8\u05D9 \u05D7\u05E9\u05D1\u05D5\u05DF \u05D4-IPTV \u05E9\u05DC\u05DB\u05DD (Xtream)."));
   }, setPremium2 = function(l) {
     baseChans = l;
     if (liveSet === "premium") {
@@ -3083,13 +3747,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     if (!quiet) {
       $("menu").classList.add("hide");
-      toast2("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D7\u05D5\u05D1\u05E8 \xB7 " + nf(baseChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD");
+      toast2(t("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D7\u05D5\u05D1\u05E8 \xB7 {n} \u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD", { n: nf(baseChans.length) }));
       goLive2("premium");
     }
   }, load2 = function(text, src, quiet) {
     const l = parse2(text);
     if (!l.length) {
-      if (!quiet) msg("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05E9\u05D6\u05D4 \u05E7\u05D5\u05D1\u05E5 M3U.");
+      if (!quiet) msg(t("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D1\u05E8\u05E9\u05D9\u05DE\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05E9\u05D6\u05D4 \u05E7\u05D5\u05D1\u05E5 M3U."));
       return;
     }
     X.demo = src === "demo";
@@ -3123,7 +3787,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (mode === "home") renderCounts2();
   }, openStatus2 = function() {
     const sel = openSel(), n = freeChans.length, d = S.get("openDead", []).length, at = S.get("openAt", 0);
-    $("oState").textContent = !sel.length ? "\u05DC\u05D0 \u05E0\u05D1\u05D7\u05E8\u05D5 \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA." : "".concat(nf(n), " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD").concat(d ? " \xB7 ".concat(nf(d), " \u05E9\u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D4\u05D5\u05E1\u05EA\u05E8\u05D5") : "").concat(at ? " \xB7 \u05E2\u05D5\u05D3\u05DB\u05DF ".concat(new Date(at).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })) : "").concat(checking ? " \xB7 \u05D1\u05D5\u05D3\u05E7 \u05D0\u05D9\u05DC\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD\u2026" : "");
+    $("oState").textContent = !sel.length ? t("\u05DC\u05D0 \u05E0\u05D1\u05D7\u05E8\u05D5 \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA.") : t("{n} \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05EA\u05D5\u05D7\u05D9\u05DD", { n: nf(n) }) + (d ? " \xB7 " + t("{n} \u05E9\u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD \u05D4\u05D5\u05E1\u05EA\u05E8\u05D5", { n: nf(d) }) : "") + (at ? " \xB7 " + t("\u05E2\u05D5\u05D3\u05DB\u05DF {x}", { x: new Date(at).toLocaleString(LOC(), { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) }) : "") + (checking ? " \xB7 " + t("\u05D1\u05D5\u05D3\u05E7 \u05D0\u05D9\u05DC\u05D5 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E2\u05D5\u05D1\u05D3\u05D9\u05DD\u2026") : "");
+  }, buildOpenSel2 = function() {
+    const sel = new Set(openSel());
+    $("oSel").innerHTML = Object.entries(OPEN).map(([k, [n]]) => '<label class="chip"><input type="checkbox" value="'.concat(k, '"').concat(sel.has(k) ? " checked" : "", ">").concat(t(n), "</label>")).join("");
   }, devId2 = function(fresh) {
     let d = fresh ? null : S.get("dev", null);
     if (!d || !d.id || !d.sec) {
@@ -3141,6 +3808,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       S.set("dev", d);
     }
     return d;
+  }, hello2 = function(tries) {
+    if (helloBusy && !tries) return helloBusy;
+    return helloBusy = hello1(tries).finally(() => {
+      helloBusy = null;
+    });
   }, applyLic2 = function(j) {
     if (!j || j.lic_until == null) return;
     const skew = j.now ? Date.now() - Date.parse(j.now) : 0;
@@ -3161,10 +3833,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       ["menu", "vod", "vosd"].forEach((i) => $(i).classList.add("hide"));
       $("banner").classList.remove("show");
     }
-    $("lkT").textContent = L.active === false ? "\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D5\u05E9\u05D1\u05EA" : L.trial ? "\u05EA\u05E7\u05D5\u05E4\u05EA \u05D4\u05E0\u05D9\u05E1\u05D9\u05D5\u05DF \u05D4\u05E1\u05EA\u05D9\u05D9\u05DE\u05D4" : "\u05D4\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF \u05E9\u05DC \u05D4\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05E1\u05EA\u05D9\u05D9\u05DD";
-    $("lkTxt").textContent = c.contact_text || "\u05DB\u05D3\u05D9 \u05DC\u05D4\u05DE\u05E9\u05D9\u05DA \u05DC\u05D4\u05E9\u05EA\u05DE\u05E9 \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05E6\u05E8\u05D5 \u05E7\u05E9\u05E8 \u05E2\u05DD \u05DE\u05D9 \u05E9\u05D4\u05EA\u05E7\u05D9\u05DF \u05DC\u05DB\u05DD \u05D0\u05D5\u05EA\u05D4 \u05D5\u05DE\u05E1\u05E8\u05D5 \u05D0\u05EA \u05DE\u05D6\u05D4\u05D4 \u05D4\u05DE\u05DB\u05E9\u05D9\u05E8.";
+    $("lkT").textContent = t(L.active === false ? "\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D5\u05E9\u05D1\u05EA" : L.trial ? "\u05EA\u05E7\u05D5\u05E4\u05EA \u05D4\u05E0\u05D9\u05E1\u05D9\u05D5\u05DF \u05D4\u05E1\u05EA\u05D9\u05D9\u05DE\u05D4" : "\u05D4\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF \u05E9\u05DC \u05D4\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05E1\u05EA\u05D9\u05D9\u05DD");
+    $("lkTxt").textContent = LANG === "he" && c.contact_text || t("\u05DB\u05D3\u05D9 \u05DC\u05D4\u05DE\u05E9\u05D9\u05DA \u05DC\u05D4\u05E9\u05EA\u05DE\u05E9 \u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05E6\u05E8\u05D5 \u05E7\u05E9\u05E8 \u05E2\u05DD \u05DE\u05D9 \u05E9\u05D4\u05EA\u05E7\u05D9\u05DF \u05DC\u05DB\u05DD \u05D0\u05D5\u05EA\u05D4 \u05D5\u05DE\u05E1\u05E8\u05D5 \u05D0\u05EA \u05DE\u05D6\u05D4\u05D4 \u05D4\u05DE\u05DB\u05E9\u05D9\u05E8.");
     $("lkId").textContent = devId2().id;
-    $("lkC").innerHTML = [c.whatsapp && "<span>WhatsApp: ".concat(esc(c.whatsapp), "</span>"), c.phone && "<span>\u05D8\u05DC\u05E4\u05D5\u05DF: ".concat(esc(c.phone), "</span>")].filter(Boolean).join("");
+    $("lkC").innerHTML = [c.whatsapp && "<span>WhatsApp: ".concat(esc(c.whatsapp), "</span>"), c.phone && "<span>".concat(t("\u05D8\u05DC\u05E4\u05D5\u05DF:"), " ").concat(esc(c.phone), "</span>")].filter(Boolean).join("");
     $("lock").classList.remove("hide");
     if (!$("lock").contains(document.activeElement)) $("lock").querySelector("[data-lk=re]").focus();
   }, hideLock2 = function() {
@@ -3180,6 +3852,38 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       S.set("updSkipAt", Date.now());
     }
     if (updPrev && updPrev.focus) updPrev.focus();
+  }, applyLang2 = function() {
+    const h = document.documentElement;
+    h.lang = LANG;
+    h.dir = isLtr() ? "ltr" : "rtl";
+    for (const e of document.querySelectorAll("[data-t]")) e.textContent = t(e.dataset.t);
+    for (const e of document.querySelectorAll("[data-tp]")) e.placeholder = t(e.dataset.tp);
+    for (const e of document.querySelectorAll("[data-ta]")) e.setAttribute("aria-label", t(e.dataset.ta));
+    const gA = isLtr() ? "\u25C0" : "\u25B6", hA = isLtr() ? "\u25B6" : "\u25C0";
+    $("gFoot").innerHTML = [["\u25B2\u25BC", "\u05D1\u05D7\u05D9\u05E8\u05D4"], [gA, "\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA"], ["OK", "\u05E6\u05E4\u05D9\u05D9\u05D4"], [hA + " \u2661", "\u05DE\u05D5\u05E2\u05D3\u05E3"], [t("\u05D7\u05D6\u05E8\u05D4"), "\u05DE\u05E1\u05DA \u05D4\u05D1\u05D9\u05EA"]].map(([k, l]) => "<span><b>".concat(k, "</b> ").concat(t(l), "</span>")).join("");
+    $("vHint").textContent = t("\u25C0 \u25B6 \u05D1\u05D7\u05D9\u05E8\u05D4 \xB7 OK \u05DC\u05D7\u05D9\u05E6\u05D4 \xB7 \u25B2 \u05E4\u05E1 \u05D4\u05D6\u05DE\u05DF \xB7 \u05D7\u05D6\u05E8\u05D4 \u05DC\u05D9\u05E6\u05D9\u05D0\u05D4");
+    if (!$("bName").textContent || !chans[cur]) $("bName").textContent = t("\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E5");
+    buildOpenSel2();
+    tick2();
+  }, setLang2 = function(l) {
+    LANG = l;
+    S.set("lang", l);
+    applyLang2();
+    if (M()) menuState2();
+    if (LK()) showLock2();
+    if (G.open) {
+      renderGroups2();
+      renderList2(true);
+    }
+    if (mode === "home") renderHome2();
+    else if (mode === "vod") render();
+    else if (mode === "vodplay") vUI2();
+    else if ($("banner").classList.contains("show")) showBanner2();
+  }, showLangDlg2 = function() {
+    const d = $("langDlg");
+    d.classList.remove("hide");
+    const pref = (navigator.language || "").slice(0, 2);
+    d.querySelector('[data-lang="'.concat(pref === "ar" || pref === "en" ? pref : "he", '"]')).focus();
   }, powerOn2 = function() {
     on = true;
     $("standby").classList.add("hide");
@@ -3198,8 +3902,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       openBooted = true;
       refreshOpen(false);
     }
-    hello();
-    setTimeout(checkUpdate, 6e3);
+    hello2();
+    if (!S.get("lang", null)) showLangDlg2();
+    setTimeout(() => {
+      if (!LG()) checkUpdate();
+    }, 6e3);
   }, powerOff2 = function() {
     on = false;
     closeGuide2();
@@ -3214,6 +3921,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, key2 = function(k) {
     if (!on) {
       if (k === "OK" || k === "Power") powerOn2();
+      return;
+    }
+    if (LG()) {
+      const bs = [...$("langDlg").querySelectorAll(".exb")], i = bs.indexOf(document.activeElement);
+      const back3 = k === "Up" || k === (isLtr() ? "Left" : "Right"), fw = k === "Down" || k === (isLtr() ? "Right" : "Left");
+      if (back3) bs[(i + bs.length - 1) % bs.length].focus();
+      else if (fw) bs[(i + 1) % bs.length].focus();
+      else if (k === "OK") (bs[i] || bs[0]).click();
       return;
     }
     if (LK() && !EX()) {
@@ -3343,10 +4058,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (window.NativeNet && NativeNet.exit) NativeNet.exit();
     else {
       closeExit2();
-      toast2("\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4");
+      toast2(t("\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4"));
     }
   };
-  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, pushHist = pushHist2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, favRow = favRow2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderRec = renderRec2, playChannel = playChannel2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, xtreamFromUrl = xtreamFromUrl2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, devId = devId2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, closeUpd = closeUpd2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
+  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, pushHist = pushHist2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, favRow = favRow2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderRec = renderRec2, playChannel = playChannel2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, markCtl = markCtl2, vUI = vUI2, playVod = playVod2, osd = osd2, hideOsd = hideOsd2, savePos = savePos2, seekBy = seekBy2, togglePP = togglePP2, ctl = ctl2, exitVod = exitVod2, vodKey = vodKey2, menuState = menuState2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, xtreamFromUrl = xtreamFromUrl2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, buildOpenSel = buildOpenSel2, devId = devId2, hello = hello2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, closeUpd = closeUpd2, applyLang = applyLang2, setLang = setLang2, showLangDlg = showLangDlg2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
   const $ = (id) => document.getElementById(id);
   const v = $("v"), tv = $("tv"), card = $("card"), noise = $("noise");
   const S = { get(k, d) {
@@ -3362,11 +4077,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } catch (e) {
     }
   } };
+  let LANG = S.get("lang", null) || "he";
+  const t = (k, o) => {
+    let x = LANG === "he" ? k : (window.TR && TR[k] || [])[LANG === "ar" ? 0 : 1] || k;
+    if (o) x = x.replace(/\{(\w+)\}/g, (_, n) => o[n]);
+    return x;
+  };
+  const LOC = () => LANG === "he" ? "he-IL" : LANG === "ar" ? "ar-u-nu-latn" : "en-GB";
+  const isLtr = () => LANG === "en";
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const time = () => (/* @__PURE__ */ new Date()).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
-  const fmt = (t) => {
-    t = Math.max(0, t | 0);
-    const h = t / 3600 | 0, m = t % 3600 / 60 | 0, s = t % 60;
+  const time = () => (/* @__PURE__ */ new Date()).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit", hour12: false });
+  const dateL = () => (/* @__PURE__ */ new Date()).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" });
+  const fmt = (t2) => {
+    t2 = Math.max(0, t2 | 0);
+    const h = t2 / 3600 | 0, m = t2 % 3600 / 60 | 0, s = t2 % 60;
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
   };
   const initials = (n) => (n || "?").replace(/[!-\/:-@\[-`{-~]/g, "").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "TV";
@@ -3397,19 +4121,19 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const id = "r" + Date.now() + Math.random();
     (window.__nq = window.__nq || {})[id] = { res, rej };
     NativeNet.get(id, u);
-  }).then((t) => ({ ok: true, text: async () => t, json: async () => JSON.parse(t) })) : fetch(u);
+  }).then((t2) => ({ ok: true, text: async () => t2, json: async () => JSON.parse(t2) })) : fetch(u);
   window.__nc = (id, c) => {
     const q = window.__nq && window.__nq[id];
     if (q) (q.b || (q.b = [])).push(c);
   };
-  window.__nr = (id, ok, t) => {
+  window.__nr = (id, ok, t2) => {
     const q = window.__nq && window.__nq[id];
     if (!q) return;
     delete window.__nq[id];
     if (q.b) {
-      t = q.b.join("") + (t || "");
+      t2 = q.b.join("") + (t2 || "");
     }
-    ok ? q.res(t) : q.rej(new Error(t));
+    ok ? q.res(t2) : q.rej(new Error(t2));
   };
   async function api(action, params = {}, nocache) {
     if (X.demo) return demoApi2(action, params);
@@ -3432,7 +4156,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   let cardMsg = "", CT = { n: "", name: "" };
   let sigT;
   const NP = window.NativePlayer || null;
-  const nst = { t: 0, d: NaN, p: true, r: 0, vol: 1, mu: false };
+  const nst = { t: 0, d: NaN, p: true, r: 0, vol: 1, mu: false, wait: false, at: 0 };
   if (NP) {
     document.documentElement.classList.add("native");
     const def = (k, get, set) => {
@@ -3463,14 +4187,18 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     v.pause = () => NP.pause();
     const fire = (n) => v.dispatchEvent(new Event(n));
     window.__np = (ev, a, b, msg2) => {
+      if (nst.wait && Date.now() - nst.at < 350) return;
       if (ev === "time") {
+        if (nst.wait) return;
         nst.t = a / 1e3;
         nst.d = b > 0 ? b / 1e3 : Infinity;
         fire("timeupdate");
       } else if (ev === "ready") {
+        nst.wait = false;
         nst.r = 4;
         fire("loadedmetadata");
       } else if (ev === "playing") {
+        nst.wait = false;
         nst.p = false;
         nst.r = 4;
         fire("playing");
@@ -3483,7 +4211,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         fire("ended");
       } else if (ev === "error") {
         nst.r = 0;
-        noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
+        noSignal2(t("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA"));
       }
     };
   }
@@ -3492,9 +4220,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     clearTimeout(sigT);
   });
   v.addEventListener("error", () => {
-    if (!NP && v.getAttribute("src")) noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
+    if (!NP && v.getAttribute("src")) noSignal2(t("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA"));
   });
-  let bT;
+  let bT, histT;
   let buf = "", dT;
   let vT;
   let tT;
@@ -3502,10 +4230,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   let IDX = { gs: ["\u05D4\u05DB\u05DC", "\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD", "\u05E0\u05E6\u05E4\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4"], m: {}, all: [] }, W = { s: 0, e: 0, key: "" }, lT;
   const HEART = '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
   const groups = () => IDX.gs;
-  const hist = (set) => S.get("hist." + set, []);
+  const gName = (g) => g === "\u05DB\u05DC\u05DC\u05D9" ? t("\u05DB\u05DC\u05DC\u05D9") : g;
+  const HMAX = 10, hist = (set) => S.get("hist." + set, []).slice(0, HMAX);
   const rowHtml = (ix, j) => {
     const c = chans[ix], f = favs.has(c.url);
-    return '<div class="row'.concat(ix === cur ? " on" : "", '" data-ix="').concat(ix, '" data-j="').concat(j, '"><span class="rn">').concat(c.n, "</span>").concat(logo(c), '<span class="rt">').concat(esc(c.name), "<small>").concat(esc(c.group), '</small></span><button class="hrt').concat(f ? " is" : "", '" data-hrt="').concat(ix, '" tabindex="-1" aria-label="').concat(f ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD", '">').concat(HEART, "</button></div>");
+    return '<div class="row'.concat(ix === cur ? " on" : "", '" data-ix="').concat(ix, '" data-j="').concat(j, '"><span class="rn">').concat(c.n, "</span>").concat(logo(c), '<span class="rt" dir="auto">').concat(esc(c.name), "<small>").concat(esc(gName(c.group)), '</small></span><button class="hrt').concat(f ? " is" : "", '" data-hrt="').concat(ix, '" tabindex="-1" aria-label="').concat(t(f ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"), '">').concat(HEART, "</button></div>");
   };
   $("gGroups").addEventListener("click", (e) => {
     const b = e.target.closest("[data-gi]");
@@ -3574,46 +4303,60 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (g === "free" || g === "fav-free") goLive2("free", g === "fav-free");
     else if (g === "prem" || g === "fav-prem") goLive2("premium", g === "fav-prem");
     else if (g === "movie" || g === "series" || g === "fav-movie" || g === "fav-series") {
-      const t = g.replace("fav-", ""), cid = g.startsWith("fav-") ? "_fav" : void 0;
-      hasVod() ? openVod2(t, cid) : askAccount2(() => openVod2(t, cid));
+      const t2 = g.replace("fav-", ""), cid = g.startsWith("fav-") ? "_fav" : void 0;
+      hasVod() ? openVod2(t2, cid) : askAccount2(() => openVod2(t2, cid));
     } else if (g === "search") openVod2(null, null, { v: "srch", q: "" });
-    else if (g === "reload") {
-      for (const k in CAT) delete CAT[k];
-      X.cache = {};
-      toast2("\u05DE\u05E8\u05E2\u05E0\u05DF\u2026");
-      if (X.cred && !X.demo) xLogin(X.cred, true);
-      refreshOpen(false);
-      renderHome2();
-    } else openMenu2();
+    else if (g === "reload") reloadAll();
+    else openMenu2();
   });
+  async function reloadAll() {
+    toast2(t("\u05D1\u05D5\u05D3\u05E7 \u05E2\u05D3\u05DB\u05D5\u05E0\u05D9\u05DD \u05DE\u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4\u2026"));
+    const st = await hello2();
+    if (LK()) return;
+    for (const k in CAT) delete CAT[k];
+    X.cache = {};
+    if (st === "changed") {
+    } else if (st === "removed") {
+      toast2(t("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05E1\u05E8 \u05D0\u05D5 \u05E9\u05E4\u05D2 \u05EA\u05D5\u05E7\u05E4\u05D5"));
+    } else {
+      if (X.cred && !X.demo) {
+        toast2(t("\u05DE\u05E8\u05E2\u05E0\u05DF\u2026"));
+        await xLogin(X.cred, true);
+        toast2(baseChans.length ? t("\u05E2\u05D5\u05D3\u05DB\u05DF \xB7 {n} \u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD", { n: nf(baseChans.length) }) : t("\u05D0\u05D9\u05DF \u05E9\u05D9\u05E0\u05D5\u05D9 \u05D1\u05D7\u05E9\u05D1\u05D5\u05DF"));
+      } else toast2(st === "offline" ? t("\u05D0\u05D9\u05DF \u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.") : t("\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D4\u05D5\u05D2\u05D3\u05E8 \u05D7\u05E9\u05D1\u05D5\u05DF \u05DC\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D6\u05D4"));
+    }
+    refreshOpen(false);
+    if (mode === "home") renderHome2();
+  }
   let stack = [];
   const CAT = {};
   const resume = () => S.get("resume", []);
   const vfav = () => S.get("vfav", []);
   const posOf = (k) => resume().find((r) => r.k === k);
+  const PLAY_IC = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" style="fill:currentColor;stroke:none"/></svg>';
   const IC = { clock: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>', heart: '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>', all: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', fresh: '<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>', list: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>' };
-  const tName = (t) => t === "movie" ? "\u05E1\u05E8\u05D8\u05D9\u05DD" : "\u05E1\u05D3\u05E8\u05D5\u05EA";
-  const nf = (n) => Number(n).toLocaleString("he-IL");
+  const tName = (ty2) => t(ty2 === "movie" ? "\u05E1\u05E8\u05D8\u05D9\u05DD" : "\u05E1\u05D3\u05E8\u05D5\u05EA");
+  const nf = (n) => Number(n).toLocaleString(LOC());
   const pctOf = (it, R) => {
     const r = it.t === "movie" ? R.find((x) => x.k === "movie:" + it.id) : null;
     return r && r.d ? Math.round(r.t / r.d * 100) : 0;
   };
-  async function catalog(t) {
-    if (CAT[t]) return CAT[t];
-    const C = { t, cats: [], all: null, by: {} };
-    const cats = await api(t === "movie" ? "get_vod_categories" : "get_series_categories", {}, true) || [];
+  async function catalog(t2) {
+    if (CAT[t2]) return CAT[t2];
+    const C = { t: t2, cats: [], all: null, by: {} };
+    const cats = await api(t2 === "movie" ? "get_vod_categories" : "get_series_categories", {}, true) || [];
     if (X.demo) {
       try {
-        const raw = await api(t === "movie" ? "get_vod_streams" : "get_series", {}, true);
+        const raw = await api(t2 === "movie" ? "get_vod_streams" : "get_series", {}, true);
         if (Array.isArray(raw) && raw.length) {
-          C.all = raw.map((x) => norm2(t, x));
+          C.all = raw.map((x) => norm2(t2, x));
           for (const it of C.all) (C.by[it.cid] || (C.by[it.cid] = [])).push(it);
         }
       } catch (e) {
       }
     }
     C.cats = cats.map((c) => ({ id: String(c.category_id), name: c.category_name, count: C.all ? (C.by[String(c.category_id)] || []).length : null })).filter((c) => c.count !== 0);
-    return CAT[t] = C;
+    return CAT[t2] = C;
   }
   async function itemsFor(C, cid) {
     if (cid === "_cont") return contList2(C.t);
@@ -3633,8 +4376,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (V.v === "srch") return rSrch(V);
   }
   async function rSrch(V) {
-    $("vH").innerHTML = "\u05D7\u05D9\u05E4\u05D5\u05E9";
-    $("vTools").innerHTML = '<input class="vs f" data-key="q" type="search" placeholder="\u05E9\u05DD \u05E9\u05DC \u05E2\u05E8\u05D5\u05E5, \u05E1\u05E8\u05D8 \u05D0\u05D5 \u05E1\u05D3\u05E8\u05D4" value="'.concat(esc(V.q), '">');
+    $("vH").innerHTML = t("\u05D7\u05D9\u05E4\u05D5\u05E9");
+    $("vTools").innerHTML = '<input class="vs f" data-key="q" type="search" dir="auto" placeholder="'.concat(t("\u05E9\u05DD \u05E9\u05DC \u05E2\u05E8\u05D5\u05E5, \u05E1\u05E8\u05D8 \u05D0\u05D5 \u05E1\u05D3\u05E8\u05D4"), '" value="').concat(esc(V.q), '">');
     const q = $("vTools").querySelector("input");
     let qT;
     q.oninput = () => {
@@ -3648,27 +4391,27 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     async function results() {
       const box = $("vSr"), s = V.q.trim().toLowerCase();
       if (s.length < 2) {
-        box.innerHTML = '<p class="load">\u05D4\u05E7\u05DC\u05D9\u05D3\u05D5 \u05DC\u05E4\u05D7\u05D5\u05EA \u05E9\u05EA\u05D9 \u05D0\u05D5\u05EA\u05D9\u05D5\u05EA.</p>';
+        box.innerHTML = '<p class="load">'.concat(t("\u05D4\u05E7\u05DC\u05D9\u05D3\u05D5 \u05DC\u05E4\u05D7\u05D5\u05EA \u05E9\u05EA\u05D9 \u05D0\u05D5\u05EA\u05D9\u05D5\u05EA."), "</p>");
         return;
       }
       const live = [...freeChans.map((c) => ["free", c]), ...baseChans.map((c) => ["premium", c])].filter(([, c]) => c.name.toLowerCase().includes(s)).slice(0, 40);
-      let html = live.length ? '<div class="rowt">\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD</div><div class="hrow">'.concat(live.map(([set, c], i) => '<button class="chc f" data-key="l:'.concat(i, '">').concat(logo(c), "<b>").concat(esc(c.n + " \xB7 " + c.name), "</b></button>")).join(""), "</div>") : "";
+      let html = live.length ? '<div class="rowt">'.concat(t("\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD"), '</div><div class="hrow">').concat(live.map(([set, c], i) => '<button class="chc f" data-key="l:'.concat(i, '">').concat(logo(c), '<b dir="auto">').concat(esc(c.n + " \xB7 " + c.name), "</b></button>")).join(""), "</div>") : "";
       V.live = live;
-      box.innerHTML = html + (hasVod() ? '<p class="load">\u05DE\u05D7\u05E4\u05E9 \u05D1\u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05D1\u05E1\u05D3\u05E8\u05D5\u05EA\u2026</p>' : "");
+      box.innerHTML = html + (hasVod() ? '<p class="load">'.concat(t("\u05DE\u05D7\u05E4\u05E9 \u05D1\u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05D1\u05E1\u05D3\u05E8\u05D5\u05EA\u2026"), "</p>") : "");
       if (!hasVod()) return;
       const found = {};
-      for (const t of ["movie", "series"]) {
+      for (const ty2 of ["movie", "series"]) {
         try {
-          const C = await catalog(t);
-          found[t] = (C.all || [].concat(...Object.values(C.by))).filter((it) => it.name.toLowerCase().includes(s)).slice(0, 40);
+          const C = await catalog(ty2);
+          found[ty2] = (C.all || [].concat(...Object.values(C.by))).filter((it) => it.name.toLowerCase().includes(s)).slice(0, 40);
         } catch (e) {
-          found[t] = [];
+          found[ty2] = [];
         }
       }
       if (V.q.trim().toLowerCase() !== s) return;
       V.found = found;
-      for (const t of ["movie", "series"]) if (found[t].length) html += '<div class="rowt">'.concat(tName(t), '</div><div class="hrow">').concat(found[t].map((it, k) => poster2(it, t[0] + ":" + k, 0)).join(""), "</div>");
-      box.innerHTML = html || '<p class="load">\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05DB\u05DC\u05D5\u05DD.</p>';
+      for (const ty2 of ["movie", "series"]) if (found[ty2].length) html += '<div class="rowt">'.concat(tName(ty2), '</div><div class="hrow">').concat(found[ty2].map((it, k) => poster2(it, ty2[0] + ":" + k, 0)).join(""), "</div>");
+      box.innerHTML = html || '<p class="load">'.concat(t("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05DB\u05DC\u05D5\u05DD."), "</p>");
     }
     $("vb").onclick = (e) => {
       const b = e.target.closest("[data-key]");
@@ -3692,7 +4435,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const vb = $("vb");
     $("vH").innerHTML = tName(V.t);
     if (!V.C) {
-      vb.innerHTML = '<p class="load">\u05D8\u05D5\u05E2\u05DF '.concat(tName(V.t), "\u2026</p>");
+      vb.innerHTML = '<p class="load">'.concat(t("\u05D8\u05D5\u05E2\u05DF\u2026"), "</p>");
       try {
         V.C = await catalog(V.t);
       } catch (e) {
@@ -3700,10 +4443,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
     }
     const C = V.C, cont = contList2(V.t).length, favn = vfav().filter((f) => f.t === V.t).length;
-    const side = [{ id: "_cont", name: "\u05E0\u05E6\u05E4\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4", ic: IC.clock, count: cont }, { id: "_fav", name: "\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD", ic: IC.heart, count: favn }, ...C.all ? [{ id: "_all", name: "\u05D4\u05DB\u05DC", ic: IC.all, count: C.all.length }, { id: "_new", name: "\u05E0\u05D5\u05E1\u05E4\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4", ic: IC.fresh, count: null }] : [], ...C.cats];
+    const side = [{ id: "_cont", name: t("\u05E0\u05E6\u05E4\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4"), ic: IC.clock, count: cont }, { id: "_fav", name: t("\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"), ic: IC.heart, count: favn }, ...C.all ? [{ id: "_all", name: t("\u05D4\u05DB\u05DC"), ic: IC.all, count: C.all.length }, { id: "_new", name: t("\u05E0\u05D5\u05E1\u05E4\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4"), ic: IC.fresh, count: null }] : [], ...C.cats];
     if (V.cid == null) V.cid = cont ? "_cont" : C.all ? "_all" : ((_a = C.cats[0]) == null ? void 0 : _a.id) || "_fav";
-    $("vTools").innerHTML = '<input class="vs f" data-key="q" type="search" placeholder="\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1'.concat(tName(V.t), '" value="').concat(esc(V.q), '">');
-    vb.innerHTML = '<div class="vcat"><nav class="side">'.concat(side.map((c) => '<button class="ci f'.concat(c.id === V.cid ? " sel" : "", '" data-key="c:').concat(esc(c.id), '">').concat(c.ic || "", "<span>").concat(esc(c.name), "</span>").concat(c.count != null ? "<small>".concat(nf(c.count), "</small>") : "", "</button>")).join(""), '</nav><div class="gridw"><div class="grid" id="vg"><p class="load">\u05D8\u05D5\u05E2\u05DF\u2026</p></div></div></div>');
+    $("vTools").innerHTML = '<input class="vs f" data-key="q" type="search" dir="auto" placeholder="'.concat(t(V.t === "movie" ? "\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05E1\u05E8\u05D8\u05D9\u05DD" : "\u05D7\u05D9\u05E4\u05D5\u05E9 \u05D1\u05E1\u05D3\u05E8\u05D5\u05EA"), '" value="').concat(esc(V.q), '">');
+    vb.innerHTML = '<div class="vcat"><nav class="side">'.concat(side.map((c) => '<button class="ci f'.concat(c.id === V.cid ? " sel" : "", '" data-key="c:').concat(esc(c.id), '">').concat(c.ic || "", '<span dir="auto">').concat(esc(c.name), "</span>").concat(c.count != null ? "<small>".concat(nf(c.count), "</small>") : "", "</button>")).join(""), '</nav><div class="gridw"><div class="grid" id="vg"><p class="load">').concat(t("\u05D8\u05D5\u05E2\u05DF\u2026"), "</p></div></div></div>");
     vb.querySelectorAll(".ci").forEach((b) => b.onclick = () => {
       V.cid = b.dataset.key.slice(2);
       V.items = null;
@@ -3746,7 +4489,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const vb = $("vb"), it = V.item;
     $("vH").innerHTML = tName(it.t);
     if (!V.info) {
-      vb.innerHTML = '<p class="load">\u05D8\u05D5\u05E2\u05DF \u05E4\u05E8\u05D8\u05D9\u05DD\u2026</p>';
+      vb.innerHTML = '<p class="load">'.concat(t("\u05D8\u05D5\u05E2\u05DF \u05E4\u05E8\u05D8\u05D9\u05DD\u2026"), "</p>");
       try {
         V.info = it.t === "movie" ? await api("get_vod_info", { vod_id: it.id }) : await api("get_series_info", { series_id: it.id });
       } catch (e) {
@@ -3762,15 +4505,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     let acts = "";
     if (it.t === "movie") {
       const r = posOf("movie:" + it.id);
-      acts = r ? '<button class="btn f" data-key="res">\u05D4\u05DE\u05E9\u05DA \u05DE-'.concat(fmt(r.t), '</button><button class="btn f" data-key="play">\u05DE\u05D4\u05D4\u05EA\u05D7\u05DC\u05D4</button>') : '<button class="btn f" data-key="play">\u05E6\u05E4\u05D9\u05D9\u05D4</button>';
+      acts = r ? '<button class="btn f" data-key="res">'.concat(PLAY_IC).concat(t("\u05D4\u05DE\u05E9\u05DA \u05DE-{x}", { x: fmt(r.t) }), '</button><button class="btn f" data-key="play">').concat(t("\u05DE\u05D4\u05D4\u05EA\u05D7\u05DC\u05D4"), "</button>") : '<button class="btn f" data-key="play">'.concat(PLAY_IC).concat(t("\u05E6\u05E4\u05D9\u05D9\u05D4"), "</button>");
     } else {
       const last = resume().find((r) => r.type === "series" && r.item.id == it.id);
-      acts = '<button class="btn f" data-key="eps">\u05E2\u05D5\u05E0\u05D5\u05EA \u05D5\u05E4\u05E8\u05E7\u05D9\u05DD</button>' + (last ? '<button class="btn f" data-key="res">\u05D4\u05DE\u05E9\u05DA: \u05E2\u05D5\u05E0\u05D4 '.concat(esc(last.season), " \u05E4\u05E8\u05E7 ").concat(esc(last.epn), "</button>") : "");
+      acts = '<button class="btn f" data-key="eps">'.concat(t("\u05E2\u05D5\u05E0\u05D5\u05EA \u05D5\u05E4\u05E8\u05E7\u05D9\u05DD"), "</button>") + (last ? '<button class="btn f" data-key="res">'.concat(PLAY_IC).concat(t("\u05D4\u05DE\u05E9\u05DA: \u05E2\u05D5\u05E0\u05D4 {s} \u05E4\u05E8\u05E7 {e}", { s: esc(last.season), e: esc(last.epn) }), "</button>") : "");
     }
-    acts += '<button class="btn f'.concat(fav ? " on" : "", '" data-key="fav" aria-label="\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD">').concat(IC.heart, "</button>");
+    acts += '<button class="btn f'.concat(fav ? " on" : "", '" data-key="fav" aria-label="').concat(t("\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"), '">').concat(IC.heart, "</button>");
     const C = CAT[it.t], same = (C && C.by[it.cid] || []).filter((x) => x.id != it.id).slice(0, 24), R = resume();
-    vb.innerHTML = '<div class="dw">'.concat(bd ? '<div class="bd"><img src="'.concat(esc(bd), '" alt=""></div>') : "", '<h3 class="dt">').concat(esc(title), '</h3><div class="dg">').concat(esc(genre), '</div>\n  <div class="dbody"><span class="pi" style="--h:').concat(hue(it.name), '"><i class="pn">').concat(esc(it.name), "</i>").concat(img2 ? '<img src="'.concat(esc(img2), '" alt="">') : "", '</span><div>\n  <div class="drate">').concat(rating > 0 ? '<span class="imdb">IMDb</span><span>'.concat(esc(rating.toFixed(1)), "</span>") : "").concat(rating > 0 && date ? '<span class="dot"></span>' : "").concat(date ? "<span>".concat(esc(date), "</span>") : "").concat(info.duration ? '<span class="dot"></span><span>'.concat(esc(info.duration), "</span>") : "", "</div>\n  ").concat(plot ? '<p class="plot">'.concat(esc(plot), "</p>") : "").concat(cast ? '<p class="cast"><b>\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD:</b> '.concat(esc(cast), "</p>") : "").concat(info.director ? '<p class="cast"><b>\u05D1\u05DE\u05D0\u05D9:</b> '.concat(esc(info.director), "</p>") : "", '\n  <div class="acts">').concat(acts, "</div></div></div>\n  ").concat(same.length ? '<div class="rowt">\u05DE\u05D0\u05D5\u05EA\u05D4 \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4</div><div class="hrow">'.concat(same.map((x, k) => poster2(x, "s:" + k, pctOf(x, R))).join(""), "</div>") : "", "</div>");
+    const longPlot = plot && String(plot).length > 260;
+    vb.innerHTML = '<div class="dw">'.concat(bd ? '<div class="bd"><img src="'.concat(esc(bd), '" alt=""></div>') : "", '<h3 class="dt" dir="auto">').concat(esc(title), '</h3><div class="dg" dir="auto">').concat(esc(genre), '</div>\n  <div class="dbody"><span class="pi" style="--h:').concat(hue(it.name), '"><i class="pn" dir="auto">').concat(esc(it.name), "</i>").concat(img2 ? '<img src="'.concat(esc(img2), '" alt="">') : "", '</span><div>\n  <div class="drate">').concat(rating > 0 ? '<span class="imdb">IMDb</span><span>'.concat(esc(rating.toFixed(1)), "</span>") : "").concat(rating > 0 && date ? '<span class="dot"></span>' : "").concat(date ? "<span>".concat(esc(date), "</span>") : "").concat(info.duration ? '<span class="dot"></span><span>'.concat(esc(info.duration), "</span>") : "", '</div>\n  <div class="acts">').concat(acts, "</div>\n  ").concat(plot ? '<p class="plot'.concat(longPlot ? " cl" : "", '" dir="auto" id="vPlot">').concat(esc(plot), "</p>").concat(longPlot ? '<button class="more f" data-key="more">'.concat(t("\u05E2\u05D5\u05D3\u2026"), "</button>") : "") : "").concat(cast ? '<p class="cast" dir="auto"><b>'.concat(t("\u05E9\u05D7\u05E7\u05E0\u05D9\u05DD:"), "</b> ").concat(esc(cast), "</p>") : "").concat(info.director ? '<p class="cast" dir="auto"><b>'.concat(t("\u05D1\u05DE\u05D0\u05D9:"), "</b> ").concat(esc(info.director), "</p>") : "", "\n  </div></div>\n  ").concat(same.length ? '<div class="rowt">'.concat(t("\u05DE\u05D0\u05D5\u05EA\u05D4 \u05E7\u05D8\u05D2\u05D5\u05E8\u05D9\u05D4"), '</div><div class="hrow">').concat(same.map((x, k) => poster2(x, "s:" + k, pctOf(x, R))).join(""), "</div>") : "", "</div>");
     const b = (k) => vb.querySelector('[data-key="'.concat(k, '"]'));
+    if (b("more")) b("more").onclick = () => {
+      const p = $("vPlot"), o = p.classList.toggle("cl");
+      b("more").textContent = t(o ? "\u05E2\u05D5\u05D3\u2026" : "\u05E4\u05D7\u05D5\u05EA");
+    };
     if (it.t === "movie") {
       const ext = V.info.movie_data && V.info.movie_data.container_extension || it.ext;
       const o = { type: "movie", k: "movie:" + it.id, title, item: it, url: it.src || xUrl("movie", it.id, ext) };
@@ -3779,7 +4527,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } else {
       b("eps").onclick = () => {
         if (!V.info.episodes) {
-          toast2("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E4\u05E8\u05E7\u05D9\u05DD \u05DC\u05E1\u05D3\u05E8\u05D4 \u05D4\u05D6\u05D5");
+          toast2(t("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05E4\u05E8\u05E7\u05D9\u05DD \u05DC\u05E1\u05D3\u05E8\u05D4 \u05D4\u05D6\u05D5"));
           return;
         }
         go2({ v: "eps", item: it, data: V.info });
@@ -3796,28 +4544,32 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       i < 0 ? F.unshift(it) : F.splice(i, 1);
       S.set("vfav", F.slice(0, 300));
       b("fav").classList.toggle("on", i < 0);
-      toast2(i < 0 ? "\u05E0\u05D5\u05E1\u05E3 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD");
+      toast2(t(i < 0 ? "\u05E0\u05D5\u05E1\u05E3 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E8 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"));
     };
     vb.querySelectorAll(".hrow .po").forEach((p) => p.onclick = () => go2({ v: "det", item: same[+p.dataset.key.slice(2)] }));
     focusAfter2(V.fk);
   }
   let VP = null, oT, saveT = 0;
+  const VC = { row: 0, i: 2 };
+  const ctlBtns = () => [...$("vCtl").querySelectorAll(".vc")].filter((b) => !b.hidden);
   v.addEventListener("timeupdate", () => {
-    if (mode !== "vodplay") return;
-    const d = v.duration || 0;
-    $("vPi").style.width = (d ? v.currentTime / d * 100 : 0) + "%";
-    $("vCur").textContent = fmt(v.currentTime);
-    $("vDur").textContent = isFinite(d) ? fmt(d) : "\u05E9\u05D9\u05D3\u05D5\u05E8";
+    if (mode !== "vodplay" || !VP) return;
+    if (VP.pend) {
+      if (Math.abs((v.currentTime || 0) - VP.from) > 20 && Date.now() - VP.t0 < 2e4) return;
+      VP.pend = false;
+    }
+    vUI2();
     if (Date.now() - saveT > 8e3) {
       saveT = Date.now();
       savePos2();
     }
   });
   v.addEventListener("play", () => {
-    $("vPP").textContent = "\u05E2\u05E6\u05D9\u05E8\u05D4";
+    $("vosd").classList.remove("paused");
+    if (mode === "vodplay") osd2();
   });
   v.addEventListener("pause", () => {
-    $("vPP").textContent = "\u05D4\u05DE\u05E9\u05DA";
+    $("vosd").classList.add("paused");
     if (mode === "vodplay") osd2();
   });
   v.addEventListener("ended", () => {
@@ -3825,7 +4577,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     let R = resume().filter((r) => r.k !== VP.k);
     S.set("resume", R);
     if (VP.next) {
-      toast2("\u05D4\u05E4\u05E8\u05E7 \u05D4\u05D1\u05D0 \u05DE\u05EA\u05D7\u05D9\u05DC\u2026");
+      toast2(t("\u05D4\u05E4\u05E8\u05E7 \u05D4\u05D1\u05D0 \u05DE\u05EA\u05D7\u05D9\u05DC\u2026"));
       const n = VP.next;
       setTimeout(() => {
         if (mode === "vodplay") n();
@@ -3833,13 +4585,27 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     } else exitVod2(true);
   });
   $("vPb").addEventListener("click", (e) => {
+    e.stopPropagation();
     const r = e.currentTarget.getBoundingClientRect();
-    if (v.duration) v.currentTime = (e.clientX - r.left) / r.width * v.duration;
+    if (v.duration && isFinite(v.duration) && VP && !VP.pend) {
+      v.currentTime = (e.clientX - r.left) / r.width * v.duration;
+      vUI2();
+    }
     osd2();
   });
-  $("vosd").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-k]");
-    if (b) key2(b.dataset.k);
+  $("vCtl").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const b = e.target.closest("[data-c]");
+    if (!b) return;
+    const bs = ctlBtns();
+    VC.row = 0;
+    VC.i = Math.max(0, bs.indexOf(b));
+    markCtl2();
+    osd2();
+    ctl2(b.dataset.c);
+  });
+  $("vosd").addEventListener("click", () => {
+    $("vosd").classList.contains("hid") ? osd2() : hideOsd2();
   });
   const M = () => !$("menu").classList.contains("hide");
   const msg = (m) => $("mMsg").textContent = m;
@@ -3847,22 +4613,22 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   async function fromUrl(u) {
     const xc = xtreamFromUrl2(u);
     if (xc) {
-      msg("\u05D6\u05D4 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05E9\u05DC \u05D7\u05E9\u05D1\u05D5\u05DF Xtream \xB7 \u05DE\u05EA\u05D7\u05D1\u05E8 \u05D9\u05E9\u05D9\u05E8\u05D5\u05EA \u05DC\u05E9\u05E8\u05EA\u2026");
+      msg(t("\u05D6\u05D4 \u05E7\u05D9\u05E9\u05D5\u05E8 \u05E9\u05DC \u05D7\u05E9\u05D1\u05D5\u05DF Xtream \xB7 \u05DE\u05EA\u05D7\u05D1\u05E8 \u05D9\u05E9\u05D9\u05E8\u05D5\u05EA \u05DC\u05E9\u05E8\u05EA\u2026"));
       const f = $("fX");
       f.s.value = xc.s;
       f.u.value = xc.u;
       f.p.value = xc.p;
       return xLogin(xc);
     }
-    msg("\u05D8\u05D5\u05E2\u05DF \u05E8\u05E9\u05D9\u05DE\u05D4\u2026");
+    msg(t("\u05D8\u05D5\u05E2\u05DF \u05E8\u05E9\u05D9\u05DE\u05D4\u2026"));
     try {
       const r = await nfetch(u);
       if (!r.ok) throw new Error("HTTP");
-      const t = await r.text();
-      if (!/#EXT/i.test(t)) throw new Error("\u05D4\u05E9\u05E8\u05EA \u05DC\u05D0 \u05D4\u05D7\u05D6\u05D9\u05E8 \u05E8\u05E9\u05D9\u05DE\u05EA M3U");
-      load2(t, u);
+      const tx = await r.text();
+      if (!/#EXT/i.test(tx)) throw new Error(t("\u05D4\u05E9\u05E8\u05EA \u05DC\u05D0 \u05D4\u05D7\u05D6\u05D9\u05E8 \u05E8\u05E9\u05D9\u05DE\u05EA M3U"));
+      load2(tx, u);
     } catch (e) {
-      msg("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 (" + String(e.message || e).slice(0, 80) + "). \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
+      msg(t("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 ({x}). \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.", { x: String(e.message || e).slice(0, 80) }));
     }
   }
   async function xLogin(cred, quiet) {
@@ -3871,7 +4637,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     X.cache = {};
     for (const k in CAT) delete CAT[k];
     logging = true;
-    if (!quiet) msg("\u05DE\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA\u2026");
+    if (!quiet) msg(t("\u05DE\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA\u2026"));
     if (mode === "home") renderCounts2();
     try {
       const a = await api("");
@@ -3894,7 +4660,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       logging = false;
       if (mode === "home") renderCounts2();
       if (quiet) return;
-      msg(e.message === "auth" ? "\u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D0\u05D5 \u05E1\u05D9\u05E1\u05DE\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D9\u05DD." : "\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA (" + String(e.message || e).slice(0, 80) + "). \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05DB\u05EA\u05D5\u05D1\u05EA \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
+      msg(e.message === "auth" ? t("\u05E9\u05DD \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D0\u05D5 \u05E1\u05D9\u05E1\u05DE\u05D4 \u05E9\u05D2\u05D5\u05D9\u05D9\u05DD.") : t("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05EA\u05D7\u05D1\u05E8 \u05DC\u05E9\u05E8\u05EA ({x}). \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05DB\u05EA\u05D5\u05D1\u05EA \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.", { x: String(e.message || e).slice(0, 80) }));
     }
   }
   $("fUrl").addEventListener("submit", (e) => {
@@ -3937,7 +4703,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (scanning) return;
     scanning = true;
     if (mode === "home") renderCounts2();
-    if (manual) msg("\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA \u05D4\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D4\u05D7\u05D9\u05E0\u05DE\u05D9\u05D9\u05DD\u2026");
+    if (manual) msg(t("\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA \u05D4\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D4\u05D7\u05D9\u05E0\u05DE\u05D9\u05D9\u05DD\u2026"));
     let txt = "";
     for (const k of sel) {
       try {
@@ -3948,8 +4714,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     scanning = false;
     if (!txt) {
-      if (manual) msg("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D5\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
-      else if (waitFree) toast2("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.");
+      if (manual) msg(t("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D5\u05EA. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8."));
+      else if (waitFree) toast2(t("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8."));
       waitFree = false;
       if (mode === "home") renderCounts2();
       return;
@@ -3959,7 +4725,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (manual) msg("");
     rebuildChans2();
     openStatus2();
-    if (manual) toast2(nf(freeChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD");
+    if (manual) toast2(t("{n} \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD", { n: nf(freeChans.length) }));
     if (waitFree && mode === "home") {
       const f = waitFree === "fav";
       waitFree = false;
@@ -3979,8 +4745,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         if (!/\.m3u8?(\?|$)/i.test(c.url)) continue;
         try {
           const r = await withTimeout(nfetch(c.url), 12e3);
-          const t = await r.text();
-          if (!r.ok || !t.includes("#EXT")) dead.push(c.url);
+          const t2 = await r.text();
+          if (!r.ok || !t2.includes("#EXT")) dead.push(c.url);
         } catch (e) {
           dead.push(c.url);
         }
@@ -3994,44 +4760,48 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     openStatus2();
   }
   {
-    const sel = new Set(openSel());
-    $("oSel").innerHTML = Object.entries(OPEN).map(([k, [n]]) => '<label class="chip"><input type="checkbox" value="'.concat(k, '"').concat(sel.has(k) ? " checked" : "", ">").concat(n, "</label>")).join("");
+    buildOpenSel2();
     $("oSel").addEventListener("change", () => S.set("openSel", [...$("oSel").querySelectorAll("input:checked")].map((x) => x.value)));
     $("oGo").addEventListener("click", () => refreshOpen(true));
   }
   const SB = "https://puqanecvfwixxjafajgg.supabase.co", SBK = "sb_publishable_tD5eNdzT6r17_H_4S4kTag_-kBE4Ay7", APPV = "2.2";
-  const fnv = (t) => {
+  const fnv = (t2) => {
     let h = 2166136261;
-    for (let i = 0; i < t.length; i++) {
-      h ^= t.charCodeAt(i);
+    for (let i = 0; i < t2.length; i++) {
+      h ^= t2.charCodeAt(i);
       h = Math.imul(h, 16777619) >>> 0;
     }
     return h;
   };
   const platform = () => /Android TV|AFT|BRAVIA|MiBOX|SHIELD|STB|TV\b/i.test(navigator.userAgent) ? "ANDROID_TV" : /Android/i.test(navigator.userAgent) ? "ANDROID" : "WEB";
-  async function hello(tries) {
+  let lastHello = 0, helloBusy = null;
+  async function hello1(tries) {
     const d = devId2();
+    lastHello = Date.now();
     try {
       const r = await fetch(SB + "/rest/v1/rpc/device_hello", { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: d.id, p_secret: d.sec, p_platform: platform(), p_model: navigator.userAgent.slice(0, 160), p_ver: APPV }) });
-      if (!r.ok) return;
+      if (!r.ok) return "offline";
       const j = await r.json();
       if (j && j.error === "id_taken") {
         if ((tries || 0) < 3) {
           devId2(true);
-          return hello((tries || 0) + 1);
+          return hello1((tries || 0) + 1);
         }
-        return;
+        return "offline";
       }
       applyLic2(j);
-      if (j.locked) return;
+      if (j.locked) return "locked";
       if (j && j.server) {
         const c = { s: String(j.server).trim().replace(/\/+$/, ""), u: j.username || "", p: j.password || "" }, o = X.cred;
         S.set("remote", true);
         S.set("remoteExp", j.expires_at || null);
         if (!o || o.s !== c.s || o.u !== c.u || o.p !== c.p) {
-          toast2("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05D2\u05D3\u05E8 \u05DE\u05E8\u05D7\u05D5\u05E7 \xB7 \u05DE\u05EA\u05D7\u05D1\u05E8\u2026");
-          xLogin(c, true);
+          toast2(t("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05D2\u05D3\u05E8 \u05DE\u05E8\u05D7\u05D5\u05E7 \xB7 \u05DE\u05EA\u05D7\u05D1\u05E8\u2026"));
+          await xLogin(c, true);
+          toast2(baseChans.length ? t("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D7\u05D5\u05D1\u05E8 \xB7 {n} \u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD", { n: nf(baseChans.length) }) : t("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05D2\u05D3\u05E8, \u05D0\u05D1\u05DC \u05D4\u05E9\u05E8\u05EA \u05DC\u05D0 \u05E2\u05E0\u05D4. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1 \u05D1\u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2."));
+          return "changed";
         }
+        return "same";
       } else if (S.get("remote", false)) {
         S.set("remote", false);
         S.set("xt", null);
@@ -4044,23 +4814,31 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           chans = [];
           if (mode !== "home") showHome2();
         }
-        toast2(j && j.active === false ? "\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D5\u05E9\u05D1\u05EA \u05D1\u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4" : "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05E1\u05E8 \u05D0\u05D5 \u05E9\u05E4\u05D2 \u05EA\u05D5\u05E7\u05E4\u05D5");
+        toast2(t(j && j.active === false ? "\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D4\u05D5\u05E9\u05D1\u05EA \u05D1\u05DC\u05D5\u05D7 \u05D4\u05D1\u05E7\u05E8\u05D4" : "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D4\u05D5\u05E1\u05E8 \u05D0\u05D5 \u05E9\u05E4\u05D2 \u05EA\u05D5\u05E7\u05E4\u05D5"));
         if (mode === "home") renderHome2();
+        return "removed";
       }
+      return "none";
     } catch (e) {
+      return "offline";
     }
   }
   setInterval(() => {
-    if (on) hello();
-  }, 30 * 60 * 1e3);
+    if (!on) return;
+    const waiting = LK() || !X.cred && !X.demo;
+    if (waiting || Date.now() - lastHello > 30 * 60 * 1e3) hello2();
+  }, 60 * 1e3);
+  document.addEventListener("visibilitychange", () => {
+    if (on && !document.hidden && Date.now() - lastHello > 2e4) hello2();
+  });
   const LK = () => !$("lock").classList.contains("hide");
   $("lock").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-lk]");
     if (!b) return;
     if (b.dataset.lk === "exit") return askExit2();
-    $("lkSt").textContent = "\u05D1\u05D5\u05D3\u05E7\u2026";
-    await hello();
-    if (LK()) $("lkSt").textContent = "\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D4\u05D5\u05E4\u05E2\u05DC. \u05D0\u05D7\u05E8\u05D9 \u05D4\u05EA\u05E9\u05DC\u05D5\u05DD \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.";
+    $("lkSt").textContent = t("\u05D1\u05D5\u05D3\u05E7\u2026");
+    await hello2();
+    if (LK()) $("lkSt").textContent = t("\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D4\u05D5\u05E4\u05E2\u05DC. \u05D0\u05D7\u05E8\u05D9 \u05D4\u05EA\u05E9\u05DC\u05D5\u05DD \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.");
   });
   const UD = () => !$("updDlg").classList.contains("hide");
   let updInfo = null, updPrev = null, updBusy = false;
@@ -4072,7 +4850,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const j = await r.json(), n = +String(j.tag_name || "").replace(/\D/g, ""), a = (j.assets || []).find((x) => /\.apk$/i.test(x.name));
       if (!a || !n || n <= NativeNet.appVersion() || S.get("updSkip", 0) === n && Date.now() - S.get("updSkipAt", 0) < 864e5) return;
       updInfo = { n, url: a.browser_download_url, mb: (a.size / 1048576).toFixed(1) };
-      $("upTxt").textContent = "\u05D2\u05E8\u05E1\u05D4 ".concat(n, " \u05DE\u05D5\u05DB\u05E0\u05D4 \u05DC\u05D4\u05EA\u05E7\u05E0\u05D4 (").concat(updInfo.mb, "MB). \u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA, \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D5\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD.");
+      $("upTxt").textContent = t("\u05D2\u05E8\u05E1\u05D4 {n} \u05DE\u05D5\u05DB\u05E0\u05D4 \u05DC\u05D4\u05EA\u05E7\u05E0\u05D4 ({mb}MB). \u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA, \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D5\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD.", { n, mb: updInfo.mb });
       updPrev = document.activeElement;
       $("updDlg").classList.remove("hide");
       $("updDlg").querySelector("[data-up=go]").focus();
@@ -4080,21 +4858,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
   }
   window.__up = (ev, p) => {
-    const t = $("upTxt"), go3 = $("updDlg").querySelector("[data-up=go]");
+    const ut = $("upTxt"), go3 = $("updDlg").querySelector("[data-up=go]");
     if (ev === "progress") {
-      t.textContent = "\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E2\u05D3\u05DB\u05D5\u05DF\u2026 " + p + "%";
+      ut.textContent = t("\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E2\u05D3\u05DB\u05D5\u05DF\u2026") + " " + p + "%";
     } else if (ev === "perm") {
-      t.textContent = '\u05D0\u05E9\u05E8\u05D5 \u05DC"\u05E1\u05DC\u05D5\u05DF TV" \u05DC\u05D4\u05EA\u05E7\u05D9\u05DF \u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D5\u05EA (\u05DE\u05EA\u05D2 \u05D0\u05D7\u05D3), \u05D5\u05D0\u05D6 \u05D7\u05D6\u05E8\u05D5 \u05DC\u05DB\u05D0\u05DF.';
+      ut.textContent = t('\u05D0\u05E9\u05E8\u05D5 \u05DC"\u05E1\u05DC\u05D5\u05DF TV" \u05DC\u05D4\u05EA\u05E7\u05D9\u05DF \u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D5\u05EA (\u05DE\u05EA\u05D2 \u05D0\u05D7\u05D3), \u05D5\u05D0\u05D6 \u05D7\u05D6\u05E8\u05D5 \u05DC\u05DB\u05D0\u05DF.');
     } else if (ev === "install") {
       updBusy = false;
-      t.textContent = '\u05E0\u05E4\u05EA\u05D7 \u05DE\u05E1\u05DA \u05D4\u05D4\u05EA\u05E7\u05E0\u05D4 \u05E9\u05DC \u05D0\u05E0\u05D3\u05E8\u05D5\u05D0\u05D9\u05D3 \xB7 \u05DC\u05D7\u05E6\u05D5 "\u05E2\u05D3\u05DB\u05DF".';
+      ut.textContent = t('\u05E0\u05E4\u05EA\u05D7 \u05DE\u05E1\u05DA \u05D4\u05D4\u05EA\u05E7\u05E0\u05D4 \u05E9\u05DC \u05D0\u05E0\u05D3\u05E8\u05D5\u05D0\u05D9\u05D3 \xB7 \u05DC\u05D7\u05E6\u05D5 "\u05E2\u05D3\u05DB\u05DF".');
       go3.disabled = false;
-      go3.textContent = "\u05D4\u05EA\u05E7\u05E0\u05D4 \u05E9\u05D5\u05D1";
+      go3.textContent = t("\u05D4\u05EA\u05E7\u05E0\u05D4 \u05E9\u05D5\u05D1");
     } else if (ev === "error") {
       updBusy = false;
-      t.textContent = "\u05D4\u05D4\u05D5\u05E8\u05D3\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.";
+      ut.textContent = t("\u05D4\u05D4\u05D5\u05E8\u05D3\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.");
       go3.disabled = false;
-      go3.textContent = "\u05E0\u05D9\u05E1\u05D9\u05D5\u05DF \u05D7\u05D5\u05D6\u05E8";
+      go3.textContent = t("\u05E0\u05D9\u05E1\u05D9\u05D5\u05DF \u05D7\u05D5\u05D6\u05E8");
     }
   };
   $("updDlg").addEventListener("click", (e) => {
@@ -4104,10 +4882,26 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (!updInfo || updBusy) return;
     updBusy = true;
     b.disabled = true;
-    $("upTxt").textContent = "\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E2\u05D3\u05DB\u05D5\u05DF\u2026";
+    $("upTxt").textContent = t("\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E2\u05D3\u05DB\u05D5\u05DF\u2026");
     $("updDlg").querySelector("[data-up=later]").focus();
     NativeNet.update(updInfo.url);
   });
+  const LG = () => !$("langDlg").classList.contains("hide");
+  $("langDlg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lang]");
+    if (!b) return;
+    $("langDlg").classList.add("hide");
+    setLang2(b.dataset.lang);
+    if (LK()) $("lock").querySelector("[data-lk=re]").focus();
+    else if (mode === "home") showHome2();
+  });
+  $("mLang").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lang]");
+    if (!b) return;
+    setLang2(b.dataset.lang);
+    b.focus();
+  });
+  applyLang2();
   $("pwr").addEventListener("click", powerOn2);
   const KM = { ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right", Enter: "OK", PageUp: "ChUp", PageDown: "ChDown", Escape: "Back", Backspace: "Back", GoBack: "Back", BrowserBack: "Back", ContextMenu: "Menu", Home: "Menu", AudioVolumeUp: "VolUp", AudioVolumeDown: "VolDown", AudioVolumeMute: "Mute", ChannelUp: "ChUp", ChannelDown: "ChDown", Power: "Power", MediaPlayPause: "PlayPause", MediaStop: "Stop", MediaFastForward: "FF", MediaRewind: "RW", " ": "PlayPause", "+": "VolUp", "=": "VolUp", "-": "VolDown", g: "Guide", l: "Recall", m: "Menu", h: "Menu", i: "Info", f: "Fav", x: "Mute", p: "Power" };
   const KC = { 229: "Recall", 427: "ChUp", 428: "ChDown", 10009: "Back", 461: "Back", 403: "Fav", 404: "Guide", 405: "Info", 406: "Menu", 457: "Info", 458: "Guide", 415: "PlayPause", 19: "PlayPause", 413: "Stop", 417: "FF", 412: "RW" };
@@ -4141,15 +4935,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (ty == null) return;
     const d = ty - e.changedTouches[0].clientY;
     ty = null;
-    if (mode === "vodplay") {
-      osd2();
-      return;
-    }
     if (mode !== "live") return;
     Math.abs(d) > 50 ? tune2(cur + (d > 0 ? 1 : -1)) : showBanner2();
   });
   tv.addEventListener("click", () => {
-    mode === "vodplay" ? osd2() : showBanner2();
+    if (mode === "vodplay") {
+      $("vosd").classList.contains("hid") ? osd2() : hideOsd2();
+    } else showBanner2();
   });
   const EX = () => !$("exitDlg").classList.contains("hide");
   let exPrev = null;
@@ -4165,7 +4957,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   window.addEventListener("pagehide", savePos2);
   {
     const cv = +((navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || 0);
-    if (cv && cv < 80) setTimeout(() => toast2("\u05D2\u05E8\u05E1\u05EA \u05D4-WebView \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D9\u05E9\u05E0\u05D4 (" + cv + "). \u05DC\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05DC\u05D0\u05D4 \u05E2\u05D3\u05DB\u05E0\u05D5 \u05D0\u05EA Android System WebView \u05D1\u05D7\u05E0\u05D5\u05EA Play"), 2500);
+    if (cv && cv < 80) setTimeout(() => toast2(t("\u05D2\u05E8\u05E1\u05EA \u05D4-WebView \u05D1\u05DE\u05DB\u05E9\u05D9\u05E8 \u05D9\u05E9\u05E0\u05D4 ({n}). \u05DC\u05EA\u05E6\u05D5\u05D2\u05D4 \u05DE\u05DC\u05D0\u05D4 \u05E2\u05D3\u05DB\u05E0\u05D5 \u05D0\u05EA Android System WebView \u05D1\u05D7\u05E0\u05D5\u05EA Play", { n: cv })), 2500);
   }
   window.tvKey = (k) => {
     if (!on && k === "Back") return "exit";
