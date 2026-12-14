@@ -11,7 +11,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: gradle assembleRelease
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle assembleRelease --stacktrace 2>&1 | tee build.log
       - run: cp app/build/outputs/apk/release/*.apk SalonTV.apk
       - uses: actions/upload-artifact@v4
         with: { name: SalonTV-apk, path: SalonTV.apk }
@@ -21,3 +25,12 @@ jobs:
           name: Salon TV ${{ github.run_number }}
           make_latest: true
           files: SalonTV.apk
+      - name: Publish build log on failure
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-log
+          name: build log (failed build)
+          prerelease: true
+          make_latest: false
+          files: build.log

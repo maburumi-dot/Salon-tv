@@ -113,6 +113,14 @@ button {
   }
 }
 
+html.native, html.native body, html.native #tv {
+  background: none !important;
+}
+
+html.native #v {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, :before, :after {
     transition: none !important;
@@ -2382,6 +2390,18 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, play2 = function(u) {
     clearCard2();
     clearTimeout(sigT);
+    if (NP) {
+      nst.t = 0;
+      nst.d = NaN;
+      nst.r = 0;
+      nst.p = true;
+      NP.play(u, 0);
+      NP.volume(muted ? 0 : vol);
+      sigT = setTimeout(() => {
+        if (nst.r < 2) noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
+      }, 15e3);
+      return;
+    }
     if (hls) {
       hls.destroy();
       hls = null;
@@ -2397,9 +2417,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     const isH = /\.m3u8?(\?|$)|output=m3u8/i.test(u);
     if (isH && window.Hls && Hls.isSupported()) {
-      hls = new Hls({ enableWorker: true });
+      hls = new Hls({ enableWorker: true, backBufferLength: 30, maxBufferLength: 30, maxMaxBufferLength: 60, maxBufferSize: 30 * 1e3 * 1e3, capLevelToPlayerSize: true });
+      let rec = 0;
       hls.on(Hls.Events.ERROR, (e, d) => {
-        if (d.fatal) noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
+        if (!d.fatal) return;
+        if (rec++ < 2) {
+          d.type === Hls.ErrorTypes.MEDIA_ERROR ? hls.recoverMediaError() : hls.startLoad();
+        } else noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
       });
       hls.loadSource(u);
       hls.attachMedia(v);
@@ -2413,13 +2437,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }, 1e4);
   }, stopVideo2 = function() {
     clearTimeout(sigT);
+    if (NP) {
+      NP.stop();
+      nst.p = true;
+      nst.r = 0;
+    }
     if (hls) {
       hls.destroy();
       hls = null;
     }
-    v.pause();
-    v.removeAttribute("src");
-    v.load();
+    if (!NP) {
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+    }
     clearCard2();
     liveOn = false;
   }, tune2 = function(i) {
@@ -3231,12 +3262,68 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   const nx = noise.getContext("2d"), img = nx.createImageData(192, 108);
   let cardMsg = "", CT = { n: "", name: "" };
   let sigT;
+  const NP = window.NativePlayer || null;
+  const nst = { t: 0, d: NaN, p: true, r: 0, vol: 1, mu: false };
+  if (NP) {
+    document.documentElement.classList.add("native");
+    const def = (k, get, set) => {
+      try {
+        Object.defineProperty(v, k, { configurable: true, get, set });
+      } catch (e) {
+      }
+    };
+    def("currentTime", () => nst.t, (x) => {
+      nst.t = +x || 0;
+      NP.seek(nst.t);
+    });
+    def("duration", () => nst.d);
+    def("paused", () => nst.p);
+    def("readyState", () => nst.r);
+    def("volume", () => nst.vol, (x) => {
+      nst.vol = +x;
+      NP.volume(nst.mu ? 0 : nst.vol);
+    });
+    def("muted", () => nst.mu, (x) => {
+      nst.mu = !!x;
+      NP.volume(nst.mu ? 0 : nst.vol);
+    });
+    v.play = () => {
+      NP.resume();
+      return Promise.resolve();
+    };
+    v.pause = () => NP.pause();
+    const fire = (n) => v.dispatchEvent(new Event(n));
+    window.__np = (ev, a, b, msg2) => {
+      if (ev === "time") {
+        nst.t = a / 1e3;
+        nst.d = b > 0 ? b / 1e3 : Infinity;
+        fire("timeupdate");
+      } else if (ev === "ready") {
+        nst.r = 4;
+        fire("loadedmetadata");
+      } else if (ev === "playing") {
+        nst.p = false;
+        nst.r = 4;
+        fire("playing");
+        fire("play");
+      } else if (ev === "paused") {
+        nst.p = true;
+        fire("pause");
+      } else if (ev === "ended") {
+        nst.p = true;
+        fire("ended");
+      } else if (ev === "error") {
+        nst.r = 0;
+        noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
+      }
+    };
+  }
   v.addEventListener("playing", () => {
     clearCard2();
     clearTimeout(sigT);
   });
   v.addEventListener("error", () => {
-    if (v.getAttribute("src")) noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
+    if (!NP && v.getAttribute("src")) noSignal2("\u05D0\u05D9\u05DF \u05D0\u05D5\u05EA");
   });
   let bT;
   let buf = "", dT;

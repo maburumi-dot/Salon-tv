@@ -10,6 +10,21 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.FrameLayout;
+import android.view.ViewGroup;
+
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.ui.AspectRatioFrameLayout;
+import androidx.media3.ui.PlayerView;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
@@ -31,6 +46,12 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
     private static final int PICK = 41;
+    private ExoPlayer player;
+    private PlayerView pv;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean sentReady = false;
+    private int retries = 0;
+    private String curUrl = null;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -38,8 +59,14 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
-        setContentView(web);
+        web.setBackgroundColor(Color.TRANSPARENT);
+        setupPlayer();
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        ViewGroup.LayoutParams mp = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        root.addView(pv, mp);
+        root.addView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
         hideBars();
 
         WebSettings s = web.getSettings();
@@ -78,10 +105,132 @@ public class MainActivity extends Activity {
         });
         web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new NativeNet(), "NativeNet");
+        web.addJavascriptInterface(new NativePlayer(), "NativePlayer");
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.requestFocus();
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Hardware-decoded playback (ExoPlayer) drawn under the transparent WebView. */
+    private void setupPlayer() {
+        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+                .setUserAgent("VLC/3.0.20 LibVLC/3.0.20")
+                .setAllowCrossProtocolRedirects(true)
+                .setConnectTimeoutMs(15000)
+                .setReadTimeoutMs(20000);
+        player = new ExoPlayer.Builder(this)
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
+                .build();
+        pv = new PlayerView(this);
+        pv.setUseController(false);
+        pv.setFocusable(false);
+        pv.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
+        pv.setShutterBackgroundColor(Color.BLACK);
+        pv.setPlayer(player);
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onPlaybackStateChanged(int state) {
+                if (state == Player.STATE_READY && !sentReady) {
+                    sentReady = true;
+                    retries = 0;
+                    emit("ready", 0, 0);
+                } else if (state == Player.STATE_ENDED) {
+                    emit("ended", 0, 0);
+                }
+            }
+
+            @Override
+            public void onIsPlayingChanged(boolean playing) {
+                emit(playing ? "playing" : "paused", 0, 0);
+            }
+
+            @Override
+            public void onPlayerError(PlaybackException err) {
+                if (err.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    player.seekToDefaultPosition();
+                    player.prepare();
+                    return;
+                }
+                if (curUrl != null && retries < 2) {
+                    retries++;
+                    handler.postDelayed(() -> { if (curUrl != null) { player.prepare(); player.play(); } }, 1500);
+                    return;
+                }
+                emitError(err.getErrorCodeName());
+            }
+        });
+        handler.post(tick);
+    }
+
+    private final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            if (player != null && player.isPlaying()) {
+                long d = player.getDuration();
+                emit("time", player.getCurrentPosition(), d == C.TIME_UNSET ? -1 : d);
+            }
+            handler.postDelayed(this, 500);
+        }
+    };
+
+    private void emit(String ev, long a, long b) {
+        if (web != null) web.evaluateJavascript("window.__np&&__np('" + ev + "'," + a + "," + b + ")", null);
+    }
+
+    private void emitError(String msg) {
+        if (web != null) web.evaluateJavascript("window.__np&&__np('error',0,0," + JSONObject.quote(String.valueOf(msg)) + ")", null);
+    }
+
+    /** Called from JavaScript; every call is moved to the main thread. */
+    class NativePlayer {
+        @JavascriptInterface
+        public void play(final String url, final double startSec) {
+            runOnUiThread(() -> {
+                curUrl = url;
+                sentReady = false;
+                retries = 0;
+                MediaItem.Builder b = new MediaItem.Builder().setUri(url);
+                String u = url.toLowerCase();
+                if (u.contains(".m3u8") || u.contains("output=m3u8") || u.contains("output=hls")) b.setMimeType(MimeTypes.APPLICATION_M3U8);
+                player.setMediaItem(b.build());
+                player.prepare();
+                if (startSec > 1) player.seekTo((long) (startSec * 1000));
+                player.play();
+            });
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            runOnUiThread(() -> { curUrl = null; player.stop(); player.clearMediaItems(); });
+        }
+
+        @JavascriptInterface
+        public void pause() {
+            runOnUiThread(() -> player.pause());
+        }
+
+        @JavascriptInterface
+        public void resume() {
+            runOnUiThread(() -> player.play());
+        }
+
+        @JavascriptInterface
+        public void seek(final double sec) {
+            runOnUiThread(() -> player.seekTo((long) Math.max(0, sec * 1000)));
+        }
+
+        @JavascriptInterface
+        public void volume(final double v) {
+            runOnUiThread(() -> player.setVolume((float) Math.max(0, Math.min(1, v))));
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (player != null) { player.release(); player = null; }
+        super.onDestroy();
     }
 
     private void hideBars() {
@@ -145,6 +294,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         web.evaluateJavascript("window.tvPause&&tvPause()", null);
+        if (player != null) player.pause();
         super.onPause();
     }
 
