@@ -1,4 +1,9 @@
 plugins { id 'com.android.application' }
+
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '19') as Integer
+def ksFile = file('release.jks')
+def hasKey = ksFile.exists() && System.getenv('KEYSTORE_PASS')
+
 android {
     namespace 'com.salon.iptv'
     compileSdk 34
@@ -6,10 +11,20 @@ android {
         applicationId 'com.salon.iptv'
         minSdk 21
         targetSdk 34
-        versionCode 19
-        versionName '2.1'
+        versionCode runNo
+        versionName("2.2 (" + runNo + ")")
     }
-    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+    signingConfigs {
+        release {
+            if (hasKey) {
+                storeFile ksFile
+                storePassword System.getenv('KEYSTORE_PASS')
+                keyAlias 'salontv'
+                keyPassword System.getenv('KEYSTORE_PASS')
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig hasKey ? signingConfigs.release : signingConfigs.debug } }
     lint { checkReleaseBuilds false; abortOnError false }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
@@ -18,4 +33,5 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer:1.4.1'
     implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
     implementation 'androidx.media3:media3-ui:1.4.1'
+    implementation 'androidx.core:core:1.13.1'
 }

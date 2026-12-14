@@ -13,6 +13,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.FrameLayout;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.view.ViewGroup;
 
 import androidx.media3.common.C;
@@ -53,6 +56,7 @@ public class MainActivity extends Activity {
     private boolean sentReady = false;
     private int retries = 0;
     private String curUrl = null;
+    private File pendingApk = null;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -234,6 +238,41 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** In-app update: download the new APK and hand it to the Android installer. */
+    private void installApk(File f) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            pendingApk = f;
+            emitUpd("perm", 0);
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            } catch (Exception e) {
+                emitUpd("error", 0);
+            }
+            return;
+        }
+        pendingApk = null;
+        try {
+            Uri u = Build.VERSION.SDK_INT >= 24 ? FileProvider.getUriForFile(this, getPackageName() + ".files", f) : Uri.fromFile(f);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(u, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            emitUpd("install", 100);
+        } catch (Exception e) {
+            emitUpd("error", 0);
+        }
+    }
+
+    private void emitUpd(String ev, int pct) {
+        if (web != null) runOnUiThread(() -> web.evaluateJavascript("window.__up&&__up('" + ev + "'," + pct + ")", null));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pendingApk != null && (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls())) installApk(pendingApk);
+    }
+
     @Override
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
@@ -318,6 +357,52 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "";
             }
+        }
+
+        @JavascriptInterface
+        public int appVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
+        public void update(final String url) {
+            new Thread(() -> {
+                try {
+                    File dir = getExternalFilesDir(null);
+                    if (dir == null) dir = getFilesDir();
+                    File f = new File(dir, "update.apk");
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(60000);
+                    c.setInstanceFollowRedirects(true);
+                    int code = c.getResponseCode();
+                    if (code >= 400) { emitUpd("error", 0); return; }
+                    long len = c.getContentLength();
+                    InputStream in = c.getInputStream();
+                    FileOutputStream out = new FileOutputStream(f);
+                    byte[] buf = new byte[65536];
+                    long got = 0;
+                    int n, last = -1;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        got += n;
+                        if (len > 0) {
+                            int p = (int) (got * 100 / len);
+                            if (p != last) { last = p; emitUpd("progress", p); }
+                        }
+                    }
+                    out.close();
+                    in.close();
+                    c.disconnect();
+                    runOnUiThread(() -> installApk(f));
+                } catch (Throwable t) {
+                    emitUpd("error", 0);
+                }
+            }).start();
         }
 
         @JavascriptInterface

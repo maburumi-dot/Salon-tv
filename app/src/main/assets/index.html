@@ -679,6 +679,65 @@ html.native #v {
   margin-right: 8px;
 }
 
+.row {
+  cursor: pointer;
+}
+
+.hrt {
+  width: 46px;
+  height: 46px;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  flex: none;
+  place-items: center;
+  display: grid;
+}
+
+.hrt:not(:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
+  margin-left: 4px;
+}
+
+.hrt:not(:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))) {
+  margin-left: 4px;
+}
+
+.hrt:-webkit-any(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
+  margin-right: 4px;
+}
+
+.hrt:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi)) {
+  margin-right: 4px;
+}
+
+.hrt svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 26px;
+}
+
+.hrt.is {
+  color: var(--acc);
+}
+
+.hrt.is svg {
+  fill: currentColor;
+}
+
+.row.foc .hrt {
+  color: #fff;
+}
+
+.hrt.hf {
+  background: #fff;
+  box-shadow: 0 0 0 3px #fff;
+  color: var(--acc) !important;
+}
+
 .star {
   color: var(--acc);
   font-size: 20px;
@@ -707,7 +766,7 @@ html.native #v {
   font-weight: 500;
 }
 </style>
-<aside id="guide" aria-label="מדריך ערוצים"><div class="ghead"><h2>מדריך ערוצים</h2><span id="gClk"></span></div><div class="gbody"><div id="gGroups"></div><div id="gList"></div></div><div class="gfoot"><span><b>▲▼</b> בחירה</span><span><b>◀ ▶</b> קבוצות / ערוצים</span><span><b>OK</b> צפייה</span><span><b>F</b> מועדף</span><span><b>חזרה</b> מסך הבית</span></div></aside>
+<aside id="guide" aria-label="מדריך ערוצים"><div class="ghead"><h2>מדריך ערוצים</h2><span id="gClk"></span></div><div class="gbody"><div id="gGroups"></div><div id="gList"></div></div><div class="gfoot"><span><b>▲▼</b> בחירה</span><span><b>▶</b> קבוצות</span><span><b>OK</b> צפייה</span><span><b>◀ ♡</b> מועדף</span><span><b>חזרה</b> מסך הבית</span></div></aside>
 
 <style>#home {
   z-index: 22;
@@ -816,6 +875,16 @@ html.native #v {
   font-size:2.2vw;font-size:max(20px, min(2.2vw, 30px));
   font-weight: 700;
   display: flex;
+}
+
+.hrec h3 small {
+  color: var(--dim);
+  font-size: .75em;
+  font-weight: 500;
+}
+
+#hRec .chc {
+  width:11vw;width:max(130px, min(11vw, 190px));
 }
 
 .hrec h3 svg {
@@ -1088,7 +1157,7 @@ html.native #v {
 <div id="home" class="hide">
 <div class="htop"><div class="brand">סלון <i>TV</i></div><div class="hclock"><b id="hClk"></b><span id="hDate"></span></div>
 <div class="hbtns"><button class="hb f" data-go="acc" data-key="acc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="hAcc">חשבון</span></button><button class="hb f" data-go="reload" data-key="reload" aria-label="רענון רשימה"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></button><button class="hb f" data-go="search" data-key="search" aria-label="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="hb f" data-go="set" data-key="set" aria-label="הגדרות"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/></svg></button></div></div>
-<div class="hrec"><h3><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>נצפו לאחרונה</h3><div id="hRec"></div></div>
+<div class="hrec"><h3><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>נצפו לאחרונה<small id="hRecT"></small></h3><div id="hRec"></div></div>
 <div class="hbar">
 <div class="hs"><button class="ht f" data-go="free" data-key="free"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M8 2.5l4 3.5 4-3.5"/></svg><span><b>ערוצים חינם</b><span id="hcFree"></span></span></button><button class="hh2 f" data-go="fav-free" data-key="fav-free" aria-label="ערוצים חינם מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
 <div class="hs"><button class="ht f" data-go="prem" data-key="prem"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg><span><b>ערוצים פרימיום</b><span id="hcPrem"></span></span></button><button class="hh2 f" data-go="fav-prem" data-key="fav-prem" aria-label="ערוצי פרימיום מועדפים"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button></div>
@@ -2196,6 +2265,19 @@ label.chip input {
   font-size: 15px !important;
 }
 
+#updDlg {
+  z-index: 85;
+  background: rgba(3, 10, 12, .8);
+  place-items: center;
+  padding: 16px;
+  display: grid;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
 #exitDlg {
   z-index: 80;
   background: rgba(3, 10, 12, .8);
@@ -2258,6 +2340,7 @@ label.chip input {
 <div class="exbtns"><button class="exb f a" data-lk="re">בדיקה מחדש</button><button class="exb f" data-lk="exit">יציאה</button></div>
 <p class="lkst" id="lkSt" aria-live="polite"></p>
 </div></div>
+<div id="updDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="upT"><div class="exbox"><h2 id="upT">עדכון זמין</h2><p id="upTxt" style="margin:-8px 0 20px;color:var(--dim)"></p><div class="exbtns"><button class="exb f a" data-up="go">עדכון עכשיו</button><button class="exb f" data-up="later">אחר כך</button></div></div></div>
 <div id="exitDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="exT"><div class="exbox"><h2 id="exT">לצאת מהאפליקציה?</h2><div class="exbtns"><button class="exb f a" data-ex="yes">יציאה</button><button class="exb f" data-ex="no">ביטול</button></div></div></div>
 
 <script src="hls.min.js"></script>
@@ -2464,6 +2547,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       cur = i;
     }
     S.set("last." + liveSet, chans[i].url);
+    pushHist2(liveSet, chans[i].url);
     CT = { n: chans[i].n, name: chans[i].name };
     liveOn = true;
     play2(chans[i].url);
@@ -2524,10 +2608,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     chans.forEach((c, i) => {
       (m[c.group] || (gs.push(c.group), m[c.group] = [])).push(i);
     });
-    IDX = { gs: ["\u05D4\u05DB\u05DC", "\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD", ...gs], m, all: chans.map((c, i) => i) };
+    IDX = { gs: ["\u05D4\u05DB\u05DC", "\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD", "\u05E0\u05E6\u05E4\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4", ...gs], m, all: chans.map((c, i) => i), pos: new Map(chans.map((c, i) => [c.url, i])) };
+  }, pushHist2 = function(set, url) {
+    const h = hist(set).filter((u) => u !== url);
+    h.unshift(url);
+    S.set("hist." + set, h.slice(0, 30));
   }, list2 = function(gi = G.gi) {
     const g = IDX.gs[gi];
-    return gi === 0 ? IDX.all : gi === 1 ? IDX.all.filter((i) => favs.has(chans[i].url)) : IDX.m[g] || [];
+    return gi === 0 ? IDX.all : gi === 1 ? IDX.all.filter((i) => favs.has(chans[i].url)) : gi === 2 ? hist(liveSet).map((u) => IDX.pos && IDX.pos.get(u)).filter((i) => i != null) : IDX.m[g] || [];
   }, renderGroups2 = function() {
     $("gGroups").innerHTML = IDX.gs.map((g, i) => '<button class="gi" data-gi="'.concat(i, '">').concat(esc(g), "</button>")).join("");
     markGroups2();
@@ -2546,32 +2634,49 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (force || key3 !== W.key || G.ci < W.s + 4 && W.s > 0 || G.ci > W.e - 5 && W.e < L.length) {
       const s = Math.max(0, G.ci - 20), e = Math.min(L.length, s + 50);
       W = { s, e, key: key3 };
-      $("gList").innerHTML = L.length ? L.slice(s, e).map((ix, k) => rowHtml(ix, s + k)).join("") : '<p class="empty">\u05D0\u05D9\u05DF \u05DB\u05D0\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF. \u05E1\u05DE\u05E0\u05D5 \u05E2\u05E8\u05D5\u05E5 \u05D1-F \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D5\u05E1\u05D9\u05E3 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD.</p>';
+      $("gList").innerHTML = L.length ? L.slice(s, e).map((ix, k) => rowHtml(ix, s + k)).join("") : '<p class="empty">'.concat(G.gi === 1 ? "\u05D0\u05D9\u05DF \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF. \u05E1\u05DE\u05E0\u05D5 \u05E2\u05E8\u05D5\u05E5, \u05DC\u05D7\u05E6\u05D5 \u25C0 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05D2\u05D9\u05E2 \u05DC\u05DC\u05D1 \u05D5\u05D0\u05D6 OK." : G.gi === 2 ? "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05E6\u05E4\u05D9\u05EA\u05DD \u05D1\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05DB\u05D0\u05DF." : "\u05D0\u05D9\u05DF \u05DB\u05D0\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD.", "</p>");
     }
     markList2();
   }, markList2 = function() {
-    const o = $("gList").querySelector(".foc");
-    if (o) o.classList.remove("foc");
+    const g = $("gList");
+    for (const o of g.querySelectorAll(".foc,.hf")) o.classList.remove("foc", "hf");
     if (!G.col) return;
-    const r = $("gList").querySelector('[data-j="'.concat(G.ci, '"]'));
+    const r = g.querySelector('[data-j="'.concat(G.ci, '"]'));
     if (r) {
       r.classList.add("foc");
+      if (G.col === 2) r.querySelector(".hrt").classList.add("hf");
       r.scrollIntoView({ block: "nearest" });
     }
+  }, favRow2 = function(ix) {
+    toggleFav2(chans[ix]);
+    const r = $("gList").querySelector('[data-ix="'.concat(ix, '"]'));
+    if (r) {
+      const f = favs.has(chans[ix].url), h = r.querySelector(".hrt");
+      h.classList.toggle("is", f);
+      h.setAttribute("aria-label", f ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD");
+    }
+    if (G.gi === 1) renderList2(true);
   }, openGuide2 = function() {
     if (!chans.length) {
       openMenu2();
       return;
     }
     G.open = true;
-    G.gi = 0;
     G.col = 1;
-    G.ci = Math.max(0, cur);
+    const gi = S.get("ggi." + liveSet, 0);
+    G.gi = gi < IDX.gs.length ? gi : 0;
+    const L = list2();
+    let j = L.indexOf(cur);
+    if (j < 0 && G.gi !== 0) {
+      j = 0;
+    }
+    G.ci = Math.max(0, j < 0 ? cur : j);
     renderGroups2();
     renderList2(true);
     $("guide").classList.add("open");
     $("banner").classList.remove("show");
   }, closeGuide2 = function() {
+    if (G.open) S.set("ggi." + liveSet, G.gi);
     G.open = false;
     clearTimeout(lT);
     $("guide").classList.remove("open");
@@ -2599,22 +2704,41 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     else if (k === "ChUp") G.ci = Math.max(0, G.ci - 8);
     else if (k === "ChDown") G.ci = Math.min(L.length - 1, G.ci + 8);
     else if (k === "Right") {
+      if (G.col === 2) {
+        G.col = 1;
+        return markList2();
+      }
       G.col = 0;
       markGroups2();
       return markList2();
-    } else if (k === "Left" || k === "OK" && !G.col) {
+    } else if (k === "Left") {
+      if (G.col === 0) {
+        G.col = 1;
+        clearTimeout(lT);
+        markGroups2();
+        return renderList2();
+      }
+      if (G.col === 1 && L.length) {
+        G.col = 2;
+        return markList2();
+      }
+      return;
+    } else if (k === "OK" && !G.col) {
       G.col = 1;
       clearTimeout(lT);
       markGroups2();
       return renderList2();
+    } else if (k === "OK" && G.col === 2) {
+      if (L[G.ci] != null) favRow2(L[G.ci]);
+      return markList2();
     } else if (k === "OK") {
       if (L[G.ci] != null) {
         tune2(L[G.ci]);
         return closeGuide2();
       }
     } else if (k === "Fav" && L[G.ci] != null) {
-      toggleFav2(chans[L[G.ci]]);
-      return renderList2(true);
+      favRow2(L[G.ci]);
+      return markList2();
     } else if (k === "Menu") {
       closeGuide2();
       return showHome2();
@@ -2667,21 +2791,42 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, renderHome2 = function() {
     var _a;
     $("hAcc").textContent = X.demo ? "\u05D4\u05D3\u05D2\u05DE\u05D4" : X.cred ? X.cred.u : "\u05D7\u05E9\u05D1\u05D5\u05DF";
-    const seen = /* @__PURE__ */ new Set();
-    recItems = resume().filter((r) => {
-      const k = r.type + ":" + r.item.id;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    }).slice(0, 20);
-    $("hRec").innerHTML = recItems.length ? recItems.map((r, i) => poster2(r.item, "r:" + i, r.type === "movie" && r.d ? Math.round(r.t / r.d * 100) : 0)).join("") : '<p class="hempty">\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D4\u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05D4\u05E1\u05D3\u05E8\u05D5\u05EA \u05E9\u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA.</p>';
+    renderRec2();
     renderCounts2();
     const u = S.get("uinfo", null);
     const exp = u && +u.exp_date ? new Date(u.exp_date * 1e3).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "";
     const LS = licState2();
     const did = "<span>\u05DE\u05D6\u05D4\u05D4 \u05DE\u05DB\u05E9\u05D9\u05E8: <b>".concat(esc(devId2().id), "</b></span>") + (LS && !LS.locked && LS.left <= 60 ? "<span>".concat(LS.trial ? "\u05EA\u05E7\u05D5\u05E4\u05EA \u05E0\u05D9\u05E1\u05D9\u05D5\u05DF" : "\u05E8\u05D9\u05E9\u05D9\u05D5\u05DF", ": <b>").concat(LS.left === 1 ? "\u05E0\u05D5\u05EA\u05E8 \u05D9\u05D5\u05DD \u05D0\u05D7\u05D3" : "\u05E0\u05D5\u05EA\u05E8\u05D5 " + LS.left + " \u05D9\u05DE\u05D9\u05DD", "</b></span>") : "");
     $("hFoot").innerHTML = did + (!X.cred && !X.demo ? '<span>\u05D0\u05D9\u05DF \u05D7\u05E9\u05D1\u05D5\u05DF \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD \xB7 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD" \u05DB\u05D3\u05D9 \u05DC\u05D4\u05DB\u05E0\u05D9\u05E1 \u05D7\u05E9\u05D1\u05D5\u05DF IPTV</span>' : X.demo ? "<span>\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \xB7 \u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF Xtream \u05D1\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05E9\u05DC\u05DB\u05DD</span>" : u ? ["<span>\u05D7\u05E9\u05D1\u05D5\u05DF: <b>".concat(esc(u.username || ((_a = X.cred) == null ? void 0 : _a.u) || ""), "</b></span>"), exp && "<span>\u05D4\u05DE\u05E0\u05D5\u05D9 \u05D1\u05EA\u05D5\u05E7\u05E3 \u05E2\u05D3: <b>".concat(esc(exp), "</b></span>"), u.max_connections && "<span>\u05D7\u05D9\u05D1\u05D5\u05E8\u05D9\u05DD: <b>".concat(esc(u.active_cons || 0), "/").concat(esc(u.max_connections), "</b></span>"), u.status && "<span>\u05E1\u05D8\u05D8\u05D5\u05E1: <b>".concat(esc(u.status === "Active" ? "\u05E4\u05E2\u05D9\u05DC" : u.status), "</b></span>")].filter(Boolean).join("") : "");
+  }, renderRec2 = function() {
+    const a = homeArea;
+    $("hRecT").textContent = " \xB7 " + AREA[a];
+    if (a === "free" || a === "prem") {
+      const L = a === "free" ? freeChans : baseChans, pos = new Map(L.map((c) => [c.url, c]));
+      recCh = hist(a === "free" ? "free" : "premium").map((u) => pos.get(u)).filter(Boolean).slice(0, 20);
+      $("hRec").innerHTML = recCh.length ? recCh.map((c, i) => '<button class="chc f" data-key="rc:'.concat(i, '">').concat(logo(c), "<b>").concat(esc(c.n + " \xB7 " + c.name), "</b></button>")).join("") : '<p class="hempty">\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 '.concat(AREA[a], " \u05E9\u05E6\u05E4\u05D9\u05EA\u05DD \u05D1\u05D4\u05DD \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4.</p>");
+    } else {
+      const seen = /* @__PURE__ */ new Set();
+      recItems = resume().filter((r) => r.type === a).filter((r) => {
+        const k = r.item.id;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      }).slice(0, 20);
+      $("hRec").innerHTML = recItems.length ? recItems.map((r, i) => poster2(r.item, "r:" + i, r.type === "movie" && r.d ? Math.round(r.t / r.d * 100) : 0)).join("") : '<p class="hempty">\u05DB\u05D0\u05DF \u05D9\u05D5\u05E4\u05D9\u05E2\u05D5 \u05D4'.concat(AREA[a], " \u05E9\u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E8\u05D0\u05D5\u05EA.</p>");
+    }
+  }, playChannel2 = function(set, url) {
+    const L = set === "free" ? freeChans : baseChans;
+    if (!L.length) return goLive2(set);
+    stopVideo2();
+    useSet2(set);
+    const i = chans.findIndex((c) => c.url === url);
+    cur = i < 0 ? 0 : i;
+    mode = "live";
+    $("home").classList.add("hide");
+    tune2(cur);
   }, renderCounts2 = function() {
+    if (typeof renderRec2 === "function" && !$("hRec").contains(document.activeElement)) renderRec2();
     $("hcFree").textContent = freeChans.length ? nf(freeChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : scanning ? "\u05E1\u05D5\u05E8\u05E7 \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD\u2026" : "\u05DC\u05D7\u05E6\u05D5 \u05DC\u05E1\u05E8\u05D9\u05E7\u05D4";
     $("hcPrem").textContent = baseChans.length ? nf(baseChans.length) + " \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD" : logging ? "\u05DE\u05EA\u05D7\u05D1\u05E8\u2026" : X.cred || X.demo ? "\u05D0\u05D9\u05DF \u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05D9\u05DD" : "\u05D4\u05DB\u05E0\u05E1\u05EA \u05D7\u05E9\u05D1\u05D5\u05DF IPTV";
     for (const [t, id] of [["movie", "hcMovie"], ["series", "hcSeries"]]) {
@@ -3027,6 +3172,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("lock").classList.add("hide");
     $("lkSt").textContent = "";
     showHome2();
+  }, closeUpd2 = function() {
+    if (updBusy) return;
+    $("updDlg").classList.add("hide");
+    if (updInfo) {
+      S.set("updSkip", updInfo.n);
+      S.set("updSkipAt", Date.now());
+    }
+    if (updPrev && updPrev.focus) updPrev.focus();
   }, powerOn2 = function() {
     on = true;
     $("standby").classList.add("hide");
@@ -3046,6 +3199,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       refreshOpen(false);
     }
     hello();
+    setTimeout(checkUpdate, 6e3);
   }, powerOff2 = function() {
     on = false;
     closeGuide2();
@@ -3074,6 +3228,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         const a = document.activeElement;
         if (a && a.dataset.lk) a.click();
         else $("lock").querySelector("[data-lk=re]").click();
+        return;
+      }
+      return;
+    }
+    if (UD()) {
+      if (k === "Back") return closeUpd2();
+      if (k === "Left" || k === "Right") {
+        const bs = [...$("updDlg").querySelectorAll(".exb:not([disabled])")];
+        const i = bs.indexOf(document.activeElement);
+        if (bs.length) bs[(i + 1) % bs.length].focus();
+        return;
+      }
+      if (k === "OK") {
+        const a = document.activeElement;
+        if (a && a.dataset.up) a.click();
         return;
       }
       return;
@@ -3177,7 +3346,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       toast2("\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4");
     }
   };
-  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, xtreamFromUrl = xtreamFromUrl2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, devId = devId2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
+  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, pushHist = pushHist2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, favRow = favRow2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderRec = renderRec2, playChannel = playChannel2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, playVod = playVod2, osd = osd2, savePos = savePos2, exitVod = exitVod2, vodKey = vodKey2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, xtreamFromUrl = xtreamFromUrl2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, devId = devId2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, closeUpd = closeUpd2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
   const $ = (id) => document.getElementById(id);
   const v = $("v"), tv = $("tv"), card = $("card"), noise = $("noise");
   const S = { get(k, d) {
@@ -3330,11 +3499,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   let vT;
   let tT;
   const G = { open: false, col: 1, gi: 0, ci: 0 };
-  let IDX = { gs: ["\u05D4\u05DB\u05DC", "\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD"], m: {}, all: [] }, W = { s: 0, e: 0, key: "" }, lT;
+  let IDX = { gs: ["\u05D4\u05DB\u05DC", "\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD", "\u05E0\u05E6\u05E4\u05D5 \u05DC\u05D0\u05D7\u05E8\u05D5\u05E0\u05D4"], m: {}, all: [] }, W = { s: 0, e: 0, key: "" }, lT;
+  const HEART = '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
   const groups = () => IDX.gs;
+  const hist = (set) => S.get("hist." + set, []);
   const rowHtml = (ix, j) => {
-    const c = chans[ix];
-    return '<button class="row'.concat(ix === cur ? " on" : "", '" data-ix="').concat(ix, '" data-j="').concat(j, '"><span class="rn">').concat(c.n, "</span>").concat(logo(c), '<span class="rt">').concat(esc(c.name), "<small>").concat(esc(c.group), "</small></span>").concat(favs.has(c.url) ? '<span class="star">\u2605</span>' : "", "</button>");
+    const c = chans[ix], f = favs.has(c.url);
+    return '<div class="row'.concat(ix === cur ? " on" : "", '" data-ix="').concat(ix, '" data-j="').concat(j, '"><span class="rn">').concat(c.n, "</span>").concat(logo(c), '<span class="rt">').concat(esc(c.name), "<small>").concat(esc(c.group), '</small></span><button class="hrt').concat(f ? " is" : "", '" data-hrt="').concat(ix, '" tabindex="-1" aria-label="').concat(f ? "\u05D4\u05E1\u05E8\u05D4 \u05DE\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD" : "\u05D4\u05D5\u05E1\u05E4\u05D4 \u05DC\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD", '">').concat(HEART, "</button></div>");
   };
   $("gGroups").addEventListener("click", (e) => {
     const b = e.target.closest("[data-gi]");
@@ -3360,13 +3531,36 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
   }, { passive: true });
   $("gList").addEventListener("click", (e) => {
+    const h = e.target.closest("[data-hrt]");
+    if (h) {
+      e.stopPropagation();
+      return favRow2(+h.dataset.hrt);
+    }
     const b = e.target.closest("[data-ix]");
     if (!b) return;
     tune2(+b.dataset.ix);
     closeGuide2();
   });
-  let homeFk = "live", recItems = [], preT = null;
+  let homeFk = S.get("homeArea", "free"), recItems = [], preT = null;
+  let homeArea = S.get("homeArea", "free"), recCh = [];
+  const AREA = { free: "\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD \u05D7\u05D9\u05E0\u05DD", prem: "\u05E2\u05E8\u05D5\u05E6\u05D9 \u05E4\u05E8\u05D9\u05DE\u05D9\u05D5\u05DD", movie: "\u05E1\u05E8\u05D8\u05D9\u05DD", series: "\u05E1\u05D3\u05E8\u05D5\u05EA" };
+  $("home").addEventListener("focusin", (e) => {
+    const b = e.target.closest(".hbar [data-go]");
+    if (!b) return;
+    const a = b.dataset.go.replace("fav-", "");
+    if (AREA[a] && a !== homeArea) {
+      homeArea = a;
+      S.set("homeArea", a);
+      renderRec2();
+    }
+  });
   $("home").addEventListener("click", (e) => {
+    const q = e.target.closest('[data-key^="rc:"]');
+    if (q) {
+      homeFk = homeArea;
+      const c = recCh[+q.dataset.key.slice(3)];
+      return playChannel2(homeArea === "free" ? "free" : "premium", c.url);
+    }
     const p = e.target.closest('[data-key^="r:"]');
     if (p) {
       homeFk = p.dataset.key;
@@ -3805,7 +3999,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("oSel").addEventListener("change", () => S.set("openSel", [...$("oSel").querySelectorAll("input:checked")].map((x) => x.value)));
     $("oGo").addEventListener("click", () => refreshOpen(true));
   }
-  const SB = "https://puqanecvfwixxjafajgg.supabase.co", SBK = "sb_publishable_tD5eNdzT6r17_H_4S4kTag_-kBE4Ay7", APPV = "1.14";
+  const SB = "https://puqanecvfwixxjafajgg.supabase.co", SBK = "sb_publishable_tD5eNdzT6r17_H_4S4kTag_-kBE4Ay7", APPV = "2.2";
   const fnv = (t) => {
     let h = 2166136261;
     for (let i = 0; i < t.length; i++) {
@@ -3867,6 +4061,52 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     $("lkSt").textContent = "\u05D1\u05D5\u05D3\u05E7\u2026";
     await hello();
     if (LK()) $("lkSt").textContent = "\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05D4\u05D5\u05E4\u05E2\u05DC. \u05D0\u05D7\u05E8\u05D9 \u05D4\u05EA\u05E9\u05DC\u05D5\u05DD \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.";
+  });
+  const UD = () => !$("updDlg").classList.contains("hide");
+  let updInfo = null, updPrev = null, updBusy = false;
+  async function checkUpdate() {
+    if (!window.NativeNet || !NativeNet.appVersion || !NativeNet.update) return;
+    try {
+      const r = await nfetch("https://api.github.com/repos/maburumi-dot/Salon-tv/releases/latest");
+      if (!r.ok) return;
+      const j = await r.json(), n = +String(j.tag_name || "").replace(/\D/g, ""), a = (j.assets || []).find((x) => /\.apk$/i.test(x.name));
+      if (!a || !n || n <= NativeNet.appVersion() || S.get("updSkip", 0) === n && Date.now() - S.get("updSkipAt", 0) < 864e5) return;
+      updInfo = { n, url: a.browser_download_url, mb: (a.size / 1048576).toFixed(1) };
+      $("upTxt").textContent = "\u05D2\u05E8\u05E1\u05D4 ".concat(n, " \u05DE\u05D5\u05DB\u05E0\u05D4 \u05DC\u05D4\u05EA\u05E7\u05E0\u05D4 (").concat(updInfo.mb, "MB). \u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA, \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05D5\u05D4\u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E0\u05E9\u05DE\u05E8\u05D9\u05DD.");
+      updPrev = document.activeElement;
+      $("updDlg").classList.remove("hide");
+      $("updDlg").querySelector("[data-up=go]").focus();
+    } catch (e) {
+    }
+  }
+  window.__up = (ev, p) => {
+    const t = $("upTxt"), go3 = $("updDlg").querySelector("[data-up=go]");
+    if (ev === "progress") {
+      t.textContent = "\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E2\u05D3\u05DB\u05D5\u05DF\u2026 " + p + "%";
+    } else if (ev === "perm") {
+      t.textContent = '\u05D0\u05E9\u05E8\u05D5 \u05DC"\u05E1\u05DC\u05D5\u05DF TV" \u05DC\u05D4\u05EA\u05E7\u05D9\u05DF \u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D5\u05EA (\u05DE\u05EA\u05D2 \u05D0\u05D7\u05D3), \u05D5\u05D0\u05D6 \u05D7\u05D6\u05E8\u05D5 \u05DC\u05DB\u05D0\u05DF.';
+    } else if (ev === "install") {
+      updBusy = false;
+      t.textContent = '\u05E0\u05E4\u05EA\u05D7 \u05DE\u05E1\u05DA \u05D4\u05D4\u05EA\u05E7\u05E0\u05D4 \u05E9\u05DC \u05D0\u05E0\u05D3\u05E8\u05D5\u05D0\u05D9\u05D3 \xB7 \u05DC\u05D7\u05E6\u05D5 "\u05E2\u05D3\u05DB\u05DF".';
+      go3.disabled = false;
+      go3.textContent = "\u05D4\u05EA\u05E7\u05E0\u05D4 \u05E9\u05D5\u05D1";
+    } else if (ev === "error") {
+      updBusy = false;
+      t.textContent = "\u05D4\u05D4\u05D5\u05E8\u05D3\u05D4 \u05E0\u05DB\u05E9\u05DC\u05D4. \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8 \u05D5\u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1.";
+      go3.disabled = false;
+      go3.textContent = "\u05E0\u05D9\u05E1\u05D9\u05D5\u05DF \u05D7\u05D5\u05D6\u05E8";
+    }
+  };
+  $("updDlg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-up]");
+    if (!b) return;
+    if (b.dataset.up === "later") return closeUpd2();
+    if (!updInfo || updBusy) return;
+    updBusy = true;
+    b.disabled = true;
+    $("upTxt").textContent = "\u05DE\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E2\u05D3\u05DB\u05D5\u05DF\u2026";
+    $("updDlg").querySelector("[data-up=later]").focus();
+    NativeNet.update(updInfo.url);
   });
   $("pwr").addEventListener("click", powerOn2);
   const KM = { ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right", Enter: "OK", PageUp: "ChUp", PageDown: "ChDown", Escape: "Back", Backspace: "Back", GoBack: "Back", BrowserBack: "Back", ContextMenu: "Menu", Home: "Menu", AudioVolumeUp: "VolUp", AudioVolumeDown: "VolDown", AudioVolumeMute: "Mute", ChannelUp: "ChUp", ChannelDown: "ChDown", Power: "Power", MediaPlayPause: "PlayPause", MediaStop: "Stop", MediaFastForward: "FF", MediaRewind: "RW", " ": "PlayPause", "+": "VolUp", "=": "VolUp", "-": "VolDown", g: "Guide", l: "Recall", m: "Menu", h: "Menu", i: "Info", f: "Fav", x: "Mute", p: "Power" };
