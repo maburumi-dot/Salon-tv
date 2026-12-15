@@ -24,6 +24,7 @@ import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.AspectRatioFrameLayout;
@@ -45,6 +46,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -57,14 +63,43 @@ public class MainActivity extends Activity {
     private int retries = 0;
     private String curUrl = null;
     private File pendingApk = null;
+    /** True once the page process died: the old WebView must not be touched again. */
+    private volatile boolean webDead = false;
+
+    /** Keeps the reason of the last crash so the next launch can show it. */
+    private void logCrash(String what) {
+        try {
+            String head = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())
+                    + " | " + Build.MANUFACTURER + " " + Build.MODEL + " | Android " + Build.VERSION.RELEASE
+                    + " | v" + getPackageManager().getPackageInfo(getPackageName(), 0).versionCode + "\n";
+            FileOutputStream o = new FileOutputStream(new File(getFilesDir(), "crash.txt"), false);
+            o.write((head + what).getBytes("UTF-8"));
+            o.close();
+        } catch (Throwable ignored) {}
+    }
+
+    private void js(String code) {
+        if (web == null || webDead) return;
+        try { web.evaluateJavascript(code, null); } catch (Throwable ignored) {}
+    }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, ex) -> {
+            StringWriter sw = new StringWriter();
+            ex.printStackTrace(new PrintWriter(sw));
+            String st = sw.toString();
+            logCrash("thread " + t.getName() + "\n" + (st.length() > 6000 ? st.substring(0, 6000) : st));
+            if (prev != null) prev.uncaughtException(t, ex);
+        });
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
+        // Keep the page process alive while video plays (Android kills "unimportant" page processes first).
+        if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         setupPlayer();
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -111,8 +146,19 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                // The page ran out of memory: restart the screen instead of closing the app.
-                runOnUiThread(() -> recreate());
+                // The page process died (crash or out of memory). Drop that WebView at once and rebuild
+                // the screen; touching the dead WebView again is what makes Android close the app.
+                webDead = true;
+                boolean crashed = Build.VERSION.SDK_INT >= 26 && detail.didCrash();
+                logCrash("page process gone (" + (crashed ? "crashed" : "killed for memory") + ")");
+                handler.removeCallbacksAndMessages(null);
+                try {
+                    ViewGroup parent = (ViewGroup) view.getParent();
+                    if (parent != null) parent.removeView(view);
+                    view.destroy();
+                } catch (Throwable ignored) {}
+                if (view == web) web = null;
+                handler.post(() -> recreate());
                 return true;
             }
         });
@@ -131,8 +177,13 @@ public class MainActivity extends Activity {
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(15000)
                 .setReadTimeoutMs(20000);
+        // Smaller buffer than the default: less memory on TVs and phones with big (4K) streams.
+        DefaultLoadControl load = new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(15000, 30000, 1500, 3000)
+                .build();
         player = new ExoPlayer.Builder(this)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(http))
+                .setLoadControl(load)
                 .build();
         pv = new PlayerView(this);
         pv.setUseController(false);
@@ -187,11 +238,11 @@ public class MainActivity extends Activity {
     };
 
     private void emit(String ev, long a, long b) {
-        if (web != null) web.evaluateJavascript("window.__np&&__np('" + ev + "'," + a + "," + b + ")", null);
+        js("window.__np&&__np('" + ev + "'," + a + "," + b + ")");
     }
 
     private void emitError(String msg) {
-        if (web != null) web.evaluateJavascript("window.__np&&__np('error',0,0," + JSONObject.quote(String.valueOf(msg)) + ")", null);
+        js("window.__np&&__np('error',0,0," + JSONObject.quote(String.valueOf(msg)) + ")");
     }
 
     /** Called from JavaScript; every call is moved to the main thread. */
@@ -264,7 +315,7 @@ public class MainActivity extends Activity {
     }
 
     private void emitUpd(String ev, int pct) {
-        if (web != null) runOnUiThread(() -> web.evaluateJavascript("window.__up&&__up('" + ev + "'," + pct + ")", null));
+        runOnUiThread(() -> js("window.__up&&__up('" + ev + "'," + pct + ")"));
     }
 
     @Override
@@ -277,10 +328,12 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         if (player != null) { player.release(); player = null; }
+        if (web != null && !webDead) { try { web.destroy(); } catch (Throwable ignored) {} }
         super.onDestroy();
     }
 
     private void hideBars() {
+        if (web == null) return;
         web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
@@ -313,6 +366,7 @@ public class MainActivity extends Activity {
             case KeyEvent.KEYCODE_LAST_CHANNEL: k = "Recall"; break;
         }
         if (k == null) return super.dispatchKeyEvent(e);
+        if (web == null || webDead) return true;
         if (e.getAction() == KeyEvent.ACTION_UP) {
             final String key = k;
             web.evaluateJavascript("window.tvKey?tvKey(" + JSONObject.quote(key) + "):'exit'", v -> {
@@ -340,7 +394,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        web.evaluateJavascript("window.tvPause&&tvPause()", null);
+        js("window.tvPause&&tvPause()");
         if (player != null) player.pause();
         super.onPause();
     }
@@ -405,6 +459,23 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        /** Text of the last crash (and forgets it), or "" when the app closed normally. */
+        @JavascriptInterface
+        public String lastCrash() {
+            try {
+                File f = new File(getFilesDir(), "crash.txt");
+                if (!f.exists()) return "";
+                byte[] b = new byte[(int) Math.min(f.length(), 8000)];
+                java.io.FileInputStream in = new java.io.FileInputStream(f);
+                int n = in.read(b);
+                in.close();
+                f.delete();
+                return n > 0 ? new String(b, 0, n, "UTF-8") : "";
+            } catch (Throwable t) {
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public void exit() {
             runOnUiThread(() -> finishAndRemoveTask());
@@ -459,7 +530,10 @@ public class MainActivity extends Activity {
                             if (Character.isHighSurrogate(body.charAt(end - 1))) end--;
                             final String js = "window.__nc&&__nc(" + qid + "," + JSONObject.quote(body.substring(i, end)) + ")";
                             final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
-                            runOnUiThread(() -> web.evaluateJavascript(js, r -> done.countDown()));
+                            runOnUiThread(() -> {
+                                if (web == null || webDead) { done.countDown(); return; }
+                                try { web.evaluateJavascript(js, r -> done.countDown()); } catch (Throwable t) { done.countDown(); }
+                            });
                             done.await(10, java.util.concurrent.TimeUnit.SECONDS);
                             i = end;
                         }
@@ -469,7 +543,7 @@ public class MainActivity extends Activity {
                     last = ok ? body.substring(i) : "too_large";
                 }
                 final String js = "window.__nr&&__nr(" + qid + "," + ok + "," + JSONObject.quote(last) + ")";
-                runOnUiThread(() -> web.evaluateJavascript(js, null));
+                runOnUiThread(() -> MainActivity.this.js(js));
             }).start();
         }
     }

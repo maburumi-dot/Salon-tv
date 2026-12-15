@@ -2670,6 +2670,19 @@ label.chip input {
   font-size: 15px !important;
 }
 
+#crDlg {
+  z-index: 96;
+  background: rgba(3, 10, 12, .85);
+  place-items: center;
+  padding: 16px;
+  display: grid;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
 #updDlg {
   z-index: 85;
   background: rgba(3, 10, 12, .8);
@@ -2745,6 +2758,7 @@ label.chip input {
 <div class="exbtns"><button class="exb f a" data-lk="re" data-t="בדיקה מחדש">בדיקה מחדש</button><button class="exb f" data-lk="exit" data-t="יציאה">יציאה</button></div>
 <p class="lkst" id="lkSt" aria-live="polite"></p>
 </div></div>
+<div id="crDlg" class="hide" role="dialog" aria-modal="true"><div class="exbox" style="width:min(760px,100%)"><h2 data-t="האפליקציה נסגרה בפעם הקודמת">האפליקציה נסגרה בפעם הקודמת</h2><p style="margin:-8px 0 10px;color:var(--dim)" data-t="צלמו את המסך הזה ושלחו אותו, כדי שנדע מה לתקן.">צלמו את המסך הזה ושלחו אותו, כדי שנדע מה לתקן.</p><pre id="crTxt" dir="ltr" style="text-align:left;white-space:pre-wrap;word-break:break-all;font:12px/1.35 monospace;max-height:46vh;overflow:auto;background:#0006;border-radius:10px;padding:10px;margin:0 0 16px"></pre><div class="exbtns"><button class="exb f a" id="crOk" data-t="הבנתי">הבנתי</button></div></div></div>
 <div id="updDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="upT"><div class="exbox"><h2 id="upT" data-t="עדכון זמין">עדכון זמין</h2><p id="upTxt" style="margin:-8px 0 20px;color:var(--dim)"></p><div class="exbtns"><button class="exb f a" data-up="go" data-t="עדכון עכשיו">עדכון עכשיו</button><button class="exb f" data-up="later" data-t="אחר כך">אחר כך</button></div></div></div>
 <div id="exitDlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="exT"><div class="exbox"><h2 id="exT" data-t="לצאת מהאפליקציה?">לצאת מהאפליקציה?</h2><div class="exbtns"><button class="exb f a" data-ex="yes" data-t="יציאה">יציאה</button><button class="exb f" data-ex="no" data-t="ביטול">ביטול</button></div></div></div>
 
@@ -2752,6 +2766,9 @@ label.chip input {
 
 <script src="hls.min.js"></script>
 <script>window.TR = {
+  "\u05D4\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05E0\u05E1\u05D2\u05E8\u05D4 \u05D1\u05E4\u05E2\u05DD \u05D4\u05E7\u05D5\u05D3\u05DE\u05EA": ["\u0623\u064F\u063A\u0644\u0642 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0641\u064A \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629", "The app closed last time"],
+  "\u05E6\u05DC\u05DE\u05D5 \u05D0\u05EA \u05D4\u05DE\u05E1\u05DA \u05D4\u05D6\u05D4 \u05D5\u05E9\u05DC\u05D7\u05D5 \u05D0\u05D5\u05EA\u05D5, \u05DB\u05D3\u05D9 \u05E9\u05E0\u05D3\u05E2 \u05DE\u05D4 \u05DC\u05EA\u05E7\u05DF.": ["\u0635\u0648\u0651\u0631 \u0647\u0630\u0647 \u0627\u0644\u0634\u0627\u0634\u0629 \u0648\u0623\u0631\u0633\u0644\u0647\u0627 \u0644\u0646\u0639\u0631\u0641 \u0645\u0627 \u064A\u062C\u0628 \u0625\u0635\u0644\u0627\u062D\u0647.", "Take a photo of this screen and send it, so we know what to fix."],
+  "\u05D4\u05D1\u05E0\u05EA\u05D9": ["\u0641\u0647\u0645\u062A", "Got it"],
   "\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA": ["\u062D\u0641\u0638 \u0648\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644", "Save & sign in"],
   "\u05E0\u05D9\u05EA\u05D5\u05E7 \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF": ["\u0641\u0635\u0644 \u0627\u0644\u062D\u0633\u0627\u0628", "Disconnect account"],
   "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E0\u05D5\u05EA\u05E7 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8.": ["\u062A\u0645 \u0641\u0635\u0644 \u0627\u0644\u062D\u0633\u0627\u0628 \u0639\u0646 \u0627\u0644\u062C\u0647\u0627\u0632.", "The account was disconnected from this device."],
@@ -3952,6 +3969,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     hello2();
     if (!S.get("lang", null)) showLangDlg2();
+    try {
+      const c = window.NativeNet && NativeNet.lastCrash ? NativeNet.lastCrash() : "";
+      if (c) {
+        $("crTxt").textContent = c.split("\n").slice(0, 40).join("\n");
+        $("crDlg").classList.remove("hide");
+        setTimeout(() => $("crOk").focus(), 50);
+      }
+    } catch (e) {
+    }
     if (X.cred && !X.demo && !S.get("remote", false) && !S.get("acctSync", null) && !S.get("acctSent", false)) {
       S.set("acctSent", true);
       reportAcct2(X.cred);
@@ -3973,6 +3999,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, key2 = function(k) {
     if (!on) {
       if (k === "OK" || k === "Power") powerOn2();
+      return;
+    }
+    if (!$("crDlg").classList.contains("hide")) {
+      if (k === "OK" || k === "Back") {
+        $("crDlg").classList.add("hide");
+        if (mode === "home") showHome2();
+      }
       return;
     }
     if (LG()) {
@@ -4973,6 +5006,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     NativeNet.update(updInfo.url);
   });
   const LG = () => !$("langDlg").classList.contains("hide");
+  $("crOk").addEventListener("click", () => {
+    $("crDlg").classList.add("hide");
+    if (mode === "home") showHome2();
+  });
   $("langDlg").addEventListener("click", (e) => {
     const b = e.target.closest("[data-lang]");
     if (!b) return;
