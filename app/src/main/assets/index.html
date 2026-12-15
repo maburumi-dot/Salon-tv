@@ -2512,7 +2512,7 @@ label.chip input {
 <div class="devid"><span data-t="מזהה המכשיר:">מזהה המכשיר:</span> <b id="mDev"></b><small data-t="אפשר להפעיל את המכשיר מרחוק דרך לוח הבקרה לפי המספר הזה.">אפשר להפעיל את המכשיר מרחוק דרך לוח הבקרה לפי המספר הזה.</small></div>
 <div class="sec" style="border-top:0;padding-top:0"><h3 data-t="שפה">שפה</h3><div class="fr" id="mLang"><button class="b" type="button" data-lang="he">עברית</button><button class="b" type="button" data-lang="ar">العربية</button><button class="b" type="button" data-lang="en">English</button></div></div>
 <p data-t="מתחברים עם חשבון Xtream Codes, והנגן טוען משם את הערוצים, הסרטים והסדרות.">מתחברים עם חשבון Xtream Codes, והנגן טוען משם את הערוצים, הסרטים והסדרות.</p>
-<div class="sec"><h3 data-t="חשבון Xtream Codes">חשבון Xtream Codes</h3><p id="xState"></p><form class="fr" id="fX"><input name="s" type="url" placeholder="http://server:port" required><input name="u" data-tp="שם משתמש" placeholder="שם משתמש" required autocomplete="username"><input name="p" type="password" data-tp="סיסמה" placeholder="סיסמה" required autocomplete="current-password"><button class="b a" data-t="התחברות">התחברות</button></form></div>
+<div class="sec"><h3 data-t="חשבון Xtream Codes">חשבון Xtream Codes</h3><p id="xState"></p><form class="fr" id="fX"><input name="s" type="url" placeholder="http://server:port" required><input name="u" data-tp="שם משתמש" placeholder="שם משתמש" required autocomplete="username"><input name="p" type="password" data-tp="סיסמה" placeholder="סיסמה" required autocomplete="current-password"><button class="b a" id="xGo">התחברות</button><button class="b" type="button" id="xOut" data-t="ניתוק החשבון" hidden>ניתוק החשבון</button></form></div>
 <div class="sec"><h3 data-t="ערוצים פתוחים (iptv-org)">ערוצים פתוחים (iptv-org)</h3><p class="note" style="margin:0 0 10px" data-t="ערוצים שבעלי הזכויות פתחו לציבור. הרשימה מתעדכנת בכל הפעלה, וערוצים שלא עובדים מוסתרים.">ערוצים שבעלי הזכויות פתחו לציבור. הרשימה מתעדכנת בכל הפעלה, וערוצים שלא עובדים מוסתרים.</p><div class="fr" id="oSel"></div><div class="fr" style="margin-top:10px"><button class="b a" id="oGo" type="button" data-t="עדכון עכשיו">עדכון עכשיו</button></div><p class="note" id="oState"></p></div>
 <div class="sec"><h3 data-t="או: קישור לרשימת M3U (ערוצים בלבד)">או: קישור לרשימת M3U (ערוצים בלבד)</h3><form class="fr" id="fUrl"><input type="url" name="url" placeholder="https://.../playlist.m3u" required><button class="b a" data-t="טעינה">טעינה</button></form></div>
 <div class="sec"><h3 data-t="קובץ מהמכשיר או הדבקה">קובץ מהמכשיר או הדבקה</h3><div class="fr"><input type="file" id="fFile" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,text/plain"></div><textarea id="fTxt" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;News&quot;,Channel&#10;https://..."></textarea><div class="fr" style="margin-top:10px"><button class="b" id="fPaste" data-t="טעינת הטקסט">טעינת הטקסט</button><button class="b" id="fDemo" data-t="מצב הדגמה (ערוצים, סרטים וסדרות)">מצב הדגמה (ערוצים, סרטים וסדרות)</button></div></div>
@@ -2752,6 +2752,9 @@ label.chip input {
 
 <script src="hls.min.js"></script>
 <script>window.TR = {
+  "\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA": ["\u062D\u0641\u0638 \u0648\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644", "Save & sign in"],
+  "\u05E0\u05D9\u05EA\u05D5\u05E7 \u05D4\u05D7\u05E9\u05D1\u05D5\u05DF": ["\u0641\u0635\u0644 \u0627\u0644\u062D\u0633\u0627\u0628", "Disconnect account"],
+  "\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E0\u05D5\u05EA\u05E7 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8.": ["\u062A\u0645 \u0641\u0635\u0644 \u0627\u0644\u062D\u0633\u0627\u0628 \u0639\u0646 \u0627\u0644\u062C\u0647\u0627\u0632.", "The account was disconnected from this device."],
   "10 \u05E9\u05E0\u05D9\u05D5\u05EA \u05D0\u05D7\u05D5\u05E8\u05D4": ["\u0631\u062C\u0648\u0639 10 \u062B\u0648\u0627\u0646\u064D", "Back 10 seconds"],
   "10 \u05E9\u05E0\u05D9\u05D5\u05EA \u05E7\u05D3\u05D9\u05DE\u05D4": ["\u062A\u0642\u062F\u064A\u0645 10 \u062B\u0648\u0627\u0646\u064D", "Forward 10 seconds"],
   "30 \u05E9\u05E0\u05D9\u05D5\u05EA \u05D0\u05D7\u05D5\u05E8\u05D4": ["\u0631\u062C\u0648\u0639 30 \u062B\u0627\u0646\u064A\u0629", "Back 30 seconds"],
@@ -3713,6 +3716,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     openStatus2();
     $("xState").innerHTML = X.demo ? "<b>".concat(t("\u05DE\u05E6\u05D1 \u05D4\u05D3\u05D2\u05DE\u05D4 \u05E4\u05E2\u05D9\u05DC."), "</b> ").concat(t("\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5 \u05DC\u05D7\u05E9\u05D1\u05D5\u05DF \u05E9\u05DC\u05DB\u05DD \u05DB\u05D3\u05D9 \u05DC\u05E8\u05D0\u05D5\u05EA \u05D0\u05EA \u05D4\u05EA\u05D5\u05DB\u05DF \u05D4\u05D0\u05DE\u05D9\u05EA\u05D9.")) : X.cred ? "".concat(t("\u05DE\u05D7\u05D5\u05D1\u05E8:"), " <b>").concat(esc(X.cred.u), "</b> \xB7 <bdi>").concat(esc(X.cred.s), "</bdi>") : t("\u05E2\u05D3\u05D9\u05D9\u05DF \u05DC\u05D0 \u05DE\u05D7\u05D5\u05D1\u05E8.");
     for (const b of $("mLang").children) b.classList.toggle("on", b.dataset.lang === LANG);
+    const f = $("fX"), c = X.demo ? null : X.cred;
+    f.s.value = c ? c.s : "";
+    f.u.value = c ? c.u : "";
+    f.p.value = c ? c.p : "";
+    $("xOut").hidden = !c;
+    $("xGo").textContent = t(c ? "\u05E9\u05DE\u05D9\u05E8\u05D4 \u05D5\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA" : "\u05D4\u05EA\u05D7\u05D1\u05E8\u05D5\u05EA");
   }, openMenu2 = function() {
     closeGuide2();
     $("mMsg").textContent = "";
@@ -3842,6 +3851,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       S.set("dev", d);
     }
     return d;
+  }, reportAcct2 = function(c) {
+    S.set("acctAt", Date.now());
+    S.set("acctSync", c ? { s: c.s, u: c.u, p: c.p } : "clear");
+    S.set("remote", !!c);
+    syncAcct();
   }, hello2 = function(tries) {
     if (helloBusy && !tries) return helloBusy;
     return helloBusy = hello1(tries).finally(() => {
@@ -3938,6 +3952,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     hello2();
     if (!S.get("lang", null)) showLangDlg2();
+    if (X.cred && !X.demo && !S.get("remote", false) && !S.get("acctSync", null) && !S.get("acctSent", false)) {
+      S.set("acctSent", true);
+      reportAcct2(X.cred);
+    }
     setTimeout(() => {
       if (!LG()) checkUpdate();
     }, 6e3);
@@ -4095,7 +4113,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       toast2(t("\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4"));
     }
   };
-  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, pushHist = pushHist2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, favRow = favRow2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderRec = renderRec2, playChannel = playChannel2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, markCtl = markCtl2, vUI = vUI2, playVod = playVod2, osd = osd2, hideOsd = hideOsd2, savePos = savePos2, seekBy = seekBy2, togglePP = togglePP2, ctl = ctl2, exitVod = exitVod2, vodKey = vodKey2, menuState = menuState2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, xtreamFromUrl = xtreamFromUrl2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, buildOpenSel = buildOpenSel2, devId = devId2, hello = hello2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, closeUpd = closeUpd2, applyLang = applyLang2, setLang = setLang2, showLangDlg = showLangDlg2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
+  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, pushHist = pushHist2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, favRow = favRow2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderRec = renderRec2, playChannel = playChannel2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, markCtl = markCtl2, vUI = vUI2, playVod = playVod2, osd = osd2, hideOsd = hideOsd2, savePos = savePos2, seekBy = seekBy2, togglePP = togglePP2, ctl = ctl2, exitVod = exitVod2, vodKey = vodKey2, menuState = menuState2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, xtreamFromUrl = xtreamFromUrl2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, buildOpenSel = buildOpenSel2, devId = devId2, reportAcct = reportAcct2, hello = hello2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, closeUpd = closeUpd2, applyLang = applyLang2, setLang = setLang2, showLangDlg = showLangDlg2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
   const $ = (id) => document.getElementById(id);
   const v = $("v"), tv = $("tv"), card = $("card"), noise = $("noise");
   const S = { get(k, d) {
@@ -4655,7 +4673,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       f.s.value = xc.s;
       f.u.value = xc.u;
       f.p.value = xc.p;
-      return xLogin(xc);
+      return xLogin(xc, false, true);
     }
     msg(t("\u05D8\u05D5\u05E2\u05DF \u05E8\u05E9\u05D9\u05DE\u05D4\u2026"));
     try {
@@ -4668,7 +4686,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       msg(t("\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D7\u05E0\u05D5 \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 ({x}). \u05D1\u05D3\u05E7\u05D5 \u05D0\u05EA \u05D4\u05E7\u05D9\u05E9\u05D5\u05E8 \u05D5\u05D0\u05EA \u05D4\u05D7\u05D9\u05D1\u05D5\u05E8 \u05DC\u05D0\u05D9\u05E0\u05D8\u05E8\u05E0\u05D8.", { x: String(e.message || e).slice(0, 80) }));
     }
   }
-  async function xLogin(cred, quiet) {
+  async function xLogin(cred, quiet, mine) {
     X.cred = cred;
     X.demo = false;
     X.cache = {};
@@ -4692,6 +4710,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         renderHome2();
         preloadCounts2();
       }
+      if (mine) reportAcct2(cred);
       afterOk2(quiet);
     } catch (e) {
       logging = false;
@@ -4708,7 +4727,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     e.preventDefault();
     const f = e.target;
     let s = f.s.value.trim().replace(/\/+$/, "");
-    xLogin({ s, u: f.u.value.trim(), p: f.p.value });
+    xLogin({ s, u: f.u.value.trim(), p: f.p.value }, false, true);
+  });
+  $("xOut").addEventListener("click", () => {
+    X.cred = null;
+    X.cache = {};
+    for (const k in CAT) delete CAT[k];
+    S.set("xt", null);
+    S.set("uinfo", null);
+    baseChans = [];
+    if (liveSet === "premium") chans = [];
+    reportAcct2(null);
+    menuState2();
+    msg(t("\u05D4\u05D7\u05E9\u05D1\u05D5\u05DF \u05E0\u05D5\u05EA\u05E7 \u05DE\u05D4\u05DE\u05DB\u05E9\u05D9\u05E8."));
+    renderHome2();
   });
   $("fFile").addEventListener("change", async (e) => {
     const f = e.target.files[0];
@@ -4812,9 +4844,24 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   };
   const platform = () => /Android TV|AFT|BRAVIA|MiBOX|SHIELD|STB|TV\b/i.test(navigator.userAgent) ? "ANDROID_TV" : /Android/i.test(navigator.userAgent) ? "ANDROID" : "WEB";
   let lastHello = 0, helloBusy = null;
-  async function hello1(tries) {
+  async function syncAcct() {
+    const c = S.get("acctSync", null);
+    if (!c) return true;
     const d = devId2();
-    lastHello = Date.now();
+    try {
+      const r = await fetch(SB + "/rest/v1/rpc/device_set_account", { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: d.id, p_secret: d.sec, p_server: c === "clear" ? null : c.s, p_username: c === "clear" ? null : c.u, p_password: c === "clear" ? null : c.p }) });
+      if (!r.ok) return false;
+      const j = await r.json();
+      if (j && j.error) return false;
+      if (JSON.stringify(S.get("acctSync", null)) === JSON.stringify(c)) S.set("acctSync", null);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  async function hello1(tries) {
+    const d = devId2(), t0 = Date.now();
+    lastHello = t0;
     try {
       const r = await fetch(SB + "/rest/v1/rpc/device_hello", { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: d.id, p_secret: d.sec, p_platform: platform(), p_model: navigator.userAgent.slice(0, 160), p_ver: APPV }) });
       if (!r.ok) return "offline";
@@ -4828,6 +4875,8 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
       applyLic2(j);
       if (j.locked) return "locked";
+      if (S.get("acctSync", null) && !await syncAcct()) return "same";
+      if (S.get("acctAt", 0) >= t0) return "same";
       if (j && j.server) {
         const c = { s: String(j.server).trim().replace(/\/+$/, ""), u: j.username || "", p: j.password || "" }, o = X.cred;
         S.set("remote", true);

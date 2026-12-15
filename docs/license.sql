@@ -53,3 +53,23 @@ begin
 end $$;
 revoke all on function public.device_hello(text, text, text, text, text) from public;
 grant execute on function public.device_hello(text, text, text, text, text) to anon, authenticated;
+
+-- An account typed on the device itself is written back here, so the control panel shows it and can edit it.
+create or replace function public.device_set_account(p_id text, p_secret text, p_server text, p_username text, p_password text)
+returns json language plpgsql security definer set search_path = public as $$
+declare d public.devices;
+begin
+  select * into d from public.devices where device_id = p_id;
+  if not found or d.secret is distinct from p_secret then
+    return json_build_object('error', 'denied');
+  end if;
+  update public.devices set
+    server   = nullif(trim(p_server), ''),
+    username = nullif(p_username, ''),
+    password = nullif(p_password, ''),
+    last_seen = now()
+  where device_id = p_id;
+  return json_build_object('ok', true);
+end $$;
+revoke all on function public.device_set_account(text, text, text, text, text) from public;
+grant execute on function public.device_set_account(text, text, text, text, text) to anon, authenticated;
