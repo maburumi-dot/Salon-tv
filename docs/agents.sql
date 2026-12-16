@@ -249,6 +249,20 @@ begin
   return json_build_object('ok', true, 'kind', kind, 'cost', cost, 'points', bal, 'licensed_until', until);
 end $$;
 
+-- Add a new customer: the agent takes a device that belongs to nobody and was never licensed. No points are spent;
+-- the device keeps its trial until the agent gives it a period.
+create or replace function public.agent_claim(p_token text, p_device text, p_note text) returns json
+language plpgsql security definer set search_path = public as $$
+declare a public.agents := public._agent(p_token); d public.devices;
+begin
+  select * into d from public.devices where device_id = trim(p_device) for update;
+  if not found then return json_build_object('error', 'not_found'); end if;
+  if d.agent_id is not null and public._in_tree(a.id, d.agent_id) then return json_build_object('ok', true, 'already', true); end if;
+  if d.agent_id is not null or d.licensed_until is not null then return json_build_object('error', 'taken'); end if;
+  update public.devices set agent_id = a.id, note = coalesce(nullif(trim(p_note), ''), note) where device_id = d.device_id;
+  return json_build_object('ok', true);
+end $$;
+
 create or replace function public.agent_note(p_token text, p_device text, p_note text) returns json
 language plpgsql security definer set search_path = public as $$
 declare a public.agents := public._agent(p_token);
@@ -472,7 +486,7 @@ declare f text;
 begin
   foreach f in array array[
     'agent_login(text,text)', 'agent_logout(text)', 'agent_password(text,text,text)', 'agent_me(text)', 'agent_devices(text)',
-    'agent_check(text,text)', 'agent_activate(text,text,int,text)', 'agent_note(text,text,text)', 'agent_log(text)',
+    'agent_check(text,text)', 'agent_claim(text,text,text)', 'agent_activate(text,text,int,text)', 'agent_note(text,text,text)', 'agent_log(text)',
     'agent_subs(text)', 'agent_sub_create(text,text,text,text,text)', 'agent_sub_points(text,bigint,int,text)',
     'agent_sub_update(text,bigint,boolean,text,text,text)', 'agent_device_get(text,text)',
     'agent_device_save(text,text,text,text,text,text,text,text[])', 'device_report_settings(text,text,json)'] loop

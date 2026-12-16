@@ -203,17 +203,18 @@ select{width:100%;background:#0b1d21;border:1px solid var(--line);border-radius:
 .ochips{display:flex;flex-wrap:wrap;gap:6px}
 .ochips label{display:flex!important;align-items:center;gap:6px;background:#ffffff10;border-radius:999px;padding:6px 12px;color:var(--ink)!important;font-size:14px!important;cursor:pointer}
 .ochips input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 #toast{pointer-events:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f2328;border:1px solid var(--line);border-radius:14px;padding:12px 18px;z-index:20;box-shadow:0 10px 30px #0008;max-width:calc(100% - 28px)}
 </style>
 <main id="agApp" class="hide">
 <div class="top"><div class="brand">סלון <i>TV</i> <span>לוח סוכן</span></div><div class="who"><span id="agMe"></span><button class="btn" id="agPw">שינוי סיסמה</button><button class="btn" id="agOut">יציאה</button></div></div>
 <div class="stats" id="agStats"></div>
 <form class="acard" id="fAct">
-<h2>הפעלת מכשיר או הארכת מנוי</h2>
+<h2>הוספת לקוח</h2>
 <div class="arow"><label style="display:grid;gap:6px;font-size:14px;color:var(--dim)">מזהה המכשיר (במסך הבית של האפליקציה)<input name="id" class="ltr did-in" inputmode="numeric" maxlength="7" placeholder="1234567" autocomplete="off" required></label>
-<div style="display:grid;gap:8px"><div class="plans" id="acPlans"></div><input name="note" placeholder="הערה: שם הלקוח, טלפון (לא חובה)"></div></div>
+<label style="display:grid;gap:6px;font-size:14px;color:var(--dim)">הערה (לא חובה)<input name="note" placeholder="שם הלקוח, טלפון"></label></div>
 <div id="acSt" aria-live="polite"></div>
-<div class="foot" style="margin:0"><button class="btn a" id="acGo" disabled>הפעלה</button></div>
+<div class="foot" style="margin:0"><button class="btn a" id="acGo" disabled>הוספה ללקוחות שלי</button></div>
 </form>
 <div class="tabs" role="tablist"><button role="tab" class="on" data-atab="cust">הלקוחות שלי</button><button role="tab" data-atab="subs">תתי-סוכנים</button><button role="tab" data-atab="log">היסטוריה</button><button role="tab" data-atab="buy">קניית נקודות</button></div>
 <div id="atCust"><div class="bar"><input id="agQ" type="search" placeholder="חיפוש לפי מזהה או הערה"><button class="btn" id="agRef">רענון</button></div><div class="list" id="agList"></div></div>
@@ -249,7 +250,8 @@ select{width:100%;background:#0b1d21;border:1px solid var(--line);border-radius:
 
 <div class="ov hide" id="dDev" role="dialog" aria-modal="true" aria-labelledby="dvT"><form class="box" id="fDev" style="width:min(640px,100%)">
 <h2 id="dvT">ניהול מכשיר</h2><p id="dvSub" style="margin:0;color:var(--dim)"></p>
-<div class="dsec"><div><b>מנוי האפליקציה</b><span id="dvLic"></span></div><button type="button" class="btn a" id="dvExt">הארכה</button></div>
+<div class="dsec" style="display:grid;gap:10px"><div><b>מנוי האפליקציה</b><span id="dvLic"></span></div>
+<div class="plans" id="dvPlans"></div><div class="foot" style="margin:0;justify-content:flex-start"><button type="button" class="btn a" id="dvGo" disabled>בחרו תקופה</button><span id="dvPts" class="dn"></span></div></div>
 <label>הערה (שם הלקוח, טלפון…)<input name="note"></label>
 <h3 class="dh">חשבון ה-IPTV של הלקוח</h3>
 <p class="dn">הכניסו את הפרטים שהלקוח קיבל מספק השירות שלו. המכשיר יתחבר אליהם תוך כמה דקות, או מיד בלחיצה על רענון ↻ באפליקציה.</p>
@@ -537,32 +539,31 @@ function agRender(){
   $('agMe').innerHTML=esc(me.name||me.username)+' · <bdi dir="ltr">@'+esc(me.username)+'</bdi>';
   const L2=myDevs.map(x=>licA(x.d));
   $('agStats').innerHTML=`<div class="bal"><b>${esc(me.points)}</b><span>נקודות<br>ביתרה</span></div>`+[['',myDevs.length,'לקוחות'],['g',L2.filter(x=>x.k==='paid').length,'בתוקף'],['w',L2.filter(x=>x.k==='soon').length,'מסתיים תוך שבוע'],['',L2.filter(x=>x.k==='lock').length,'נעולים']].map(([c,n,t])=>`<div class="st ${c}"><b>${n}</b><span>${t}</span></div>`).join('');
-  renderPlans('acPlans',plan,me.points);actState();renderMine();
+  actState();renderMine();
 }
 function renderPlans(box,sel,points){
   $(box).innerHTML=[...plansOf()].map(([m,c])=>`<button type="button" class="plan${m===sel?' on':''}" data-plan="${m}"${c>points?' disabled':''}><b>${esc(MONTHS[m]||m+' חודשים')}</b><span>${c} ${c===1?'נקודה':'נקודות'}</span></button>`).join('');
 }
-$('acPlans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b||b.disabled)return;plan=+b.dataset.plan;renderPlans('acPlans',plan,me.points);actState()});
+
 function actState(){
-  const st=$('acSt'),go=$('acGo'),c=plan?plansOf().get(plan):0;
-  let ok=false;st.className='';
+  const st=$('acSt'),go=$('acGo');let ok=false;st.className='';
   if(!chk)st.textContent='הקלידו את 7 הספרות של מזהה המכשיר.';
-  else if(chk.state==='free'){ok=true;st.className='ok';st.textContent=`מכשיר חדש · ${plat[chk.device.platform]||''}${model(chk.device.model)?' · '+model(chk.device.model):''} · מוכן להפעלה`}
-  else if(chk.state==='mine'){ok=true;st.className='ok';const x=licA(chk.device);st.textContent=`הלקוח שלך · ${x.t} · ההארכה תתווסף לזמן שנשאר`}
+  else if(chk.state==='free'){ok=true;st.className='ok';st.textContent=`מכשיר חדש · ${plat[chk.device.platform]||''}${model(chk.device.model)?' · '+model(chk.device.model):''} · מוכן להוספה. ההוספה לא עולה נקודות.`}
+  else if(chk.state==='mine'){ok=true;st.className='ok';st.textContent=`הלקוח כבר אצלך · ${licA(chk.device).t}`}
   else{st.className='bad';st.textContent=ERR[chk.state]||chk.state}
-  if(ok&&!plan)st.textContent+=' · בחרו תקופה';
-  if(ok&&plan&&c>me.points){st.className='bad';st.textContent=`אין מספיק נקודות: צריך ${c}, יש לכם ${me.points}.`;ok=false}
-  go.disabled=!(ok&&plan);go.textContent=chk&&chk.state==='mine'?`הארכה${plan?' · '+c+' נקודות':''}`:`הפעלה${plan?' · '+c+' נקודות':''}`;
+  go.disabled=!ok;go.textContent=chk&&chk.state==='mine'?'פתיחת הלקוח':'הוספה ללקוחות שלי';
 }
 let chkT;
 $('fAct').id.addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,7);e.target.value=v;chk=null;actState();clearTimeout(chkT);
   if(v.length===7)chkT=setTimeout(async()=>{$('acSt').textContent='בודק…';try{const j=await rpc('agent_check',{p_token:ag.t,p_device:v});if($('fAct').id.value===v){chk=j;actState()}}catch(err){$('acSt').textContent=err.message}},250)});
 $('fAct').addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,id=f.id.value;if($('acGo').disabled)return;$('acGo').disabled=true;$('acSt').textContent='מפעיל…';
-  try{const j=await rpc('agent_activate',{p_token:ag.t,p_device:id,p_months:plan,p_note:f.note.value});
+  e.preventDefault();const f=e.target,id=f.id.value;if($('acGo').disabled)return;
+  if(chk&&chk.state==='mine'){f.id.value='';chk=null;actState();return openDev(id)}
+  $('acGo').disabled=true;$('acSt').textContent='מוסיף…';
+  try{const j=await rpc('agent_claim',{p_token:ag.t,p_device:id,p_note:f.note.value});
     if(j.error){$('acSt').className='bad';$('acSt').textContent=errMsg(j);$('acGo').disabled=false;return}
-    toast(`${j.kind==='extend'?'המנוי של':'הופעל'} ${id}${j.kind==='extend'?' הוארך':''} עד ${fdate(j.licensed_until)} · נשארו ${j.points} נקודות. המכשיר יתעדכן תוך דקה, או בלחיצה על רענון באפליקציה.`);
-    f.id.value='';f.note.value='';chk=null;plan=0;await agLoad();
+    toast(`${id} נוסף ללקוחות שלך. עכשיו אפשר לבחור לו תקופה ולערוך את ההגדרות.`);
+    f.id.value='';f.note.value='';chk=null;await agLoad();openDev(id);
   }catch(err){$('acSt').className='bad';$('acSt').textContent=err.message;$('acGo').disabled=false}
 });
 function renderMine(){
@@ -588,14 +589,23 @@ async function openDev(id){
   try{const j=await rpc('agent_device_get',{p_token:ag.t,p_device:id});if(j.error){$('dvErr').textContent=errMsg(j);return}
     devCur=j;const d=j.d,rep=j.app_settings||{},rs=j.remote_settings||{};
     $('dvT').textContent='ניהול מכשיר '+d.device_id;$('dvSub').textContent=`${plat[d.platform]||''}${model(d.model)?' · '+model(d.model):''} · ${ago(d.last_seen)}`;
-    $('dvLic').textContent=licA(d).t;fd.note.value=d.note||'';fd.server.value=j.server||'';fd.username.value=j.username||'';fd.password.value=j.password||'';
+    $('dvLic').textContent=licA(d).t;dvPlan=0;dvPlansUI();fd.note.value=d.note||'';fd.server.value=j.server||'';fd.username.value=j.username||'';fd.password.value=j.password||'';
     fd.lang.value=rep.lang||rs.lang||'he';const sel=new Set(rep.open||rs.open||['il','heb','ara','news']);
     $('dvOpen').innerHTML=Object.entries(OPENL).map(([k,n])=>`<label><input type="checkbox" value="${k}"${sel.has(k)?' checked':''}>${n}</label>`).join('');
     $('dvRep').textContent=rep.lang?`כרגע במכשיר: ${LANGN[rep.lang]||rep.lang} · ${(rep.open||[]).map(k=>OPENL[k]||k).join(', ')||'בלי ערוצים חינמיים'}${rep.v?' · גרסה '+rep.v:''}`:'המכשיר עוד לא דיווח על ההגדרות שלו. זה יתחיל אחרי שהאפליקציה בו תתעדכן לגרסה החדשה.';
     $('dvErr').textContent='';
   }catch(err){$('dvErr').textContent=err.message}
 }
-$('dvExt').addEventListener('click',()=>{$('dDev').classList.add('hide');openExt(devCur.d.device_id)});
+let dvPlan=0;
+function dvPlansUI(){renderPlans('dvPlans',dvPlan,me.points);const c=dvPlan?plansOf().get(dvPlan):0,g=$('dvGo');
+  g.disabled=!dvPlan;g.textContent=dvPlan?`${devCur.d.trial||new Date(devCur.d.lic_until)<Date.now()?'הפעלה':'הארכה'} ב${MONTHS[dvPlan]||dvPlan+' חודשים'} · ${c} נקודות`:'בחרו תקופה';$('dvPts').textContent=`יש לכם ${me.points} נקודות`}
+$('dvPlans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b||b.disabled)return;dvPlan=+b.dataset.plan;dvPlansUI()});
+$('dvGo').addEventListener('click',async()=>{if(!dvPlan)return;const g=$('dvGo');g.disabled=true;$('dvErr').textContent='';
+  try{const j=await rpc('agent_activate',{p_token:ag.t,p_device:devCur.d.device_id,p_months:dvPlan,p_note:''});
+    if(j.error){$('dvErr').textContent=errMsg(j);g.disabled=false;return}
+    me.points=j.points;devCur.d.licensed_until=j.licensed_until;devCur.d.lic_until=j.licensed_until;devCur.d.trial=false;
+    $('dvLic').textContent=licA(devCur.d).t;dvPlan=0;dvPlansUI();toast(`המנוי בתוקף עד ${fdate(j.licensed_until)} · נשארו ${j.points} נקודות. המכשיר יתעדכן תוך כמה דקות.`);agLoad();
+  }catch(err){$('dvErr').textContent=err.message;g.disabled=false}});
 $('dvClr').addEventListener('click',()=>{const fd=$('fDev');fd.server.value='';fd.username.value='';fd.password.value=''});
 $('fDev').addEventListener('submit',async e=>{e.preventDefault();const fd=e.target;$('dvErr').textContent='שומר…';
   const open=[...$('dvOpen').querySelectorAll('input:checked')].map(x=>x.value);
