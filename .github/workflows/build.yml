@@ -1,5 +1,8 @@
 name: build-apk
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['docs/**']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:

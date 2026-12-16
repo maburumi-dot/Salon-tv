@@ -9,6 +9,7 @@
 <style>
 :root{color-scheme:dark;--bg:#081417;--card:#0f2328;--line:#ffffff1a;--ink:#eaf3f0;--dim:#9db3ae;--acc:#ff5b3a;--ok:#3fd29a;--warn:#ffc24a}
 *{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
 body{margin:0;background:radial-gradient(ellipse at 85% -10%,#17505a,var(--bg) 55%) fixed;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;min-height:100vh}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -34,17 +35,30 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .lbox h1{margin:0;font-size:30px;line-height:1.1}
 .lbox p{margin:0;color:var(--dim)}
 #lErr{color:#ffb3a3;min-height:1.4em}
+.lf{display:grid;gap:12px}
+.seg{display:flex;background:#ffffff0d;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;color:var(--dim)}
+.seg button.on{background:var(--acc);color:#fff}
 </style>
 <section id="login">
-<form class="lbox" id="fLogin">
+<div class="lbox">
 <div class="brand">סלון <i>TV</i></div>
 <h1>לוח בקרה</h1>
+<div class="seg" role="tablist"><button type="button" role="tab" data-who="agent" class="on">כניסת סוכן</button><button type="button" role="tab" data-who="admin">כניסת מנהל</button></div>
+<form id="fAgent" class="lf">
+<p>שם המשתמש והסיסמה שקיבלתם מהמנהל.</p>
+<input name="user" class="ltr" placeholder="שם משתמש" autocomplete="username" autocapitalize="none" required>
+<input name="pass" type="password" class="ltr" placeholder="סיסמה" autocomplete="current-password" required>
+<button class="btn a">כניסה</button>
+</form>
+<form id="fLogin" class="lf hide">
 <p>התחברו עם המשתמש שיצרתם ב-Supabase.</p>
 <input name="email" type="email" class="ltr" placeholder="אימייל" autocomplete="username" required>
 <input name="pass" type="password" class="ltr" placeholder="סיסמה" autocomplete="current-password" required>
 <button class="btn a">כניסה</button>
-<div id="lErr" aria-live="polite"></div>
 </form>
+<div id="lErr" aria-live="polite"></div>
+</div>
 </section>
 
 <style>
@@ -63,8 +77,15 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 </style>
 <main id="app" class="hide">
 <div class="top"><div class="brand">סלון <i>TV</i> <span>לוח בקרה</span></div><div class="who"><span id="me"></span><button class="btn" id="bOut">יציאה</button></div></div>
+<div class="tabs" role="tablist"><button role="tab" class="on" data-tab="devs">מכשירים</button><button role="tab" data-tab="agents">סוכנים</button></div>
+<div id="tDevs">
 <div class="stats" id="stats"></div>
-<div class="bar"><input id="q" type="search" placeholder="חיפוש לפי מזהה, משתמש או הערה"><button class="btn a" id="bAdd">+ הוספת מכשיר</button><button class="btn" id="bRef" aria-label="רענון">רענון</button><button class="btn" id="bSet">הגדרות</button></div>
+<div class="bar"><input id="q" type="search" placeholder="חיפוש לפי מזהה, משתמש, סוכן או הערה"><button class="btn a" id="bAdd">+ הוספת מכשיר</button><button class="btn" id="bRef" aria-label="רענון">רענון</button><button class="btn" id="bSet">הגדרות</button></div>
+</div>
+<div id="tAgents" class="hide">
+<div class="stats" id="aStats"></div>
+<div class="bar"><input id="aq" type="search" placeholder="חיפוש סוכן לפי שם, משתמש או טלפון"><button class="btn a" id="bAgNew">+ סוכן חדש</button><button class="btn" id="bAgRef">רענון</button></div>
+</div>
 <p id="msg" aria-live="polite"></p>
 
 <style>
@@ -76,6 +97,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .acct b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acct span{color:var(--dim);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{font-size:14px;color:var(--dim)}
+.achip{display:inline!important;color:var(--warn)!important;font-weight:700!important}
 .chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin-bottom:4px}
 .chip.on{background:#3fd29a22;color:var(--ok)}.chip.off{background:#ffffff14;color:var(--dim)}.chip.exp{background:#ff5b3a22;color:#ffb3a3}.chip.soon{background:#ffc24a22;color:var(--warn)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-inline-end:6px}
@@ -83,9 +105,25 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .acts{display:flex;gap:8px}
 .acts .btn{min-height:42px;padding:8px 14px}
 .empty{color:var(--dim);padding:40px 0;text-align:center}
+.tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:10px 16px;font-weight:700;color:var(--dim);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.ag{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(90px,auto) auto;gap:14px;align-items:center}
+.ag.sub{margin-inline-start:28px;border-inline-start:3px solid #ffffff22}
+.ag h3{margin:0;font-size:18px}.ag h3 small{color:var(--dim);font-weight:400;font-size:14px;margin-inline-start:6px}
+.pts{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--ok)}.pts small{display:block;font-size:12px;color:var(--dim);font-weight:400;margin-top:3px}
+.pts.zero{color:var(--dim)}
+@media(max-width:760px){.ag{grid-template-columns:minmax(0,1fr) auto}.ag .meta{grid-column:1/-1}.ag .acts{grid-column:1/-1}.ag.sub{margin-inline-start:14px}}
+.lg{display:grid;gap:6px;max-height:55vh;overflow:auto}
+.lr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:#ffffff08;border-radius:12px;padding:9px 12px;font-size:14px}
+.lr .dl{font-weight:800;font-size:16px;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.lr .dl.p{color:var(--ok)}.lr .dl.m{color:#ffb3a3}
+.lr span{color:var(--dim)}.lr b{font-weight:500;color:var(--ink)}
+select{width:100%;background:#0b1d21;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;color:inherit;min-height:46px}
 @media(max-width:760px){.dv{grid-template-columns:minmax(0,1fr) auto}.acct,.meta{grid-column:1/-1}.acts{grid-row:1;grid-column:2}}
 </style>
 <div class="list" id="list"></div>
+<div class="list hide" id="aList"></div>
 </main>
 
 <style>
@@ -94,6 +132,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .box h2{margin:0;font-size:24px}
 .box label{display:grid;gap:6px;font-size:14px;color:var(--dim)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pk{display:grid;gap:4px}
+@media(max-width:480px){.row4{grid-template-columns:1fr 1fr}}
 .quick{display:flex;flex-wrap:wrap;gap:6px}
 .quick button{border:0;border-radius:10px;background:#ffffff12;padding:8px 12px;font-size:14px;min-height:40px}
 .chk{display:flex!important;align-items:center;gap:10px;color:var(--ink)!important;font-size:16px!important}
@@ -113,6 +153,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 <label>רישיון אפליקציה עד (ריק = רק תקופת הניסיון)<input name="licensed_until" type="date"></label>
 <div class="quick" id="lquick"><button type="button" data-m="1">חודש</button><button type="button" data-m="3">3 חודשים</button><button type="button" data-m="6">חצי שנה</button><button type="button" data-m="12">שנה</button><button type="button" data-m="999">לכל החיים</button><button type="button" data-m="0">ביטול רישיון</button></div>
 <label>הערה (שם הלקוח, טלפון…)<input name="note"></label>
+<label id="edAgW">שייך לסוכן<select name="agent_id"></select></label>
+<div id="edSetW"><label>שפת האפליקציה<select name="lang"><option value="">בלי שינוי</option><option value="he">עברית</option><option value="ar">ערבית</option><option value="en">אנגלית</option></select></label>
+<span class="dn" style="display:block;margin:10px 0 6px">רשימות ערוצים חינמיים</span><div class="ochips" id="edOpen"></div><p class="dn" id="edRep" style="margin-top:8px"></p></div>
 <label class="chk"><input type="checkbox" name="active" checked>מכשיר פעיל</label>
 <p id="eErr" aria-live="polite"></p>
 <div class="foot"><button class="btn a">שמירה</button><button class="btn" type="button" id="bCancel">ביטול</button></div>
@@ -124,10 +167,115 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 <label>ימי ניסיון למכשיר חדש<input name="trial_days" type="number" min="0" max="365" inputmode="numeric"></label>
 <label>טקסט במסך הנעילה<textarea name="contact_text" rows="3"></textarea></label>
 <div class="row2"><label>WhatsApp<input name="whatsapp" class="ltr" inputmode="tel"></label><label>טלפון<input name="phone" class="ltr" inputmode="tel"></label></div>
+<div id="sPlans"><h3 style="margin:8px 0 6px;font-size:17px">מחירון לסוכנים: כמה נקודות עולה כל תקופה</h3>
+<div class="row4"><label>חודש<input name="pl1" type="number" min="1" inputmode="numeric"></label><label>3 חודשים<input name="pl3" type="number" min="1" inputmode="numeric"></label><label>חצי שנה<input name="pl6" type="number" min="1" inputmode="numeric"></label><label>שנה<input name="pl12" type="number" min="1" inputmode="numeric"></label></div>
+<h3 style="margin:12px 0 6px;font-size:17px">חבילות נקודות שסוכן קונה ממך (נקודות · מחיר בדולר)</h3>
+<div class="row4" id="sPacks"></div></div>
 <p id="sErr" style="margin:0;color:#ffb3a3;min-height:1.2em" aria-live="polite"></p>
 <div class="foot"><button class="btn a">שמירה</button><button class="btn" type="button" id="sCancel">ביטול</button></div>
 </form></div>
 <div class="ov hide" id="cf" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="box"><h2 id="cfT">למחוק את המכשיר?</h2><p id="cfTxt" style="margin:0;color:var(--dim)"></p><div class="foot"><button class="btn del" id="cfYes">מחיקה</button><button class="btn" id="cfNo">ביטול</button></div></div></div>
+
+<style>
+#agApp{max-width:1100px;margin:0 auto;padding:16px clamp(14px,3vw,32px) 60px}
+.bal{background:linear-gradient(135deg,#ff5b3a,#c2381f);color:#fff;border-radius:18px;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.bal b{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.bal span{font-size:14px;opacity:.9}
+.acard{background:var(--card);border-radius:20px;padding:18px;display:grid;gap:12px;margin-bottom:16px}
+.acard h2{margin:0;font-size:20px}
+.arow{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:12px;align-items:start}
+.did-in{font-size:26px!important;font-weight:800;letter-spacing:.12em;text-align:center}
+#acSt{font-size:14px;min-height:1.4em;color:var(--dim)}#acSt.ok{color:var(--ok)}#acSt.bad{color:#ffb3a3}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.plan{border:2px solid var(--line);background:#ffffff08;border-radius:14px;padding:10px 8px;text-align:center;display:grid;gap:2px}
+.plan b{font-size:17px}.plan span{font-size:13px;color:var(--dim)}
+.plan.on{border-color:var(--acc);background:#ff5b3a1f}
+.plan:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:620px){.arow{grid-template-columns:1fr}.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pack{background:var(--card);border-radius:16px;padding:16px;text-align:center}
+.pack b{display:block;font-size:30px;font-weight:800}.pack span{color:var(--dim);font-size:14px}.pack em{display:block;font-style:normal;font-size:22px;font-weight:700;color:var(--ok);margin-top:6px}
+.buy{background:var(--card);border-radius:16px;padding:16px;margin-top:12px;color:var(--dim)}
+.buy a{color:var(--ink);font-weight:700}
+@media(max-width:520px){#agStats{grid-template-columns:repeat(2,minmax(0,1fr))}#agStats .bal{grid-column:1/-1}#agStats .st{padding:10px 12px}#agStats .st b{font-size:24px}}
+.dsec{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#ffffff0a;border-radius:14px;padding:12px 14px}
+.dsec b{display:block}.dsec span{color:var(--dim);font-size:14px}
+.dh{margin:8px 0 0;font-size:17px}.dn{margin:0;color:var(--dim);font-size:14px}
+.ochips{display:flex;flex-wrap:wrap;gap:6px}
+.ochips label{display:flex!important;align-items:center;gap:6px;background:#ffffff10;border-radius:999px;padding:6px 12px;color:var(--ink)!important;font-size:14px!important;cursor:pointer}
+.ochips input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+#toast{pointer-events:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f2328;border:1px solid var(--line);border-radius:14px;padding:12px 18px;z-index:20;box-shadow:0 10px 30px #0008;max-width:calc(100% - 28px)}
+</style>
+<main id="agApp" class="hide">
+<div class="top"><div class="brand">סלון <i>TV</i> <span>לוח סוכן</span></div><div class="who"><span id="agMe"></span><button class="btn" id="agPw">שינוי סיסמה</button><button class="btn" id="agOut">יציאה</button></div></div>
+<div class="stats" id="agStats"></div>
+<form class="acard" id="fAct">
+<h2>הפעלת מכשיר או הארכת מנוי</h2>
+<div class="arow"><label style="display:grid;gap:6px;font-size:14px;color:var(--dim)">מזהה המכשיר (במסך הבית של האפליקציה)<input name="id" class="ltr did-in" inputmode="numeric" maxlength="7" placeholder="1234567" autocomplete="off" required></label>
+<div style="display:grid;gap:8px"><div class="plans" id="acPlans"></div><input name="note" placeholder="הערה: שם הלקוח, טלפון (לא חובה)"></div></div>
+<div id="acSt" aria-live="polite"></div>
+<div class="foot" style="margin:0"><button class="btn a" id="acGo" disabled>הפעלה</button></div>
+</form>
+<div class="tabs" role="tablist"><button role="tab" class="on" data-atab="cust">הלקוחות שלי</button><button role="tab" data-atab="subs">תתי-סוכנים</button><button role="tab" data-atab="log">היסטוריה</button><button role="tab" data-atab="buy">קניית נקודות</button></div>
+<div id="atCust"><div class="bar"><input id="agQ" type="search" placeholder="חיפוש לפי מזהה או הערה"><button class="btn" id="agRef">רענון</button></div><div class="list" id="agList"></div></div>
+<div id="atSubs" class="hide"><div class="bar"><button class="btn a" id="bSubNew">+ תת-סוכן חדש</button></div><p style="color:var(--dim);margin:0 0 10px;font-size:14px">תת-סוכן מקבל נקודות מהיתרה שלך. הלקוחות שלו מופיעים גם אצלך, ואפשר להאריך להם מנוי.</p><div class="list" id="subList"></div></div>
+<div id="atLog" class="hide"><div class="lg" id="agLog" style="max-height:none"></div></div>
+<div id="atBuy" class="hide"><div class="packs" id="packs"></div><div class="buy" id="buyTxt"></div></div>
+</main>
+<div id="toast" class="hide" role="status"></div>
+
+<div class="ov hide" id="dPts" role="dialog" aria-modal="true" aria-labelledby="ptT"><form class="box" id="fPts">
+<h2 id="ptT">נקודות</h2><p id="ptSub" style="margin:0;color:var(--dim)"></p>
+<div class="quick" id="ptQuick"></div>
+<label id="ptLab">כמה נקודות (מינוס כדי להוריד)<input name="n" type="number" inputmode="numeric" required></label>
+<label>הערה (למשל: שולם 35$ בביט)<input name="note"></label>
+<p id="ptErr" style="margin:0;color:#ffb3a3;min-height:1.2em"></p>
+<div class="foot"><button class="btn a">אישור</button><button class="btn" type="button" data-close>ביטול</button></div></form></div>
+
+<div class="ov hide" id="dAg" role="dialog" aria-modal="true" aria-labelledby="agT"><form class="box" id="fAg">
+<h2 id="agT">סוכן חדש</h2>
+<div class="row2"><label>שם<input name="nm" required></label><label>טלפון (יופיע ללקוחות שלו במסך הנעילה)<input name="phone" class="ltr" inputmode="tel"></label></div>
+<label id="agUW">שם משתמש (אותיות באנגלית, מספרים, נקודה, מקף)<input name="username" class="ltr" autocapitalize="none" pattern="[A-Za-z0-9_.\-]{3,30}" autocomplete="off"></label>
+<label id="agPWl">סיסמה (לפחות 6 תווים)<input name="password" class="ltr" autocomplete="new-password"></label>
+<label id="agParW">מתחת לסוכן<select name="parent"></select></label>
+<label class="chk" id="agActW"><input type="checkbox" name="active" checked>סוכן פעיל (סוכן מושבת לא נכנס, וגם תתי-הסוכנים שלו לא)</label>
+<p id="agErr" style="margin:0;color:#ffb3a3;min-height:1.2em"></p>
+<div class="foot"><button class="btn a">שמירה</button><button class="btn" type="button" data-close>ביטול</button></div></form></div>
+
+<div class="ov hide" id="dExt" role="dialog" aria-modal="true" aria-labelledby="exT"><form class="box" id="fExt">
+<h2 id="exT">הארכת מנוי</h2><p id="exSub" style="margin:0;color:var(--dim)"></p>
+<div class="plans" id="exPlans"></div>
+<p id="exErr" style="margin:0;color:#ffb3a3;min-height:1.2em"></p>
+<div class="foot"><button class="btn a" id="exGo" disabled>הארכה</button><button class="btn" type="button" data-close>ביטול</button></div></form></div>
+
+<div class="ov hide" id="dDev" role="dialog" aria-modal="true" aria-labelledby="dvT"><form class="box" id="fDev" style="width:min(640px,100%)">
+<h2 id="dvT">ניהול מכשיר</h2><p id="dvSub" style="margin:0;color:var(--dim)"></p>
+<div class="dsec"><div><b>מנוי האפליקציה</b><span id="dvLic"></span></div><button type="button" class="btn a" id="dvExt">הארכה</button></div>
+<label>הערה (שם הלקוח, טלפון…)<input name="note"></label>
+<h3 class="dh">חשבון ה-IPTV של הלקוח</h3>
+<p class="dn">הכניסו את הפרטים שהלקוח קיבל מספק השירות שלו. המכשיר יתחבר אליהם תוך כמה דקות, או מיד בלחיצה על רענון ↻ באפליקציה.</p>
+<label>כתובת שרת<input name="server" type="url" class="ltr" placeholder="http://server:port"></label>
+<div class="row2"><label>שם משתמש<input name="username" class="ltr" autocomplete="off" autocapitalize="none"></label><label>סיסמה<input name="password" class="ltr" autocomplete="off" autocapitalize="none"></label></div>
+<div class="quick"><button type="button" id="dvClr">ניקוי החשבון מהמכשיר</button></div>
+<h3 class="dh">הגדרות האפליקציה</h3>
+<label>שפה<select name="lang"><option value="he">עברית</option><option value="ar">العربية · ערבית</option><option value="en">English · אנגלית</option></select></label>
+<div><span class="dn" style="display:block;margin-bottom:6px">רשימות ערוצים חינמיים</span><div class="ochips" id="dvOpen"></div></div>
+<p class="dn" id="dvRep"></p>
+<p id="dvErr" style="margin:0;color:#ffb3a3;min-height:1.2em"></p>
+<div class="foot"><button class="btn a">שמירה</button><button class="btn" type="button" data-close>ביטול</button></div></form></div>
+<div class="ov hide" id="dNote" role="dialog" aria-modal="true" aria-labelledby="ntT"><form class="box" id="fNote">
+<h2 id="ntT">הערה ללקוח</h2><input name="note" placeholder="שם הלקוח, טלפון…">
+<div class="foot"><button class="btn a">שמירה</button><button class="btn" type="button" data-close>ביטול</button></div></form></div>
+
+<div class="ov hide" id="dPw" role="dialog" aria-modal="true" aria-labelledby="pwT"><form class="box" id="fPw">
+<h2 id="pwT">שינוי סיסמה</h2>
+<label>הסיסמה הנוכחית<input name="old" type="password" class="ltr" autocomplete="current-password" required></label>
+<label>סיסמה חדשה (לפחות 6 תווים)<input name="nw" type="password" class="ltr" autocomplete="new-password" minlength="6" required></label>
+<p id="pwErr" style="margin:0;color:#ffb3a3;min-height:1.2em"></p>
+<div class="foot"><button class="btn a">שמירה</button><button class="btn" type="button" data-close>ביטול</button></div></form></div>
+
+<div class="ov hide" id="dLog" role="dialog" aria-modal="true" aria-labelledby="lgT"><div class="box" style="width:min(680px,100%)">
+<h2 id="lgT">היסטוריה</h2><div class="lg" id="lgBox"></div>
+<div class="foot"><button class="btn" type="button" data-close>סגירה</button></div></div></div>
 
 <script>
 {
@@ -135,7 +283,7 @@ const SB='https://puqanecvfwixxjafajgg.supabase.co',SBK='sb_publishable_tD5eNdzT
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem('stp.'+k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem('stp.'+k):localStorage.setItem('stp.'+k,JSON.stringify(v))}catch(e){}}};
-let ses=store.get('ses'),devs=[],editing=null,cfg={trial_days:'14'};
+let ses=store.get('ses'),devs=[],editing=null,cfg={trial_days:'14'},edOpen0='';
 
 async function auth(body,grant){
   const r=await fetch(`${SB}/auth/v1/token?grant_type=${grant}`,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -152,7 +300,7 @@ async function api(path,opt={},retry){
   return j;
 }
 function logout(){ses=null;store.set('ses',null);$('app').classList.add('hide');$('login').classList.remove('hide')}
-function showApp(){$('login').classList.add('hide');$('app').classList.remove('hide');$('me').textContent=ses.email||'';load()}
+function showApp(){$('agApp').classList.add('hide');$('login').classList.add('hide');$('app').classList.remove('hide');$('me').textContent=ses.email||'';load()}
 
 $('fLogin').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;$('lErr').textContent='מתחבר…';
@@ -183,16 +331,16 @@ function host(u){try{return new URL(u).host}catch(e){return u||''}}
 
 async function load(){
   $('msg').textContent='טוען מכשירים…';
-  try{const[d,c]=await Promise.all([api('devices?select=device_id,platform,model,app_version,created_at,last_seen,note,server,username,password,expires_at,active,licensed_until&order=last_seen.desc.nullslast'),api('app_config?select=key,value').catch(()=>[])]);devs=d;(c||[]).forEach(r=>cfg[r.key]=r.value);$('msg').textContent='';render()}
+  try{const[d,c]=await Promise.all([api('devices?select=device_id,platform,model,app_version,created_at,last_seen,note,server,username,password,expires_at,active,licensed_until,agent_id,app_settings,remote_settings&order=last_seen.desc.nullslast').catch(e=>/agent_id/.test(e.message)?api('devices?select=device_id,platform,model,app_version,created_at,last_seen,note,server,username,password,expires_at,active,licensed_until&order=last_seen.desc.nullslast'):Promise.reject(e)),api('app_config?select=key,value').catch(()=>[]),loadAgents(true)]);devs=d;(c||[]).forEach(r=>cfg[r.key]=r.value);$('msg').textContent='';render()}
   catch(e){$('msg').textContent='לא הצלחנו לטעון: '+e.message}
 }
 function render(){
   const q=$('q').value.trim().toLowerCase();
-  const L=devs.filter(d=>!q||[d.device_id,d.username,d.note,d.server].some(x=>String(x||'').toLowerCase().includes(q)));
+  const L=devs.filter(d=>!q||[d.device_id,d.username,d.note,d.server,d.agent_id&&agName(d.agent_id)].some(x=>String(x||'').toLowerCase().includes(q)));
   const act=devs.filter(d=>status(d)[0]==='on'||status(d)[0]==='soon').length,on=devs.filter(d=>live(d.last_seen)).length,soon=devs.filter(d=>status(d)[0]==='soon').length;
   const L2=devs.map(lic);$('stats').innerHTML=[['',devs.length,'מכשירים'],['g',L2.filter(x=>x.k==='paid').length,'עם רישיון'],['w',L2.filter(x=>x.k==='trial').length,'בתקופת ניסיון'],['',L2.filter(x=>x.k==='lock').length,'נעולים'],['g',on,'מחוברים בשעה האחרונה']].map(([c,n,t])=>`<div class="st ${c}"><b>${n}</b><span>${t}</span></div>`).join('');
   $('list').innerHTML=L.length?L.map(d=>{const[sc,st]=status(d);return `<div class="dv"><div class="did">${esc(d.device_id)}<small>${esc(plat[d.platform]||'')}${model(d.model)?' · '+esc(model(d.model)):''}</small></div>
-  <div class="acct">${d.server?`<b class="ltr">${esc(d.username||'')} @ ${esc(host(d.server))}</b>`:'<b>אין חשבון</b>'}<span>${esc(d.note||'')}</span></div>
+  <div class="acct">${d.server?`<b class="ltr">${esc(d.username||'')} @ ${esc(host(d.server))}</b>`:'<b>אין חשבון</b>'}<span>${d.agent_id?`<b class="achip">סוכן: ${esc(agName(d.agent_id))}</b> `:''}${esc(d.note||'')}</span></div>
   <div class="meta">${(()=>{const x=lic(d);return `<span class="chip ${x.c}">${esc(x.t)}</span> `})()}<span class="chip ${sc}">IPTV: ${st}</span>${d.expires_at?` <span>עד ${esc(fdate(d.expires_at))}</span>`:''}<div><span class="dot${live(d.last_seen)?' live':''}"></span>${esc(ago(d.last_seen))}</div></div>
   <div class="acts"><button class="btn" data-ed="${esc(d.device_id)}">עריכה</button><button class="btn del" data-del="${esc(d.device_id)}">מחיקה</button></div></div>`}).join(''):`<p class="empty">${devs.length?'לא נמצא מכשיר כזה.':'עוד אין מכשירים. מכשיר מופיע כאן אחרי שפותחים בו את האפליקציה, או שמוסיפים אותו לפי המזהה.'}</p>`;
 }
@@ -205,6 +353,11 @@ function openEd(d){
   f.device_id.value=d?d.device_id:'';f.device_id.readOnly=!!d;
   f.server.value=d&&d.server||'';f.username.value=d&&d.username||'';f.password.value=d&&d.password||'';
   f.expires_at.value=d&&d.expires_at?d.expires_at.slice(0,10):'';f.licensed_until.value=d&&d.licensed_until?d.licensed_until.slice(0,10):'';f.note.value=d&&d.note||'';f.active.checked=d?d.active!==false:true;
+  $('edAgW').classList.toggle('hide',!agentsOn);
+  const hasSet=agentsOn&&(!d||'remote_settings' in d);$('edSetW').classList.toggle('hide',!hasSet);
+  if(hasSet){const rep=d&&d.app_settings||{},rs=d&&d.remote_settings||{};f.lang.value='';const sel=new Set(rep.open||rs.open||['il','heb','ara','news']);
+    $('edOpen').innerHTML=Object.entries(OPENL).map(([k,n])=>`<label><input type="checkbox" value="${k}"${sel.has(k)?' checked':''}>${n}</label>`).join('');
+    $('edRep').textContent=rep.lang?`כרגע במכשיר: ${LANGN[rep.lang]||rep.lang} · ${(rep.open||[]).map(k=>OPENL[k]||k).join(', ')||'בלי ערוצים חינמיים'}${rep.v?' · גרסה '+rep.v:''}`:'המכשיר עוד לא דיווח על ההגדרות שלו.';edOpen0=[...sel].sort().join()}f.agent_id.innerHTML='<option value="">ללא סוכן (שלי)</option>'+agents.map(a=>`<option value="${a.id}">${esc(agLabel(a))}</option>`).join('');f.agent_id.value=d&&d.agent_id?String(d.agent_id):'';
   $('ed').classList.remove('hide');(d?f.server:f.device_id).focus();
 }
 $('bAdd').addEventListener('click',()=>openEd(null));
@@ -219,6 +372,9 @@ f.addEventListener('submit',async e=>{
   if(!editing&&devs.some(d=>d.device_id===id)){editing=devs.find(d=>d.device_id===id)}
   const body={device_id:id,server:f.server.value.trim().replace(/\/+$/,'')||null,username:f.username.value.trim()||null,password:f.password.value||null,
     expires_at:f.expires_at.value?f.expires_at.value+'T23:59:59':null,licensed_until:f.licensed_until.value?f.licensed_until.value+'T23:59:59':null,note:f.note.value.trim()||null,active:f.active.checked};
+  if(agentsOn)body.agent_id=f.agent_id.value?+f.agent_id.value:null;
+  if(!$('edSetW').classList.contains('hide')){const open=[...$('edOpen').querySelectorAll('input:checked')].map(x=>x.value);
+    if(f.lang.value||open.slice().sort().join()!==edOpen0)body.remote_settings={...(f.lang.value?{lang:f.lang.value}:{}),open,at:Date.now(),by:'admin'}}
   try{
     await api('devices?on_conflict=device_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)});
     $('ed').classList.add('hide');$('msg').textContent='נשמר. השינוי יגיע למכשיר בפתיחה הבאה של האפליקציה, או בלחיצה על "בדיקה מחדש" במסך הנעילה.';load();
@@ -226,10 +382,14 @@ f.addEventListener('submit',async e=>{
 });
 
 const fs=$('fSet');
-$('bSet').addEventListener('click',()=>{fs.trial_days.value=cfg.trial_days||'14';fs.contact_text.value=cfg.contact_text||'';fs.whatsapp.value=cfg.whatsapp||'';fs.phone.value=cfg.phone||'';$('sErr').textContent='';$('sg').classList.remove('hide');fs.trial_days.focus()});
+$('bSet').addEventListener('click',()=>{fs.trial_days.value=cfg.trial_days||'14';fs.contact_text.value=cfg.contact_text||'';fs.whatsapp.value=cfg.whatsapp||'';fs.phone.value=cfg.phone||'';
+  $('sPlans').classList.toggle('hide',!agentsOn);const P=pairs(cfg.plans||'1:1,3:3,6:6,12:10');[1,3,6,12].forEach(m=>fs['pl'+m].value=P.get(m)||'');
+  const K=[...pairs(cfg.packs||'1:5,3:15,6:20,10:35')];while(K.length<4)K.push(['','']);$('sPacks').innerHTML=K.slice(0,4).map(([n,u],i)=>`<div class="pk"><span style="font-size:12px">חבילה ${i+1}: נקודות · $</span><input name="pkn${i}" type="number" min="1" placeholder="נק׳" value="${esc(n)}" aria-label="נקודות בחבילה ${i+1}"><input name="pku${i}" type="number" min="0" step="0.01" placeholder="$" value="${esc(u)}" aria-label="מחיר חבילה ${i+1}"></div>`).join('');$('sErr').textContent='';$('sg').classList.remove('hide');fs.trial_days.focus()});
 $('sCancel').addEventListener('click',()=>$('sg').classList.add('hide'));
 fs.addEventListener('submit',async e=>{e.preventDefault();$('sErr').textContent='שומר…';
   const rows=['trial_days','contact_text','whatsapp','phone'].map(k=>({key:k,value:fs[k].value.trim()}));
+  if(agentsOn){rows.push({key:'plans',value:[1,3,6,12].filter(m=>+fs['pl'+m].value>0).map(m=>m+':'+(+fs['pl'+m].value)).join(',')});
+    rows.push({key:'packs',value:[0,1,2,3].filter(i=>+fs['pkn'+i].value>0&&fs['pku'+i].value!=='').map(i=>(+fs['pkn'+i].value)+':'+(+fs['pku'+i].value)).join(',')})}
   try{await api('app_config?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});rows.forEach(r=>cfg[r.key]=r.value);$('sg').classList.add('hide');$('msg').textContent='ההגדרות נשמרו.';render()}
   catch(err){$('sErr').textContent='לא נשמר: '+err.message}});
 let delId=null;
@@ -243,9 +403,247 @@ $('cfYes').addEventListener('click',async()=>{
   try{await api('devices?device_id=eq.'+encodeURIComponent(delId),{method:'DELETE',headers:{Prefer:'return=minimal'}});$('msg').textContent='המכשיר נמחק.';load()}
   catch(e){$('msg').textContent='לא נמחק: '+e.message}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('ed').classList.add('hide');$('cf').classList.add('hide');$('sg').classList.add('hide')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov').forEach(o=>o.classList.add('hide'))});
 
-if(ses&&ses.rt)showApp();
+/* ================= agents & points ================= */
+const pairs=v=>new Map(String(v||'').split(',').map(x=>x.split(':').map(Number)).filter(([a,b])=>a>0&&b>=0));
+let agents=[],agentsOn=false;
+const agLabel=a=>(a.name||a.username)+' ('+a.username+')';
+const agName=id=>{const a=agents.find(x=>x.id===id);return a?(a.name||a.username):'#'+id};
+const MONTHS={1:'חודש',3:'3 חודשים',6:'חצי שנה',12:'שנה'};
+const ERR={no_points:'אין מספיק נקודות.',taken:'המכשיר הזה כבר שייך למישהו אחר.',not_found:'המכשיר עוד לא מוכר. פתחו בו את האפליקציה פעם אחת ונסו שוב.',bad_plan:'התקופה הזו לא קיימת במחירון.',short:'הסיסמה קצרה מדי (לפחות 6 תווים).',bad_username:'שם משתמש לא תקין: 3–30 אותיות באנגלית, מספרים, נקודה או מקף.',taken_user:'שם המשתמש הזה תפוס.',not_yours:'אין הרשאה לפעולה הזו.',zero:'צריך מספר שונה מ-0.',bad:'שם משתמש או סיסמה שגויים.',locked:'יותר מדי ניסיונות. נסו שוב בעוד 15 דקות.',disabled:'המשתמש הושבת. פנו למנהל.',session:'החיבור פג. התחברו שוב.'};
+const errMsg=(j,ctx)=>j&&j.error?(j.error==='taken'&&ctx==='user'?ERR.taken_user:ERR[j.error]||j.error):'';
+const KIND={admin:'טעינה מהמנהל',transfer_in:'התקבלו נקודות',transfer_out:'הועברו נקודות',activate:'הפעלת מכשיר',extend:'הארכת מנוי'};
+const fdt=t=>new Date(t).toLocaleString('he-IL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function logRows(L){return L&&L.length?L.map(l=>`<div class="lr"><span class="dl ${l.delta>0?'p':'m'}" dir="ltr">${l.delta>0?'+':''}${esc(l.delta)}</span><div><b>${esc(l.kind==='admin'&&l.delta<0?'הורדה ע״י המנהל':KIND[l.kind]||l.kind)}${l.device_id?' · '+esc(l.device_id):''}${l.months?' · '+esc(MONTHS[l.months]||l.months+' חודשים'):''}${l.other?(l.kind==='transfer_in'?' מ':' ל')+esc(l.other):''}</b><br><span>${esc(fdt(l.at))}${l.note?' · '+esc(l.note):''}${l.by_admin?' · '+esc(l.by_admin):''}</span></div><span>יתרה ${esc(l.balance)}</span></div>`).join(''):'<p class="empty">אין תנועות עדיין.</p>'}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hide'),4000)}
+const openOv=id=>{$(id).classList.remove('hide');const i=$(id).querySelector('input:not([type=hidden]):not([readonly]),select,button.a');if(i)setTimeout(()=>i.focus(),30)};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)c.closest('.ov').classList.add('hide')});
+const wa=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);return d};
+
+/* an agent calls with the public key + his session token; the admin calls with his signed-in session */
+async function rpc(fn,args,asAdmin){
+  if(asAdmin)return api('rpc/'+fn,{method:'POST',body:JSON.stringify(args||{})});
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const m=(j&&(j.message||j.hint))||('שגיאה '+r.status);if(/^(session|disabled)$/.test(m))agLogout(m);throw new Error(ERR[m]||m)}
+  return j;
+}
+
+/* ---------- admin: agents tab ---------- */
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));const ag=b.dataset.tab==='agents';
+  $('tDevs').classList.toggle('hide',ag);$('list').classList.toggle('hide',ag);$('tAgents').classList.toggle('hide',!ag);$('aList').classList.toggle('hide',!ag);$('msg').textContent='';
+  if(ag)loadAgents().then(renderAgents);
+}));
+async function loadAgents(quiet){
+  try{agents=await rpc('admin_agents',{},true)||[];agentsOn=true}catch(e){agents=[];agentsOn=false}
+  document.querySelector('[data-tab=agents]').classList.toggle('hide',!agentsOn);
+}
+function treeOrder(list,parentKey){const by=new Map();list.forEach(a=>{const k=a[parentKey]||0;if(!by.has(k))by.set(k,[]);by.get(k).push(a)});const ids=new Set(list.map(a=>a.id)),out=[];
+  const walk=(k,dep)=>(by.get(k)||[]).forEach(a=>{out.push([a,dep]);walk(a.id,dep+1)});walk(0,0);list.filter(a=>a[parentKey]&&!ids.has(a[parentKey])).forEach(a=>{if(!out.some(([x])=>x===a)){out.push([a,0]);walk(a.id,1)}});return out}
+function agRow(a,dep,admin){
+  return `<div class="ag${dep?' sub':''}" style="${dep?`margin-inline-start:${Math.min(dep,4)*26}px`:''}"><div><h3>${esc(a.name||a.username)}<small><bdi dir="ltr">@${esc(a.username)}</bdi></small></h3>
+  <div class="meta">${a.phone?`<span class="ltr">${esc(a.phone)}</span> · `:''}${esc(a.devices)} מכשירים${a.subs!=null?` · ${esc(a.subs)} תתי-סוכנים`:''}${admin&&a.parent_id?` · מתחת ל${esc(agName(a.parent_id))}`:''}</div></div>
+  <div class="meta"><span class="chip ${a.active?'on':'off'}">${a.active?'פעיל':'מושבת'}</span><div>נוצר ${esc(fdate(a.created_at))}</div></div>
+  <div class="pts${a.points?'':' zero'}">${esc(a.points)}<small>נקודות</small></div>
+  <div class="acts"><button class="btn a" data-pts="${a.id}">נקודות</button><button class="btn" data-age="${a.id}">עריכה</button>${admin?`<button class="btn" data-alog="${a.id}">היסטוריה</button>`:''}</div></div>`;
+}
+function renderAgents(){
+  const q=$('aq').value.trim().toLowerCase();
+  const act=agents.filter(a=>a.active).length,pts=agents.reduce((s,a)=>s+a.points,0),dv=agents.reduce((s,a)=>s+(+a.devices||0),0);
+  $('aStats').innerHTML=[['',agents.length,'סוכנים'],['g',act,'פעילים'],['w',pts,'נקודות אצל סוכנים'],['',dv,'מכשירים של סוכנים']].map(([c,n,t])=>`<div class="st ${c}"><b>${n}</b><span>${t}</span></div>`).join('');
+  const rows=q?agents.filter(a=>[a.name,a.username,a.phone].some(x=>String(x||'').toLowerCase().includes(q))).map(a=>[a,0]):treeOrder(agents,'parent_id');
+  $('aList').innerHTML=rows.length?rows.map(([a,d])=>agRow(a,d,true)).join(''):`<p class="empty">${agents.length?'לא נמצא סוכן כזה.':'עוד אין סוכנים. לחצו "+ סוכן חדש" כדי ליצור את הראשון.'}</p>`;
+}
+$('aq').addEventListener('input',renderAgents);
+$('bAgRef').addEventListener('click',()=>loadAgents().then(renderAgents));
+
+/* create / edit dialog: shared by the admin and by an agent (for his sub-agents) */
+let AG=null; // {mode:'admin'|'agent', a: agent or null}
+const fa=$('fAg');
+function openAgDlg(mode,a){
+  AG={mode,a};$('agT').textContent=a?'עריכת '+(a.name||a.username):mode==='agent'?'תת-סוכן חדש':'סוכן חדש';$('agErr').textContent='';
+  fa.nm.value=a&&a.name||'';fa.phone.value=a&&a.phone||'';fa.username.value=a?a.username:'';fa.username.readOnly=!!a;fa.username.required=!a;
+  fa.password.value='';fa.password.required=!a;$('agPWl').firstChild.textContent=a?'סיסמה חדשה (ריק = בלי שינוי)':'סיסמה (לפחות 6 תווים)';
+  $('agActW').classList.toggle('hide',!a);fa.active.checked=a?a.active:true;
+  $('agParW').classList.toggle('hide',mode!=='admin'||!!a);
+  fa.parent.innerHTML='<option value="">ישירות אצלי</option>'+treeOrder(agents,'parent_id').map(([x,d])=>`<option value="${x.id}">${'— '.repeat(d)}${esc(agLabel(x))}</option>`).join('');
+  openOv('dAg');
+}
+$('bAgNew').addEventListener('click',()=>openAgDlg('admin',null));
+fa.addEventListener('submit',async e=>{
+  e.preventDefault();$('agErr').textContent='שומר…';const a=AG.a,admin=AG.mode==='admin';let j;
+  try{
+    if(a)j=admin?await rpc('admin_agent_update',{p_id:a.id,p_active:fa.active.checked,p_password:fa.password.value||null,p_name:fa.nm.value,p_phone:fa.phone.value},true)
+               :await rpc('agent_sub_update',{p_token:ag.t,p_sub:a.id,p_active:fa.active.checked,p_password:fa.password.value||null,p_name:fa.nm.value,p_phone:fa.phone.value});
+    else j=admin?await rpc('admin_agent_create',{p_username:fa.username.value,p_password:fa.password.value,p_name:fa.nm.value,p_phone:fa.phone.value,p_parent:fa.parent.value?+fa.parent.value:null},true)
+               :await rpc('agent_sub_create',{p_token:ag.t,p_username:fa.username.value,p_password:fa.password.value,p_name:fa.nm.value,p_phone:fa.phone.value});
+    if(j&&j.error){$('agErr').textContent=errMsg(j,'user');return}
+    $('dAg').classList.add('hide');
+    const msg=a?'נשמר.':`נוצר. פרטי הכניסה: שם משתמש ${fa.username.value.trim().toLowerCase()} · הסיסמה שבחרתם.`;
+    if(admin){$('msg').textContent=msg;await loadAgents();renderAgents()}else{toast(msg);loadSubs()}
+  }catch(err){$('agErr').textContent='לא נשמר: '+err.message}
+});
+
+/* points dialog: admin loads points to an agent, an agent passes points to his sub-agent */
+let PT=null;const fp=$('fPts');
+function openPts(mode,a){
+  PT={mode,a};$('ptErr').textContent='';fp.n.value='';fp.note.value='';
+  $('ptT').textContent=(mode==='admin'?'טעינת נקודות ל':'העברת נקודות ל')+(a.name||a.username);
+  $('ptSub').textContent=`יתרה נוכחית: ${a.points} נקודות`+(mode==='agent'?` · היתרה שלך: ${me.points}`:'');
+  $('ptLab').firstChild.textContent=mode==='admin'?'כמה נקודות להוסיף (מינוס כדי להוריד)':'כמה נקודות להעביר (מינוס כדי להחזיר אליך)';
+  const packs=[...pairs((mode==='admin'?cfg.packs:me.config&&me.config.packs)||'1:5,3:15,6:20,10:35').keys()];
+  $('ptQuick').innerHTML=packs.map(n=>`<button type="button" data-n="${n}">+${n}</button>`).join('');
+  openOv('dPts');
+}
+$('ptQuick').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)fp.n.value=b.dataset.n});
+fp.addEventListener('submit',async e=>{
+  e.preventDefault();const n=parseInt(fp.n.value,10);if(!n){$('ptErr').textContent=ERR.zero;return}$('ptErr').textContent='שומר…';
+  try{const j=PT.mode==='admin'?await rpc('admin_points',{p_id:PT.a.id,p_points:n,p_note:fp.note.value},true):await rpc('agent_sub_points',{p_token:ag.t,p_sub:PT.a.id,p_points:n,p_note:fp.note.value});
+    if(j&&j.error){$('ptErr').textContent=errMsg(j);return}
+    $('dPts').classList.add('hide');
+    if(PT.mode==='admin'){$('msg').textContent=`${n>0?'נוספו':'הורדו'} ${Math.abs(n)} נקודות ל${PT.a.name||PT.a.username}. יתרה: ${j.points}.`;await loadAgents();renderAgents()}
+    else{toast(`${n>0?'הועברו':'הוחזרו'} ${Math.abs(n)} נקודות. היתרה שלך: ${j.points}.`);agLoad()}
+  }catch(err){$('ptErr').textContent='לא נשמר: '+err.message}
+});
+$('aList').addEventListener('click',async e=>{
+  const p=e.target.closest('[data-pts]'),ed=e.target.closest('[data-age]'),lg=e.target.closest('[data-alog]');
+  const a=x=>agents.find(g=>g.id===+x);
+  if(p)return openPts('admin',a(p.dataset.pts));
+  if(ed)return openAgDlg('admin',a(ed.dataset.age));
+  if(lg){const g=a(lg.dataset.alog);$('lgT').textContent='היסטוריה · '+(g.name||g.username);$('lgBox').innerHTML='<p class="empty">טוען…</p>';openOv('dLog');
+    try{$('lgBox').innerHTML=logRows(await rpc('admin_agent_log',{p_id:g.id},true))}catch(err){$('lgBox').innerHTML=`<p class="empty">${esc(err.message)}</p>`}}
+});
+
+/* ================= agent panel ================= */
+let ag=store.get('ag'),me=null,myDevs=[],subs=[],plan=0,chk=null,extDev=null,extPlan=0;
+const plansOf=()=>pairs(me&&me.config&&me.config.plans||'1:1,3:3,6:6,12:10');
+function licA(d){
+  if(!d.active)return{c:'off',t:'מושבת',k:'lock'};
+  const left=Math.ceil((new Date(d.lic_until)-Date.now())/864e5);
+  if(left<=0)return{c:'exp',t:'נעול · '+(d.trial?'הניסיון הסתיים':'המנוי הסתיים'),k:'lock'};
+  if(d.trial)return{c:left<=3?'soon':'off',t:'ניסיון · '+(left===1?'נותר יום':'נותרו '+left+' ימים'),k:'trial'};
+  return{c:left<=7?'soon':'on',t:(new Date(d.lic_until)>Date.now()+50*365*864e5?'לכל החיים':'בתוקף עד '+fdate(d.lic_until)),k:left<=7?'soon':'paid'};
+}
+function agLogout(reason){if(ag&&!reason)rpc('agent_logout',{p_token:ag.t}).catch(()=>{});ag=null;me=null;store.set('ag',null);$('agApp').classList.add('hide');$('login').classList.remove('hide');pickWho('agent');$('lErr').textContent=reason?(ERR[reason]||''):''}
+async function agShow(){$('login').classList.add('hide');$('app').classList.add('hide');$('agApp').classList.remove('hide');await agLoad()}
+async function agLoad(){
+  try{const[m,d]=await Promise.all([rpc('agent_me',{p_token:ag.t}),rpc('agent_devices',{p_token:ag.t})]);me=m;myDevs=d||[];agRender();
+    const t=document.querySelector('[data-atab].on').dataset.atab;if(t==='subs')loadSubs();if(t==='log')loadLog();if(t==='buy')renderBuy()}
+  catch(e){if(ag)toast('לא הצלחנו לטעון: '+e.message)}
+}
+function agRender(){
+  $('agMe').innerHTML=esc(me.name||me.username)+' · <bdi dir="ltr">@'+esc(me.username)+'</bdi>';
+  const L2=myDevs.map(x=>licA(x.d));
+  $('agStats').innerHTML=`<div class="bal"><b>${esc(me.points)}</b><span>נקודות<br>ביתרה</span></div>`+[['',myDevs.length,'לקוחות'],['g',L2.filter(x=>x.k==='paid').length,'בתוקף'],['w',L2.filter(x=>x.k==='soon').length,'מסתיים תוך שבוע'],['',L2.filter(x=>x.k==='lock').length,'נעולים']].map(([c,n,t])=>`<div class="st ${c}"><b>${n}</b><span>${t}</span></div>`).join('');
+  renderPlans('acPlans',plan,me.points);actState();renderMine();
+}
+function renderPlans(box,sel,points){
+  $(box).innerHTML=[...plansOf()].map(([m,c])=>`<button type="button" class="plan${m===sel?' on':''}" data-plan="${m}"${c>points?' disabled':''}><b>${esc(MONTHS[m]||m+' חודשים')}</b><span>${c} ${c===1?'נקודה':'נקודות'}</span></button>`).join('');
+}
+$('acPlans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b||b.disabled)return;plan=+b.dataset.plan;renderPlans('acPlans',plan,me.points);actState()});
+function actState(){
+  const st=$('acSt'),go=$('acGo'),c=plan?plansOf().get(plan):0;
+  let ok=false;st.className='';
+  if(!chk)st.textContent='הקלידו את 7 הספרות של מזהה המכשיר.';
+  else if(chk.state==='free'){ok=true;st.className='ok';st.textContent=`מכשיר חדש · ${plat[chk.device.platform]||''}${model(chk.device.model)?' · '+model(chk.device.model):''} · מוכן להפעלה`}
+  else if(chk.state==='mine'){ok=true;st.className='ok';const x=licA(chk.device);st.textContent=`הלקוח שלך · ${x.t} · ההארכה תתווסף לזמן שנשאר`}
+  else{st.className='bad';st.textContent=ERR[chk.state]||chk.state}
+  if(ok&&!plan)st.textContent+=' · בחרו תקופה';
+  if(ok&&plan&&c>me.points){st.className='bad';st.textContent=`אין מספיק נקודות: צריך ${c}, יש לכם ${me.points}.`;ok=false}
+  go.disabled=!(ok&&plan);go.textContent=chk&&chk.state==='mine'?`הארכה${plan?' · '+c+' נקודות':''}`:`הפעלה${plan?' · '+c+' נקודות':''}`;
+}
+let chkT;
+$('fAct').id.addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,7);e.target.value=v;chk=null;actState();clearTimeout(chkT);
+  if(v.length===7)chkT=setTimeout(async()=>{$('acSt').textContent='בודק…';try{const j=await rpc('agent_check',{p_token:ag.t,p_device:v});if($('fAct').id.value===v){chk=j;actState()}}catch(err){$('acSt').textContent=err.message}},250)});
+$('fAct').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,id=f.id.value;if($('acGo').disabled)return;$('acGo').disabled=true;$('acSt').textContent='מפעיל…';
+  try{const j=await rpc('agent_activate',{p_token:ag.t,p_device:id,p_months:plan,p_note:f.note.value});
+    if(j.error){$('acSt').className='bad';$('acSt').textContent=errMsg(j);$('acGo').disabled=false;return}
+    toast(`${j.kind==='extend'?'המנוי של':'הופעל'} ${id}${j.kind==='extend'?' הוארך':''} עד ${fdate(j.licensed_until)} · נשארו ${j.points} נקודות. המכשיר יתעדכן תוך דקה, או בלחיצה על רענון באפליקציה.`);
+    f.id.value='';f.note.value='';chk=null;plan=0;await agLoad();
+  }catch(err){$('acSt').className='bad';$('acSt').textContent=err.message;$('acGo').disabled=false}
+});
+function renderMine(){
+  const q=$('agQ').value.trim().toLowerCase();const L=myDevs.filter(x=>!q||[x.d.device_id,x.d.note,x.owner].some(v=>String(v||'').toLowerCase().includes(q)));
+  $('agList').innerHTML=L.length?L.map(({d,owner,mine})=>{const x=licA(d);return `<div class="dv"><div class="did">${esc(d.device_id)}<small>${esc(plat[d.platform]||'')}${model(d.model)?' · '+esc(model(d.model)):''}</small></div>
+  <div class="acct"><b>${esc(d.note||'ללא הערה')}</b><span>${mine?'':'של '+esc(owner)+' · '}הופעל ${esc(fdate(d.created_at))}</span></div>
+  <div class="meta"><span class="chip ${x.c}">${esc(x.t)}</span><div><span class="dot${live(d.last_seen)?' live':''}"></span>${esc(ago(d.last_seen))}</div></div>
+  <div class="acts"><button class="btn a" data-ext="${esc(d.device_id)}">הארכה</button><button class="btn" data-dev="${esc(d.device_id)}">ניהול</button></div></div>`}).join(''):`<p class="empty">${myDevs.length?'לא נמצא לקוח כזה.':'עוד אין לקוחות. הפעילו מכשיר ראשון בטופס למעלה.'}</p>`;
+}
+$('agQ').addEventListener('input',renderMine);$('agRef').addEventListener('click',agLoad);
+let noteDev=null;
+$('agList').addEventListener('click',e=>{
+  const x=e.target.closest('[data-ext]');
+  if(x)openExt(x.dataset.ext);
+  const m=e.target.closest('[data-dev]');if(m)openDev(m.dataset.dev);
+});
+function openExt(id){extDev=myDevs.find(v=>v.d.device_id===id).d;extPlan=0;$('exT').textContent='הארכת מנוי · '+extDev.device_id;$('exSub').textContent=`${extDev.note?extDev.note+' · ':''}${licA(extDev).t} · יש לכם ${me.points} נקודות`;$('exErr').textContent='';renderPlans('exPlans',0,me.points);$('exGo').disabled=true;$('exGo').textContent='הארכה';openOv('dExt')}
+/* one customer's device: note, the customer's own IPTV account, language and free-channel lists */
+const OPENL={il:'ישראל',heb:'עברית',ara:'ערבית',news:'חדשות מהעולם',kids:'ילדים',music:'מוזיקה',docs:'תעודה'},LANGN={he:'עברית',ar:'ערבית',en:'אנגלית'};
+let devCur=null;
+async function openDev(id){
+  const fd=$('fDev');$('dvErr').textContent='טוען…';openOv('dDev');
+  try{const j=await rpc('agent_device_get',{p_token:ag.t,p_device:id});if(j.error){$('dvErr').textContent=errMsg(j);return}
+    devCur=j;const d=j.d,rep=j.app_settings||{},rs=j.remote_settings||{};
+    $('dvT').textContent='ניהול מכשיר '+d.device_id;$('dvSub').textContent=`${plat[d.platform]||''}${model(d.model)?' · '+model(d.model):''} · ${ago(d.last_seen)}`;
+    $('dvLic').textContent=licA(d).t;fd.note.value=d.note||'';fd.server.value=j.server||'';fd.username.value=j.username||'';fd.password.value=j.password||'';
+    fd.lang.value=rep.lang||rs.lang||'he';const sel=new Set(rep.open||rs.open||['il','heb','ara','news']);
+    $('dvOpen').innerHTML=Object.entries(OPENL).map(([k,n])=>`<label><input type="checkbox" value="${k}"${sel.has(k)?' checked':''}>${n}</label>`).join('');
+    $('dvRep').textContent=rep.lang?`כרגע במכשיר: ${LANGN[rep.lang]||rep.lang} · ${(rep.open||[]).map(k=>OPENL[k]||k).join(', ')||'בלי ערוצים חינמיים'}${rep.v?' · גרסה '+rep.v:''}`:'המכשיר עוד לא דיווח על ההגדרות שלו. זה יתחיל אחרי שהאפליקציה בו תתעדכן לגרסה החדשה.';
+    $('dvErr').textContent='';
+  }catch(err){$('dvErr').textContent=err.message}
+}
+$('dvExt').addEventListener('click',()=>{$('dDev').classList.add('hide');openExt(devCur.d.device_id)});
+$('dvClr').addEventListener('click',()=>{const fd=$('fDev');fd.server.value='';fd.username.value='';fd.password.value=''});
+$('fDev').addEventListener('submit',async e=>{e.preventDefault();const fd=e.target;$('dvErr').textContent='שומר…';
+  const open=[...$('dvOpen').querySelectorAll('input:checked')].map(x=>x.value);
+  try{const j=await rpc('agent_device_save',{p_token:ag.t,p_device:devCur.d.device_id,p_note:fd.note.value,p_server:fd.server.value.trim(),p_username:fd.username.value.trim(),p_password:fd.password.value,p_lang:fd.lang.value,p_open:open});
+    if(j.error){$('dvErr').textContent=errMsg(j);return}
+    $('dDev').classList.add('hide');toast(`נשמר. מכשיר ${devCur.d.device_id} יקבל את השינויים תוך כמה דקות, או מיד בלחיצה על רענון ↻ באפליקציה.`);agLoad()}
+  catch(err){$('dvErr').textContent=err.message}});
+$('exPlans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b||b.disabled)return;extPlan=+b.dataset.plan;renderPlans('exPlans',extPlan,me.points);const c=plansOf().get(extPlan);$('exGo').disabled=false;$('exGo').textContent=`הארכה ב${MONTHS[extPlan]||extPlan+' חודשים'} · ${c} נקודות`});
+$('fExt').addEventListener('submit',async e=>{e.preventDefault();if(!extPlan)return;$('exErr').textContent='מאריך…';$('exGo').disabled=true;
+  try{const j=await rpc('agent_activate',{p_token:ag.t,p_device:extDev.device_id,p_months:extPlan,p_note:''});if(j.error){$('exErr').textContent=errMsg(j);$('exGo').disabled=false;return}
+    $('dExt').classList.add('hide');toast(`המנוי של ${extDev.device_id} הוארך עד ${fdate(j.licensed_until)} · נשארו ${j.points} נקודות.`);agLoad()}
+  catch(err){$('exErr').textContent=err.message;$('exGo').disabled=false}});
+$('fNote').addEventListener('submit',async e=>{e.preventDefault();try{await rpc('agent_note',{p_token:ag.t,p_device:noteDev,p_note:e.target.note.value});$('dNote').classList.add('hide');agLoad()}catch(err){toast(err.message)}});
+
+document.querySelectorAll('[data-atab]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-atab]').forEach(x=>x.classList.toggle('on',x===b));const t=b.dataset.atab;
+  ['Cust','Subs','Log','Buy'].forEach(k=>$('at'+k).classList.toggle('hide',k.toLowerCase()!==t));
+  if(t==='subs')loadSubs();if(t==='log')loadLog();if(t==='buy')renderBuy();
+}));
+async function loadSubs(){$('subList').innerHTML='<p class="empty">טוען…</p>';try{subs=await rpc('agent_subs',{p_token:ag.t})||[];
+  $('subList').innerHTML=subs.length?subs.map(a=>agRow(a,0,false)).join(''):'<p class="empty">עוד אין תתי-סוכנים.</p>'}catch(e){$('subList').innerHTML=`<p class="empty">${esc(e.message)}</p>`}}
+$('bSubNew').addEventListener('click',()=>openAgDlg('agent',null));
+$('subList').addEventListener('click',e=>{const p=e.target.closest('[data-pts]'),ed=e.target.closest('[data-age]');const a=x=>subs.find(g=>g.id===+x);
+  if(p)openPts('agent',a(p.dataset.pts));if(ed)openAgDlg('agent',a(ed.dataset.age))});
+async function loadLog(){$('agLog').innerHTML='<p class="empty">טוען…</p>';try{$('agLog').innerHTML=logRows(await rpc('agent_log',{p_token:ag.t}))}catch(e){$('agLog').innerHTML=`<p class="empty">${esc(e.message)}</p>`}}
+function renderBuy(){
+  const P=plansOf(),per=n=>{const m=[...P].find(([,c])=>c===n);return m?(MONTHS[m[0]]||m[0]+' חודשים'):''};
+  $('packs').innerHTML=[...pairs(me.config&&me.config.packs||'1:5,3:15,6:20,10:35')].map(([n,u])=>`<div class="pack"><b>${n}</b><span>${n===1?'נקודה':'נקודות'}${per(n)?' · '+per(n):''}</span><em>$${esc(u)}</em></div>`).join('');
+  const c=me.parent||{name:'המנהל',phone:(me.config&&(me.config.whatsapp||me.config.phone))||''};
+  const link=c.phone?`https://wa.me/${wa(c.phone)}?text=${encodeURIComponent(`שלום, אני ${me.name||me.username} (@${me.username}) ורוצה לקנות נקודות לסלון TV`)}`:'';
+  $('buyTxt').innerHTML=`כדי לקנות נקודות פנו אל <b>${esc(c.name)}</b>${c.phone?` · <a class="ltr" href="${esc(link)}" target="_blank" rel="noopener">WhatsApp ${esc(c.phone)}</a>`:''}. אחרי התשלום הנקודות נטענות לחשבון שלכם ומופיעות כאן ובהיסטוריה.`;
+}
+$('agOut').addEventListener('click',()=>agLogout());
+$('agPw').addEventListener('click',()=>{$('fPw').reset();$('pwErr').textContent='';openOv('dPw')});
+$('fPw').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;$('pwErr').textContent='שומר…';
+  try{const j=await rpc('agent_password',{p_token:ag.t,p_old:f.old.value,p_new:f.nw.value});if(j.error){$('pwErr').textContent=j.error==='bad'?'הסיסמה הנוכחית שגויה.':errMsg(j);return}$('dPw').classList.add('hide');toast('הסיסמה שונתה.')}
+  catch(err){$('pwErr').textContent=err.message}});
+
+/* ---------- login: agent or admin ---------- */
+function pickWho(w){document.querySelectorAll('[data-who]').forEach(b=>b.classList.toggle('on',b.dataset.who===w));$('fAgent').classList.toggle('hide',w!=='agent');$('fLogin').classList.toggle('hide',w!=='admin');$('lErr').textContent='';store.set('who',w)}
+document.querySelectorAll('[data-who]').forEach(b=>b.addEventListener('click',()=>pickWho(b.dataset.who)));
+pickWho(store.get('who')||'agent');
+$('fAgent').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;$('lErr').textContent='מתחבר…';
+  try{const j=await rpc('agent_login',{p_username:f.user.value,p_password:f.pass.value});if(j.error){$('lErr').textContent=ERR[j.error]||j.error;return}
+    ag={t:j.token,u:j.username};store.set('ag',ag);$('lErr').textContent='';f.pass.value='';agShow()}
+  catch(err){$('lErr').textContent=/agent_login|function|404/.test(err.message)?'כניסת סוכנים עוד לא הופעלה במערכת.':err.message}});
+
+if(ag&&ag.t)agShow();else if(ses&&ses.rt)showApp();
 }
 </script>
 </body>

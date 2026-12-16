@@ -2766,6 +2766,7 @@ label.chip input {
 
 <script src="hls.min.js"></script>
 <script>window.TR = {
+  "\u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05E2\u05D5\u05D3\u05DB\u05E0\u05D5 \u05DE\u05E8\u05D7\u05D5\u05E7": ["\u062A\u0645 \u062A\u062D\u062F\u064A\u062B \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0639\u0646 \u0628\u064F\u0639\u062F", "Settings were updated remotely"],
   "\u05D4\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05E0\u05E1\u05D2\u05E8\u05D4 \u05D1\u05E4\u05E2\u05DD \u05D4\u05E7\u05D5\u05D3\u05DE\u05EA": ["\u0623\u064F\u063A\u0644\u0642 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0641\u064A \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629", "The app closed last time"],
   "\u05E6\u05DC\u05DE\u05D5 \u05D0\u05EA \u05D4\u05DE\u05E1\u05DA \u05D4\u05D6\u05D4 \u05D5\u05E9\u05DC\u05D7\u05D5 \u05D0\u05D5\u05EA\u05D5, \u05DB\u05D3\u05D9 \u05E9\u05E0\u05D3\u05E2 \u05DE\u05D4 \u05DC\u05EA\u05E7\u05DF.": ["\u0635\u0648\u0651\u0631 \u0647\u0630\u0647 \u0627\u0644\u0634\u0627\u0634\u0629 \u0648\u0623\u0631\u0633\u0644\u0647\u0627 \u0644\u0646\u0639\u0631\u0641 \u0645\u0627 \u064A\u062C\u0628 \u0625\u0635\u0644\u0627\u062D\u0647.", "Take a photo of this screen and send it, so we know what to fix."],
   "\u05D4\u05D1\u05E0\u05EA\u05D9": ["\u0641\u0647\u0645\u062A", "Got it"],
@@ -3875,9 +3876,32 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     syncAcct();
   }, hello2 = function(tries) {
     if (helloBusy && !tries) return helloBusy;
-    return helloBusy = hello1(tries).finally(() => {
+    return helloBusy = hello1(tries).then((r) => {
+      reportSettings();
+      return r;
+    }).finally(() => {
       helloBusy = null;
     });
+  }, applyRemote2 = function(rs) {
+    let changed = false;
+    if (rs.lang && ["he", "ar", "en"].includes(rs.lang) && rs.lang !== LANG) {
+      $("langDlg").classList.add("hide");
+      setLang2(rs.lang);
+      changed = true;
+    } else if (rs.lang && !S.get("lang", null)) {
+      $("langDlg").classList.add("hide");
+      setLang2(rs.lang);
+    }
+    if (Array.isArray(rs.open)) {
+      const v2 = rs.open.filter((k) => OPEN[k]);
+      if (v2.join() !== openSel().join()) {
+        S.set("openSel", v2);
+        buildOpenSel2();
+        refreshOpen(false);
+        changed = true;
+      }
+    }
+    if (changed) toast2(t("\u05D4\u05D4\u05D2\u05D3\u05E8\u05D5\u05EA \u05E2\u05D5\u05D3\u05DB\u05E0\u05D5 \u05DE\u05E8\u05D7\u05D5\u05E7"));
   }, applyLic2 = function(j) {
     if (!j || j.lic_until == null) return;
     const skew = j.now ? Date.now() - Date.parse(j.now) : 0;
@@ -3934,6 +3958,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     LANG = l;
     S.set("lang", l);
     applyLang2();
+    if (typeof reportSettings === "function") setTimeout(reportSettings, 500);
     if (M()) menuState2();
     if (LK()) showLock2();
     if (G.open) {
@@ -4146,7 +4171,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       toast2(t("\u05D1\u05D0\u05E4\u05DC\u05D9\u05E7\u05E6\u05D9\u05D4 \u05D4\u05DE\u05D5\u05EA\u05E7\u05E0\u05EA \u05D6\u05D4 \u05E1\u05D5\u05D2\u05E8 \u05D0\u05D5\u05EA\u05D4"));
     }
   };
-  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, pushHist = pushHist2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, favRow = favRow2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderRec = renderRec2, playChannel = playChannel2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, markCtl = markCtl2, vUI = vUI2, playVod = playVod2, osd = osd2, hideOsd = hideOsd2, savePos = savePos2, seekBy = seekBy2, togglePP = togglePP2, ctl = ctl2, exitVod = exitVod2, vodKey = vodKey2, menuState = menuState2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, xtreamFromUrl = xtreamFromUrl2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, buildOpenSel = buildOpenSel2, devId = devId2, reportAcct = reportAcct2, hello = hello2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, closeUpd = closeUpd2, applyLang = applyLang2, setLang = setLang2, showLangDlg = showLangDlg2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
+  var demoApi = demoApi2, parse = parse2, tick = tick2, staticBurst = staticBurst2, drawCard = drawCard2, noSignal = noSignal2, clearCard = clearCard2, play = play2, stopVideo = stopVideo2, tune = tune2, showBanner = showBanner2, digit = digit2, commit = commit2, setVol = setVol2, toast = toast2, toggleFav = toggleFav2, buildIdx = buildIdx2, pushHist = pushHist2, list = list2, renderGroups = renderGroups2, markGroups = markGroups2, renderList = renderList2, markList = markList2, favRow = favRow2, openGuide = openGuide2, closeGuide = closeGuide2, guideKey = guideKey2, root = root2, focusables = focusables2, spatial = spatial2, showHome = showHome2, renderHome = renderHome2, renderRec = renderRec2, playChannel = playChannel2, renderCounts = renderCounts2, preloadCounts = preloadCounts2, showLive = showLive2, norm = norm2, poster = poster2, contList = contList2, openVod = openVod2, go = go2, back = back2, focusAfter = focusAfter2, vErr = vErr2, rPick = rPick2, grid = grid2, more = more2, rEps = rEps2, renderEps = renderEps2, playEp = playEp2, markCtl = markCtl2, vUI = vUI2, playVod = playVod2, osd = osd2, hideOsd = hideOsd2, savePos = savePos2, seekBy = seekBy2, togglePP = togglePP2, ctl = ctl2, exitVod = exitVod2, vodKey = vodKey2, menuState = menuState2, openMenu = openMenu2, closeMenu = closeMenu2, useSet = useSet2, goLive = goLive2, askAccount = askAccount2, setPremium = setPremium2, afterOk = afterOk2, load = load2, xtreamFromUrl = xtreamFromUrl2, openList = openList2, rebuildChans = rebuildChans2, openStatus = openStatus2, buildOpenSel = buildOpenSel2, devId = devId2, reportAcct = reportAcct2, hello = hello2, applyRemote = applyRemote2, applyLic = applyLic2, licState = licState2, showLock = showLock2, hideLock = hideLock2, closeUpd = closeUpd2, applyLang = applyLang2, setLang = setLang2, showLangDlg = showLangDlg2, powerOn = powerOn2, powerOff = powerOff2, key = key2, askExit = askExit2, closeExit = closeExit2, doExit = doExit2;
   const $ = (id) => document.getElementById(id);
   const v = $("v"), tv = $("tv"), card = $("card"), noise = $("noise");
   const S = { get(k, d) {
@@ -4863,7 +4888,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }
   {
     buildOpenSel2();
-    $("oSel").addEventListener("change", () => S.set("openSel", [...$("oSel").querySelectorAll("input:checked")].map((x) => x.value)));
+    $("oSel").addEventListener("change", () => {
+      S.set("openSel", [...$("oSel").querySelectorAll("input:checked")].map((x) => x.value));
+      reportSettings();
+    });
     $("oGo").addEventListener("click", () => refreshOpen(true));
   }
   const SB = "https://puqanecvfwixxjafajgg.supabase.co", SBK = "sb_publishable_tD5eNdzT6r17_H_4S4kTag_-kBE4Ay7", APPV = "2.2";
@@ -4892,6 +4920,16 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return false;
     }
   }
+  async function reportSettings() {
+    const cur2 = { lang: LANG, open: openSel(), v: window.NativeNet && NativeNet.appVersion ? NativeNet.appVersion() : APPV }, key3 = JSON.stringify(cur2);
+    if (S.get("rsRep", "") === key3) return;
+    const d = devId2();
+    try {
+      const r = await fetch(SB + "/rest/v1/rpc/device_report_settings", { method: "POST", headers: { apikey: SBK, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: d.id, p_secret: d.sec, p_settings: cur2 }) });
+      if (r.ok && (await r.json()).ok) S.set("rsRep", key3);
+    } catch (e) {
+    }
+  }
   async function hello1(tries) {
     const d = devId2(), t0 = Date.now();
     lastHello = t0;
@@ -4907,6 +4945,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         return "offline";
       }
       applyLic2(j);
+      if (j && j.settings && j.settings.at > S.get("rsAt", 0)) {
+        S.set("rsAt", j.settings.at);
+        applyRemote2(j.settings);
+      }
       if (j.locked) return "locked";
       if (S.get("acctSync", null) && !await syncAcct()) return "same";
       if (S.get("acctAt", 0) >= t0) return "same";
@@ -4945,7 +4987,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   setInterval(() => {
     if (!on) return;
     const waiting = LK() || !X.cred && !X.demo;
-    if (waiting || Date.now() - lastHello > 30 * 60 * 1e3) hello2();
+    if (waiting || Date.now() - lastHello > 5 * 60 * 1e3) hello2();
   }, 60 * 1e3);
   document.addEventListener("visibilitychange", () => {
     if (on && !document.hidden && Date.now() - lastHello > 2e4) hello2();
