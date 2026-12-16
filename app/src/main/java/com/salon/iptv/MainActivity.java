@@ -253,39 +253,47 @@ public class MainActivity extends Activity {
                 curUrl = url;
                 sentReady = false;
                 retries = 0;
-                MediaItem.Builder b = new MediaItem.Builder().setUri(url);
-                String u = url.toLowerCase();
-                if (u.contains(".m3u8") || u.contains("output=m3u8") || u.contains("output=hls")) b.setMimeType(MimeTypes.APPLICATION_M3U8);
-                player.setMediaItem(b.build());
-                player.prepare();
-                if (startSec > 1) player.seekTo((long) (startSec * 1000));
-                player.play();
+                if (player == null) return;
+                try {
+                    MediaItem.Builder b = new MediaItem.Builder().setUri(url);
+                    String u = url.toLowerCase();
+                    if (u.contains(".m3u8") || u.contains("output=m3u8") || u.contains("output=hls")) b.setMimeType(MimeTypes.APPLICATION_M3U8);
+                    player.setMediaItem(b.build());
+                    player.prepare();
+                    if (startSec > 1) player.seekTo((long) (startSec * 1000));
+                    player.play();
+                } catch (Throwable t) {
+                    // A stream type this player can't open must never close the app: report "no signal" instead.
+                    curUrl = null;
+                    try { player.stop(); player.clearMediaItems(); } catch (Throwable ignored) {}
+                    emitError("unsupported:" + t.getClass().getSimpleName());
+                }
             });
         }
 
         @JavascriptInterface
         public void stop() {
-            runOnUiThread(() -> { curUrl = null; player.stop(); player.clearMediaItems(); });
+            runOnUiThread(() -> { curUrl = null; try { if (player != null) { player.stop(); player.clearMediaItems(); } } catch (Throwable ignored) {} });
         }
 
         @JavascriptInterface
         public void pause() {
-            runOnUiThread(() -> player.pause());
+            runOnUiThread(() -> { try { if (player != null) player.pause(); } catch (Throwable ignored) {} });
         }
 
         @JavascriptInterface
         public void resume() {
-            runOnUiThread(() -> player.play());
+            runOnUiThread(() -> { try { if (player != null) player.play(); } catch (Throwable ignored) {} });
         }
 
         @JavascriptInterface
         public void seek(final double sec) {
-            runOnUiThread(() -> player.seekTo((long) Math.max(0, sec * 1000)));
+            runOnUiThread(() -> { try { if (player != null) player.seekTo((long) Math.max(0, sec * 1000)); } catch (Throwable ignored) {} });
         }
 
         @JavascriptInterface
         public void volume(final double v) {
-            runOnUiThread(() -> player.setVolume((float) Math.max(0, Math.min(1, v))));
+            runOnUiThread(() -> { try { if (player != null) player.setVolume((float) Math.max(0, Math.min(1, v))); } catch (Throwable ignored) {} });
         }
     }
 
