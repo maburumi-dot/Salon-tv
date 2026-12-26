@@ -3549,8 +3549,16 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, grid2 = function(V) {
     const g = $("vg");
     if (!g) return;
-    const q = (V.q || "").trim().toLowerCase(), src = q && V.C.all && V.cid !== "_cont" && V.cid !== "_fav" ? V.C.all : V.items || [];
-    V.list = q ? src.filter((it) => it.name.toLowerCase().includes(q)) : src;
+    const q = sNorm(V.q), wide = q && V.cid !== "_cont" && V.cid !== "_fav", all = V.C.all || V.C.full;
+    if (wide && !all) {
+      g.innerHTML = '<p class="load">'.concat(t("\u05DE\u05D7\u05E4\u05E9 \u05D1\u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05D1\u05E1\u05D3\u05E8\u05D5\u05EA\u2026"), "</p>");
+      fullList(V.C).then(() => {
+        if (sNorm(V.q) === q && $("vg") === g) grid2(V);
+      });
+      return;
+    }
+    const src = wide ? all : V.items || [];
+    V.list = q ? src.filter((it) => sHit(it.name, q)) : src;
     V.shown = 0;
     g.innerHTML = V.list.length ? "" : '<p class="empty">'.concat(t(V.cid === "_cont" && !q ? "\u05E2\u05D5\u05D3 \u05DC\u05D0 \u05D4\u05EA\u05D7\u05DC\u05EA\u05DD \u05DC\u05E6\u05E4\u05D5\u05EA \u05D1\u05DB\u05DC\u05D5\u05DD \u05DB\u05D0\u05DF." : V.cid === "_fav" && !q ? "\u05D0\u05D9\u05DF \u05DE\u05D5\u05E2\u05D3\u05E4\u05D9\u05DD \u05E2\u05D3\u05D9\u05D9\u05DF. \u05D1\u05E2\u05DE\u05D5\u05D3 \u05E9\u05DC \u05E1\u05E8\u05D8 \u05D0\u05D5 \u05E1\u05D3\u05E8\u05D4 \u05DC\u05D7\u05E6\u05D5 \u05E2\u05DC \u05D4\u05DC\u05D1." : "\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05DB\u05DC\u05D5\u05DD."), "</p>");
     more2(V, Math.max(60, V.need || 0));
@@ -4476,6 +4484,42 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     if (!C.by[cid]) C.by[cid] = (await api(C.t === "movie" ? "get_vod_streams" : "get_series", { category_id: cid }, true) || []).slice(0, 5e3).map((x) => norm2(C.t, x));
     return C.by[cid];
   }
+  async function fullList(C) {
+    if (C.all) return C.all;
+    if (C.full) return C.full;
+    if (C.fullP) return C.fullP;
+    return C.fullP = (async () => {
+      let all = null;
+      try {
+        const raw = await api(C.t === "movie" ? "get_vod_streams" : "get_series", {}, true);
+        if (Array.isArray(raw) && raw.length) all = raw.map((x) => norm2(C.t, x));
+      } catch (e) {
+      }
+      if (!all) {
+        const ids = C.cats.map((c) => c.id), q = [...ids];
+        await Promise.all([0, 1, 2, 3].map(async () => {
+          while (q.length) {
+            const id = q.shift();
+            try {
+              await itemsFor(C, id);
+            } catch (e) {
+            }
+          }
+        }));
+        const seen = new Set();
+        all = [].concat(...ids.map((id) => C.by[id] || [])).filter((it) => !seen.has(it.id) && seen.add(it.id));
+      }
+      C.full = all;
+      C.fullP = null;
+      return all;
+    })();
+  }
+  function sNorm(x) {
+    return String(x || "").toLowerCase().replace(/[\u0591-\u05C7]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function sHit(name, s) {
+    return sNorm(name).includes(s);
+  }
   async function render() {
     const V = stack[stack.length - 1];
     $("vTools").innerHTML = "";
@@ -4499,12 +4543,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     };
     $("vb").innerHTML = '<div class="dw" id="vSr"></div>';
     async function results() {
-      const box = $("vSr"), s = V.q.trim().toLowerCase();
+      const box = $("vSr"), s = sNorm(V.q);
       if (s.length < 2) {
         box.innerHTML = '<p class="load">'.concat(t("\u05D4\u05E7\u05DC\u05D9\u05D3\u05D5 \u05DC\u05E4\u05D7\u05D5\u05EA \u05E9\u05EA\u05D9 \u05D0\u05D5\u05EA\u05D9\u05D5\u05EA."), "</p>");
         return;
       }
-      const live = [...freeChans.map((c) => ["free", c]), ...baseChans.map((c) => ["premium", c])].filter(([, c]) => c.name.toLowerCase().includes(s)).slice(0, 40);
+      const live = [...freeChans.map((c) => ["free", c]), ...baseChans.map((c) => ["premium", c])].filter(([, c]) => sHit(c.name, s)).slice(0, 60);
       let html = live.length ? '<div class="rowt">'.concat(t("\u05E2\u05E8\u05D5\u05E6\u05D9\u05DD"), '</div><div class="hrow">').concat(live.map(([set, c], i) => '<button class="chc f" data-key="l:'.concat(i, '">').concat(logo(c), '<b dir="auto">').concat(esc(c.n + " \xB7 " + c.name), "</b></button>")).join(""), "</div>") : "";
       V.live = live;
       box.innerHTML = html + (hasVod() ? '<p class="load">'.concat(t("\u05DE\u05D7\u05E4\u05E9 \u05D1\u05E1\u05E8\u05D8\u05D9\u05DD \u05D5\u05D1\u05E1\u05D3\u05E8\u05D5\u05EA\u2026"), "</p>") : "");
@@ -4512,13 +4556,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const found = {};
       for (const ty2 of ["movie", "series"]) {
         try {
-          const C = await catalog(ty2);
-          found[ty2] = (C.all || [].concat(...Object.values(C.by))).filter((it) => it.name.toLowerCase().includes(s)).slice(0, 40);
+          const C = await catalog(ty2), all = await fullList(C);
+          found[ty2] = all.filter((it) => sHit(it.name, s)).slice(0, 60);
         } catch (e) {
           found[ty2] = [];
         }
       }
-      if (V.q.trim().toLowerCase() !== s) return;
+      if (sNorm(V.q) !== s) return;
       V.found = found;
       for (const ty2 of ["movie", "series"]) if (found[ty2].length) html += '<div class="rowt">'.concat(tName(ty2), '</div><div class="hrow">').concat(found[ty2].map((it, k) => poster2(it, ty2[0] + ":" + k, 0)).join(""), "</div>");
       box.innerHTML = html || '<p class="load">'.concat(t("\u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0 \u05DB\u05DC\u05D5\u05DD."), "</p>");
